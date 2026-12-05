@@ -5,6 +5,8 @@ import { AK, AP, AW, FN, LN, LVL, NATP, NEAR, RO_MIX, RO_OFF, ROLES } from '../d
 import { R, RI, cl, hsh, pick, random, srng, uid } from '../util/random.ts';
 
 export const pname = (): string => pick(FN) + ' ' + pick(LN);
+/** Nom sans le prénom (« Lucas Diallo » → « Diallo ») */
+export const short = (n: string): string => n.split(' ').slice(1).join(' ') || n;
 
 /** Tire un poste au hasard dans une ligne, selon les proportions de RO_MIX */
 export function pickRole(pos: Line): Role {

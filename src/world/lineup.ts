@@ -39,14 +39,17 @@ export function bestXI(sq: Player[], f: Formation | string, me = false, forced: 
   return L;
 }
 
+/** Ce dont le calcul de style a besoin : une case de composition ou un joueur sur le terrain en match */
+export type SlotLike = Pick<XISlot, 'p' | 'sl' | 'pos'>;
+
 /** Score brut d'adéquation d'un onze à un style (attributs recherchés et affinité avec le système) */
-export function styleRaw(L: XISlot[], sty: StyleKey | string, f: Formation | string): number {
+export function styleRaw(L: SlotLike[], sty: StyleKey | string, f: Formation | string): number {
   const S = STYL[sty as StyleKey];
   if (!S) return 0;
   const out = L.filter(x => x.p && x.sl !== 'GB');
   if (!out.length) return 0;
   const base = out.reduce((a, x) => a + x.p!.r, 0) / out.length;
-  const sel = (k: string, x: XISlot) => k === '*' || (k === 'W' ? ['DG', 'DD', 'MG', 'MD', 'AG', 'AD'].includes(x.sl) : k.length === 1 ? x.pos === k : x.sl === k);
+  const sel = (k: string, x: SlotLike) => k === '*' || (k === 'W' ? ['DG', 'DD', 'MG', 'MD', 'AG', 'AD'].includes(x.sl) : k.length === 1 ? x.pos === k : x.sl === k);
   let t = 0, w = 0;
   S.k.forEach(([k, a, wt]) => {
     const g = out.filter(x => sel(k, x));
@@ -56,7 +59,7 @@ export function styleRaw(L: XISlot[], sty: StyleKey | string, f: Formation | str
   return t / w + ((S.syn || {})[f as Formation] || 0) * 3;
 }
 /** Adéquation au style, de −1 (contre-nature) à +1 (idéal) */
-export const styleFit = (L: XISlot[], sty: StyleKey | string, f: Formation | string): number =>
+export const styleFit = (L: SlotLike[], sty: StyleKey | string, f: Formation | string): number =>
   cl((styleRaw(L, sty, f) - (STC[sty as StyleKey] || 0)) / 5, -1, 1);
 export const fitPct = (v: number): number => Math.round(cl(50 + v * 50, 0, 100));
 /** Note moyenne effective du onze */

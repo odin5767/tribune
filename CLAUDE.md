@@ -50,6 +50,8 @@ pas encore branché au jeu :
 - `src/data/football.ts` : référentiel (divisions, postes, systèmes, styles, noms)
 - `src/world/players.ts` : postes (`rl`, `fit`), attributs, valeur, salaire, création de joueurs
 - `src/world/lineup.ts` : `bestXI`, `styleFit`, `chooseForm`, `chooseSty`, `clubStr`
+- `src/engine/match.ts` : moteur de match (`engine`, `oppSide`, `pseudoXI`) et ses tables (`EMOD`, `EMU`…).
+  `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.
 - Fonctions pures : pas de `G` global, l'état utile est passé en paramètre (ex. `forced` dans `bestXI`).
 
 Tests d'équivalence : `tests/legacy.ts` charge l'ancien code dans Node (module `vm`) ; chaque test
