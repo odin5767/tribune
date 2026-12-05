@@ -18,8 +18,10 @@ supporters, actionnaires, DNCG.
 ## Commandes
 - `npm run setup` : installe les outils (une seule fois)
 - `npm run build` : assemble `dist/index.html` (le jeu jouable, à ouvrir dans le navigateur)
-- `npm test` : test rapide (5 matchs joués en direct) puis test des sauvegardes (chaque fichier de
-  `tests/saves/` est chargé, migré et joué 3 matchs) ; échoue s'il y a une erreur JavaScript
+- `npm test` : vérification des types (`tsc`), tests unitaires (Vitest), puis test rapide (5 matchs
+  joués en direct) et test des sauvegardes (chaque fichier de `tests/saves/` est chargé, migré et
+  joué 3 matchs) ; échoue s'il y a une erreur
+- `npm run test:unit` : seulement les tests unitaires (2 s) ; `npm run typecheck` : seulement les types
 - `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
   À lancer **avant** de modifier la structure de `G` (ex. `v4-ligue3-j10` existe déjà)
 - `npm run balance -- 30` : simule 30 saisons et vérifie que niveaux, budgets et effectifs restent réalistes
@@ -39,6 +41,21 @@ Code JavaScript assemblé dans un seul bloc, dans cet ordre (chaque fichier util
 - `ui.js` : tous les écrans, le match en direct, gestion des clics
 
 État unique : l'objet global `G` (sauvé en JSON dans localStorage, clés `tribune-slot-1..3`).
+
+## Portage TypeScript en cours (src/, étape 2)
+Le jeu tourne encore entièrement sur `src/legacy`. Le code TypeScript est un portage **fidèle**,
+pas encore branché au jeu :
+- `src/types.ts` : Player, Club, Coach, XISlot, MatchEvent, GameState (noms courts du JSON sauvegardé)
+- `src/util/random.ts` : hasard **injectable** (`setRandom`), R, RI, pick, shuffle, hsh, srng
+- `src/data/football.ts` : référentiel (divisions, postes, systèmes, styles, noms)
+- `src/world/players.ts` : postes (`rl`, `fit`), attributs, valeur, salaire, création de joueurs
+- `src/world/lineup.ts` : `bestXI`, `styleFit`, `chooseForm`, `chooseSty`, `clubStr`
+- Fonctions pures : pas de `G` global, l'état utile est passé en paramètre (ex. `forced` dans `bestXI`).
+
+Tests d'équivalence : `tests/legacy.ts` charge l'ancien code dans Node (module `vm`) ; chaque test
+lance l'ancienne et la nouvelle fonction avec la **même graine** et exige un résultat identique.
+Règle : tout portage garde le même ordre de tirages au hasard, et ses tests d'équivalence doivent
+échouer si l'on fausse volontairement une constante.
 
 ## Postes, systèmes et styles
 - 12 postes (`ROLES` dans core.js) : GB, DC, DG, DD, MDC, MC, MOC, MG, MD, AG, AD, BU. Chaque joueur a un poste naturel `p.ro`, parfois un poste secondaire `p.r2` ; `p.pos` reste la ligne (G/D/M/A).

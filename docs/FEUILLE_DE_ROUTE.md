@@ -8,10 +8,13 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [x] Ajouter un test de sauvegarde : charger une ancienne partie (fichier JSON dans `tests/saves/`) et vérifier qu'elle se joue
 
 ## Étape 2 — Passage à TypeScript + Vite (même jeu, meilleure structure)
-- [ ] Créer `src/` en TypeScript : `types.ts` (Player, Club, GameState, MatchEvent…)
+- [x] Créer `src/` en TypeScript : `types.ts` (Player, Club, GameState, MatchEvent…)
 - [ ] Déplacer la logique pure (sans affichage) : `engine/`, `world/`, `economy/`, `season/`, `events/`
+  - [x] `world/players.ts` (postes, attributs, valeur, salaire) et `world/lineup.ts` (composition, styles)
+  - [ ] `engine/` : moteur de match (`engine`, `oppSide`)
+  - [ ] `world/` : clubs, monde, mercato IA ; `economy/`, `season/`, `events/`
 - [ ] Données dans des fichiers JSON : `data/divisions.json`, `data/events.json`, noms de clubs, sponsors
-- [ ] Tests unitaires avec Vitest sur le moteur de match et l'économie
+- [ ] Tests unitaires avec Vitest sur le moteur de match et l'économie (Vitest en place : 31 tests sur joueurs et composition)
 - [ ] Le banc d'équilibrage tourne directement en Node, sans navigateur (beaucoup plus rapide : 500 saisons en quelques secondes)
 - [ ] L'ancienne version `src/legacy` reste jusqu'à ce que la nouvelle fasse exactement pareil
 

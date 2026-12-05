@@ -6,11 +6,16 @@
   "description": "Jeu de gestion façon Football Manager, du point de vue d'un président de club.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs && node tests/smoke.mjs && node tests/saves.mjs",
+    "test": "tsc --noEmit && vitest run && node scripts/build.mjs && node tests/smoke.mjs && node tests/saves.mjs",
+    "test:unit": "vitest run",
+    "typecheck": "tsc --noEmit",
     "balance": "node scripts/build.mjs && node scripts/balance.mjs",
     "setup": "npm install && npx playwright install chromium"
   },
   "devDependencies": {
-    "playwright": "^1.50.0"
+    "@types/node": "^22.20.7",
+    "playwright": "^1.50.0",
+    "typescript": "~5.9.0",
+    "vitest": "~4.1.12"
   }
 }
