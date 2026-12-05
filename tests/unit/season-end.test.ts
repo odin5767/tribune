@@ -140,10 +140,10 @@ describe('Fin de saison : règles (sens)', { timeout: 60_000 }, () => {
       expect(h.sq.every((p: Player) => p.g === 0 && p.mj === 0 && p.fit === 100)).toBe(true);
     }
   });
-  it('dette : +10,25 % par an (5 % appliqués deux fois, comme dans l’original — voir seasonEnd.ts)', () => {
+  it('dette : 5 % d’intérêts par an', () => {
     const h: GameState = plain(BASE[0]); h.debt = 1e6;
     setRandom(srng(2)); ourRoll(h, [], 'Ligue 3'); setRandom(Math.random);
-    expect(h.debt).toBe(1102500);
+    expect(h.debt).toBe(1050000);
   });
   it('relégation de Ligue 3 : National 2 ou repêchage (environ 3 fois sur 10)', { timeout: 60_000 }, () => {
     const g = SNAPS.find(x => x.div === 0 && x.mv!.down[0].includes('ME') && x.actio > 30)!;

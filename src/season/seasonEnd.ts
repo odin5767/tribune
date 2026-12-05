@@ -66,9 +66,7 @@ export function ourRoll(g: GameState, lines: string[], dn: string): void {
   let nw = 0;
   for (let i = 0; i < 2 + g.form + lv(g, 'int') && g.acad.length < acadCap(g); i++) { g.acad.push(genKid(g, 10)); nw++; }
   if (nw) lines.push(`Nouvelle promotion U11 : ${nw} enfant${nw > 1 ? 's' : ''}.`);
-  // Intérêts de la dette : appliqués DEUX fois dans l'original (+10,25 % par an). Gardé à l'identique ;
-  // à corriger dans l'ancien code et ici en même temps (c'est un changement d'équilibre : banc avant/après).
-  g.debt = Math.round(g.debt * 1.05);
+  // Intérêts de la dette : 5 % par an (appliqués deux fois par erreur jusqu'à la version 0.5, soit +10,25 %)
   g.debt = Math.round(g.debt * 1.05);
 }
 

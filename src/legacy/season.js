@@ -62,8 +62,7 @@ function ourRoll(lines,dn){const d={n:dn};
  G.acad=G.acad.filter(k=>{if(k.age>16){left.push(k);return false}return true});
  if(left.length)lines.push(`Académie : faute de contrat pro, ${left.map(k=>esc(k.n)).join(', ')} quitte${left.length>1?'nt':''} le club.`);
  let nw=0;for(let i=0;i<2+G.form+lv('int')&&G.acad.length<acadCap();i++){G.acad.push(genKid(10));nw++}if(nw)lines.push(`Nouvelle promotion U11 : ${nw} enfant${nw>1?'s':''}.`);
- G.debt=Math.round(G.debt*1.05);
- G.debt=Math.round(G.debt*1.05);
+ G.debt=Math.round(G.debt*1.05); // intérêts : 5 % par an
 }
 function aiFill(c,n){const T={GB:3,DC:4,DG:2,DD:2,MDC:2,MC:3,MOC:1,MG:1,MD:1,BU:2,AG:1,AD:1};while(c.sq.length<n){const ro=Object.keys(T).sort((x,y)=>c.sq.filter(p=>rl(p)===x).length/T[x]-c.sq.filter(p=>rl(p)===y).length/T[y])[0],lvl=Math.round(LVL[c.div]-2-R(0,6)+(c.bt!=null?(c.bt-.5)*6:0)),p=mkP(ROLES[ro][0],lvl,RI(20,29),lvl+RI(0,4),null,ro);p.ct=RI(1,3);c.sq.push(p)}}
 function aiRoll(){
