@@ -1,6 +1,6 @@
 // Composition : meilleur onze, adéquation au style de jeu, choix du système et du style, force d'un club.
 // Portage fidèle de src/legacy/core.js (vérifié par tests/unit/lineup.test.ts).
-import type { Club, Formation, Player, StyleKey, XISlot } from '../types.ts';
+import type { Club, Formation, Player, Role, StyleKey, XISlot } from '../types.ts';
 import { FORMATIONS, FS, ROLES, STC, STYL, STYLES } from '../data/football.ts';
 import { atv, fit } from './players.ts';
 import { cl, pick } from '../util/random.ts';
@@ -18,8 +18,12 @@ export function bestXI(sq: Player[], f: Formation | string, me = false, forced: 
   const score = (p: Player) => p.r - (me ? Math.max(0, 85 - (p.fit ?? 100)) / 2.5 : 0) + (me && forced === p.id ? 50 : 0);
   const pr: [number, number, Player][] = [];
   h.forEach(p => {
-    const b = score(p);
-    L.forEach((x, i) => pr.push([b - (1 - fit(p, x.sl)) * 35, i, p]));
+    // Adéquation retenue par poste : deux cases DC donnent forcément le même résultat
+    const b = score(p), fc: Partial<Record<Role, number>> = {};
+    L.forEach((x, i) => {
+      const f = (fc[x.sl] ??= fit(p, x.sl));
+      pr.push([b - (1 - f) * 35, i, p]);
+    });
   });
   pr.sort((a, b) => b[0] - a[0]);
   for (const [, i, p] of pr) {

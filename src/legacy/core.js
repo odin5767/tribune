@@ -137,7 +137,7 @@ const roleTxt=p=>rl(p)+(p.r2?' / '+p.r2:'');
 function genOff(pos,ro){const w=AW[pos],o=AP[pos].map((x,i)=>x+R(-6,6)+(ro?RO_OFF[ro][i]:0)),ws=o.reduce((a,x,i)=>a+x*w[i],0);return o.map(x=>Math.round(x-ws))}
 const akeys=p=>p.pos==='G'?AK.G:AK.O;
 const attrs=p=>{if(!p.o)p.o=genOff(p.pos);return akeys(p).map((k,i)=>[k,Math.round(cl(p.r+p.o[i],10,99))])};
-const atv=(p,k)=>{const a=attrs(p).find(x=>x[0]===k);return a?a[1]:p.r};
+const atv=(p,k)=>{if(!p.o)p.o=genOff(p.pos);const i=akeys(p).indexOf(k);return i<0?p.r:Math.round(cl(p.r+p.o[i],10,99))};
 const baseVal=p=>6e5*Math.pow(1.205,p.r-60)*(p.age<23?1.4:p.age>32?.4:p.age>29?.7:1)*(1+Math.max(0,p.pot-p.r)*.03);
 const val=p=>p.loan?0:Math.round(baseVal(p)*(p.vm||1)/1e3)*1e3;
 const wageOf=p=>Math.max(25e3,Math.round(5e4*Math.pow(baseVal(p)/1.63e5,.73)/1e3)*1e3);
@@ -153,7 +153,7 @@ const intl=p=>p.r>=70||(p.nat&&!/france/i.test(p.nat)&&p.r>=63);
 function bestXI(sq,f,me){
  const SL=(FS[f]||FS['4-4-2']).flat(),h=sq.filter(p=>!p.inj&&!p.sus&&!p.lo),L=SL.map(sl=>({sl,pos:ROLES[sl][0],p:null,fit:0,off:0,e:35})),used=new Set();
  const score=p=>p.r-(me?Math.max(0,85-(p.fit??100))/2.5:0)+(me&&G.forced===p.id?50:0),pr=[];
- h.forEach(p=>{const b=score(p);L.forEach((x,i)=>pr.push([b-(1-fit(p,x.sl))*35,i,p]))});pr.sort((a,b)=>b[0]-a[0]);
+ h.forEach(p=>{const b=score(p),fc={};L.forEach((x,i)=>{const f=fc[x.sl]??(fc[x.sl]=fit(p,x.sl));pr.push([b-(1-f)*35,i,p])})});pr.sort((a,b)=>b[0]-a[0]);
  for(const [,i,p] of pr){if(L[i].p||used.has(p.id))continue;L[i].p=p;used.add(p.id)}
  L.forEach(x=>{const p=x.p;if(!p)return;x.fit=fit(p,x.sl);x.off=(1-x.fit)*35;x.hp=x.fit<.85;x.e=p.r-x.off+(me?(p.mor-60)/15-Math.max(0,85-p.fit)/4:0)});
  return L}

@@ -70,8 +70,16 @@ export function attrs(p: Player): [AttrKey, number][] {
   const o = p.o;
   return akeys(p).map((k, i) => [k, Math.round(cl(p.r + o[i], 10, 99))]);
 }
-/** Valeur d'un attribut (la note générale si le joueur ne l'a pas, ex. TIR pour un gardien) */
-export const atv = (p: Player, k: AttrKey): number => attrs(p).find(x => x[0] === k)?.[1] ?? p.r;
+/**
+ * Valeur d'un attribut (la note générale si le joueur ne l'a pas, ex. TIR pour un gardien).
+ * Ne calcule que l'attribut demandé (appelée des millions de fois). Les attributs manquants sont
+ * générés d'abord, comme dans attrs(), pour garder le même ordre des tirages au hasard.
+ */
+export const atv = (p: Player, k: AttrKey): number => {
+  if (!p.o) p.o = genOff(p.pos);
+  const i = akeys(p).indexOf(k);
+  return i < 0 ? p.r : Math.round(cl(p.r + p.o[i], 10, 99));
+};
 
 export const baseVal = (p: Player): number =>
   6e5 * Math.pow(1.205, p.r - 60) * (p.age < 23 ? 1.4 : p.age > 32 ? .4 : p.age > 29 ? .7 : 1) * (1 + Math.max(0, p.pot - p.r) * .03);

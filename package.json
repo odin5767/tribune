@@ -10,6 +10,7 @@
     "test:unit": "vitest run",
     "typecheck": "tsc --noEmit",
     "balance": "node scripts/balance-node.ts",
+    "fingerprint": "node scripts/fingerprint.ts",
     "balance:browser": "node scripts/build.mjs && node scripts/balance.mjs",
     "setup": "npm install && npx playwright install chromium"
   },
