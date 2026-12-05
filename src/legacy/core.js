@@ -10,69 +10,16 @@ const fmtD=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numer
 const fmtDs=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 
 /* ---------- Référentiel ---------- */
-const DIV=[
- {n:'Ligue 3',tv:.3e6,opp:[48,60],sp:2.2e6,dem:2500,ref:10,dm:1,coach:[60e3,150e3],loge:8e3,mer:500,staff:.8e6,seats:1500,bud:[2e6,8e6]},
- {n:'Ligue 2',tv:1.6e6,opp:[57,68],sp:6e6,dem:8300,ref:15,dm:5,coach:[200e3,500e3],loge:25e3,mer:3000,staff:3e6,seats:3000,bud:[5e6,36e6]},
- {n:'Ligue 1',tv:8e6,opp:[66,82],sp:15e6,dem:27600,ref:28,dm:20,coach:[.8e6,4e6],loge:120e3,mer:30000,staff:10e6,seats:5000,bud:[22e6,300e6]}
-];
-const LVL=[55,63,74];
-const TOWNS=["Valmont","Brécourt","Saint-Arlan","Marvaux","Lorvignac","Port-Lune","Ferrandières","Bois-Doré","Haute-Sarne","Vilmoret","Chantebrise","Gravelin","Cormeilles","Verlande","Saint-Ombre","Tervignac","Rochebelle","Mireval","Pontivert","Belcourt","Sablonnet","Grandpré","Vauclerc","Montarsin","Kerbrenn","Altenrive","Brumel","Salvagne","Hautbois","Corvennes","Ardoisières","Estremont","Valdrôme","Saint-Fargel","Coudray","Lisière","Ventemer","Rougemare","Pierrelune","Marbrecourt","Clairsable","Noirval","Orvenne","Fontclare","Mazerolles","Beaucastel","Saint-Véran","Lanvellec","Roquebrune-Haut","Villefranche-Basse","Courtenay","Morvillers","Trélazé-Est","Aubeterre","Kerlouan","Pontarmé","Valréas-Nord","Bellegarde","Saint-Cyrien","Montfaucon","Puymirol","Châtelmont","Lanrivoal","Ormesson","Vieux-Moulin","Bréval","Sarrelac","Haguenet","Thionvaux","Forbecq"];
-const PRE=['FC','AS','US','SC','RC','AC','Stade','Olympique','Racing','Entente','Union','SA'];
-const EUC=['SC Lusitano','Dinamo Varenka','Real Costanera','Atlético Sierra Alta','Rapid Donaustadt','Glenmoor FC','VV Veldhoven-Zuid','Hellas Thalassa','Union Brabant-Est','Sparta Nordova','Inter Lagunare','Borussia Wesertal','Galata Boğazköy','Zenit Belaya','FC Kronenborg','Calcio Monteverde','Racing Lisboa-Norte','Slavia Hradec-Mlýn','Olympiakos Kythira','Dynamo Tbilvar','Celtic Strathmore','FK Drava','Hapoel Neve','Legia Wisłowa','PSV Kempenland','Benfiquense AC','Athletic Ibarra','Juventus Collina','Bayern Isartal','Manchester Rovers'];
-const FN=["Lucas","Yanis","Mamadou","Théo","Kevin","Romain","Enzo","Ibrahima","Nicolas","Julien","Hugo","Bilal","Maxime","Jordan","Moussa","Florian","Dylan","Adrien","Sofiane","Clément","Ryan","Alexis","Killian","Nathan","Marco","Oscar","Lenny","Tiago","Jonas","Samuel","Ismaël","Baptiste","Aurélien","Cheikh","Loïc","Matteo","Noah","Rayan","Kylian","Valentin","Wesley","Amine","Pape","Diego","Mathis","Quentin","Gaël","Ousmane","Bastien","Lassana"];
-const LN=["Ferrand","Diallo","Kessler","Moreau","Benali","Lemaire","Traoré","Schmitt","Garnier","Rousseau","Camara","Weber","Lefort","Pereira","Marchal","Koné","Hoarau","Brun","Dupuis","Keita","Vasseur","Muller","Ndiaye","Laurent","Fabre","Colin","Bertrand","Sanchez","Petit","Roche","Meunier","Sylla","Hoffmann","Barbier","Cissé","Leroux","Mendy","Gauthier","Kieffer","Da Silva","Bakayoko","Lopes","Guerin","Fofana","Marty","Dembélé","Rey","Thiam","Baudry","Mbaye"];
-const NATP=['France','France','France','France','France','France','Sénégal','Mali','Côte d’Ivoire','Cameroun','Algérie','Maroc','Guinée','RD Congo','Portugal','Belgique','Brésil','Haïti'];
-const POS={G:'Gardien',D:'Défenseur',M:'Milieu',A:'Attaquant'},PS={G:'GB',D:'DEF',M:'MIL',A:'ATT'},PO=['G','D','M','A'];
-const ROLES={GB:['G','Gardien'],DC:['D','Défenseur central'],DG:['D','Latéral gauche'],DD:['D','Latéral droit'],MDC:['M','Milieu défensif'],MC:['M','Milieu central'],MOC:['M','Milieu offensif'],MG:['M','Milieu gauche'],MD:['M','Milieu droit'],AG:['A','Ailier gauche'],AD:['A','Ailier droit'],BU:['A','Avant-centre']};
-const RO_OFF={GB:[0,0,0,0,0,0],DC:[-4,-6,-2,-6,6,6],DG:[6,-4,2,2,-2,-2],DD:[6,-4,2,2,-2,-2],MDC:[-3,-4,2,-4,8,4],MC:[0,0,3,0,0,0],MOC:[1,3,4,5,-6,-4],MG:[4,0,2,3,-3,-2],MD:[4,0,2,3,-3,-2],AG:[7,1,0,6,-2,-4],AD:[7,1,0,6,-2,-4],BU:[-2,7,-3,-1,-2,5]};
-const RO_MIX={G:[['GB',1]],D:[['DC',.5],['DG',.25],['DD',.25]],M:[['MDC',.25],['MC',.35],['MOC',.14],['MG',.13],['MD',.13]],A:[['BU',.5],['AG',.25],['AD',.25]]};
-const NEAR={DC:{MDC:.8,DG:.75,DD:.75},DG:{DD:.85,MG:.85,DC:.78,AG:.72},DD:{DG:.85,MD:.85,DC:.78,AD:.72},MDC:{MC:.9,DC:.8,MOC:.7},MC:{MDC:.88,MOC:.88,MG:.78,MD:.78},MOC:{MC:.88,AG:.8,AD:.8,BU:.76},MG:{AG:.9,DG:.8,MD:.85,MC:.78},MD:{AD:.9,DD:.8,MG:.85,MC:.78},AG:{AD:.88,MG:.9,MOC:.8,BU:.76},AD:{AG:.88,MD:.9,MOC:.8,BU:.76},BU:{MOC:.74,AG:.74,AD:.74}};
-const FS={'4-4-2':[['GB'],['DG','DC','DC','DD'],['MG','MC','MC','MD'],['BU','BU']],
- '4-3-3':[['GB'],['DG','DC','DC','DD'],['MC','MDC','MC'],['AG','BU','AD']],
- '4-2-3-1':[['GB'],['DG','DC','DC','DD'],['MDC','MDC'],['AG','MOC','AD'],['BU']],
- '4-1-4-1':[['GB'],['DG','DC','DC','DD'],['MDC'],['MG','MC','MC','MD'],['BU']],
- '4-3-1-2':[['GB'],['DG','DC','DC','DD'],['MC','MDC','MC'],['MOC'],['BU','BU']],
- '3-5-2':[['GB'],['DC','DC','DC'],['MG','MC','MDC','MC','MD'],['BU','BU']],
- '3-4-3':[['GB'],['DC','DC','DC'],['MG','MC','MC','MD'],['AG','BU','AD']],
- '5-3-2':[['GB'],['DG','DC','DC','DC','DD'],['MC','MDC','MC'],['BU','BU']]};
+// Les tableaux de données (DIV, FS, STYL, noms, sponsors…) sont dans data/*.json,
+// assemblés avant ce fichier par scripts/build.mjs (voir scripts/data.mjs).
 const FORM=Object.fromEntries(Object.entries(FS).map(([f,rows])=>[f,rows.flat().reduce((a,r)=>(a[ROLES[r][0]]++,a),{G:0,D:0,M:0,A:0})]));
 const LINES=Object.fromEntries(Object.entries(FS).map(([f,rows])=>[f,rows.map(r=>r.length)]));
-const STYL={
- pos:{n:'Possession',d:'Circulation patiente : on garde le ballon et on use l’adversaire.',k:[['M','PAS',3],['D','PAS',1],['M','DRI',1],['A','DRI',1]],syn:{'4-3-3':1,'4-2-3-1':.5,'4-3-1-2':.5,'5-3-2':-1,'4-4-2':-.5}},
- pres:{n:'Pressing haut',d:'Récupération très haut. Use les organismes : il faut du coffre.',k:[['*','PHY',2],['*','VIT',1],['A','DEF',1],['M','DEF',1]],syn:{'4-3-3':1,'4-2-3-1':.5,'3-4-3':.5,'5-3-2':-1}},
- contre:{n:'Contre-attaque',d:'Bloc compact, puis transitions éclair vers des attaquants rapides.',k:[['A','VIT',3],['D','DEF',1],['M','PAS',1]],syn:{'4-2-3-1':.5,'5-3-2':.5,'4-4-2':.5,'4-1-4-1':.5}},
- ailes:{n:'Jeu sur les ailes',d:'Débordements, centres, un avant-centre qui attaque le ballon.',k:[['W','VIT',2],['W','DRI',2],['BU','PHY',1],['BU','TIR',1]],syn:{'4-4-2':1,'4-3-3':1,'3-4-3':1,'4-3-1-2':-1.5,'3-5-2':.5}},
- direct:{n:'Jeu direct',d:'Ballons longs vers un avant-centre puissant, on saute le milieu.',k:[['BU','PHY',3],['BU','TIR',1],['D','PHY',1],['D','PAS',1]],syn:{'4-4-2':1,'3-5-2':.5,'4-3-1-2':.5}},
- bloc:{n:'Bloc bas',d:'Défendre d’abord, laisser le ballon, piquer en contre et sur coups de pied arrêtés.',k:[['D','DEF',3],['MDC','DEF',2],['D','PHY',1],['A','VIT',1]],syn:{'5-3-2':1,'4-1-4-1':1,'4-3-3':-.5}}};
-const STC={pos:4.6,pres:-6,contre:5.1,ailes:6.1,direct:1.2,bloc:4.7};
-const COACH_STY={'Le tacticien':['pos','pres','contre'],'Le meneur d’hommes':['pres','contre','ailes'],'Le formateur':['pos','ailes','pres'],'Le vieux briscard':['bloc','direct','contre'],'Le gourou':['pres','pos']};
-const COLS=[['#7a1f2b','#ffffff'],['#0b4ea2','#ffffff'],['#111111','#f2c500'],['#0e7a3c','#ffffff'],['#d2232a','#111111'],['#5b2a86','#ffffff'],['#f07b00','#111111']];
-const PROF=[
- {t:'Le club historique endetté',d:'Grand stade, tribunes fidèles, caisses vides et un banquier nerveux.',cash:.3e6,debt:3e6,cap:12000,supp:70,media:55,actio:50,base:52,form:0,train:1,vol:1},
- {t:'Le petit club du mécène',d:'Un milliardaire local signe les chèques… et veut des résultats tout de suite.',cash:4e6,debt:0,cap:4000,supp:40,media:45,actio:65,base:50,form:0,train:0,vol:1.6},
- {t:'Le club formateur fauché',d:'Le meilleur centre de formation de la région. Le reste tient avec du scotch.',cash:.6e6,debt:.5e6,cap:6000,supp:55,media:50,actio:55,base:49,form:2,train:1,vol:1,young:1}
-];
-const STY=[['Le tacticien',{tac:16}],['Le meneur d’hommes',{hum:16}],['Le formateur',{jeu:22}],['Le vieux briscard',{tac:6,hum:6,ego:-12}],['Le gourou',{tac:10,ego:28}]];
-const REG={loc:{n:'Ligue 3 et Ligue 2',d:'Joueurs du championnat, prêts à jouer',pm:.85,y:.35},af:{n:'Afrique de l’Ouest',d:'Jeunes à gros potentiel, encore bruts',pm:.55,y:.8,nat:['Sénégal','Mali','Côte d’Ivoire','Guinée','Ghana','Burkina Faso'],rb:-5,pb:12},sa:{n:'Amérique du Sud',d:'Techniciens talentueux, un peu plus chers',pm:.9,y:.6,nat:['Brésil','Argentine','Uruguay','Colombie'],rb:2,pb:7},ee:{n:'Europe de l’Est',d:'Solides et bon marché',pm:.6,y:.3,nat:['Pologne','Serbie','Croatie','Ukraine','Tchéquie'],rb:1,pb:3},be:{n:'Belgique et Suisse',d:'Championnats voisins, profils prêts pour la France',pm:.8,y:.4,nat:['Belgique','Suisse','France'],rb:1,pb:4}};
-const MEDS={doc:{t:'Médecin du club',d:'Absences plus courtes',sal:[0,40e3,100e3,200e3]},kine:{t:'Kinésithérapeutes',d:'Récupération, moins de blessures et de rechutes',sal:[0,30e3,80e3,160e3]}};
-const INJ=[[2,'contracture'],[3,'élongation'],[4,'entorse de la cheville'],[6,'déchirure musculaire'],[99,'lésion du genou']];
-const ATN={VIT:'Vitesse',TIR:'Tir',PAS:'Passe',DRI:'Dribble',DEF:'Défense',PHY:'Physique',PLO:'Plongeon',MAI:'Prise de balle',JAP:'Jeu au pied',PLA:'Placement',REF:'Réflexes'};
-const AK={G:['PLO','MAI','JAP','PLA','REF','VIT'],O:['VIT','TIR','PAS','DRI','DEF','PHY']};
-const AW={A:[.2,.35,.1,.2,0,.15],M:[.1,.15,.35,.25,.05,.1],D:[.15,0,.1,.05,.5,.2],G:[.22,.2,.08,.22,.25,.03]};
-const AP={A:[4,6,-4,3,-25,0],M:[0,-3,6,4,-8,-1],D:[-2,-20,-5,-10,8,5],G:[2,0,-10,2,3,-25]};
-const CUPR=['5e tour','6e tour','7e tour','8e tour','32es de finale','16es de finale','8es de finale','Quarts de finale','Demi-finales','Finale'];
-const CUPP=[10e3,15e3,20e3,30e3,50e3,70e3,120e3,250e3,500e3,1.2e6];
-const CUPAT=[9,11,13,15,17,20,23,26,29,34];
-const EUP={LDC:{n:'Ligue des champions',st:18.6e6,w:2.1e6,d:.7e6,po:1e6,r16:11e6,qf:12.5e6,sf:15e6,f:18.5e6,win:6.5e6,s:[74,88],md:8},LE:{n:'Ligue Europa',st:4.3e6,w:.45e6,d:.15e6,po:.3e6,r16:1.75e6,qf:2.5e6,sf:2.8e6,f:4.5e6,win:4e6,s:[66,81],md:8},LC:{n:'Ligue Conférence',st:3.2e6,w:.4e6,d:.13e6,po:.2e6,r16:.8e6,qf:1.3e6,sf:2e6,f:3e6,win:2e6,s:[60,75],md:6}};
-const EUAT=[5,7,9,11,14,16,19,20],EUKO=[['po',23,'Barrages'],['r16',26,'8es de finale'],['qf',30,'Quarts de finale'],['sf',32,'Demi-finales'],['f',34,'Finale']];
 const INF={
  trib:{t:'Nouvelle tribune',get d(){return '+'+(G?DIV[G.div].seats:1500).toLocaleString('fr-FR')+' places'},c:()=>[3e6,6e6,15e6][G.div],w:20,ok:()=>true},
  loge:{t:'Loges VIP',d:'Recettes VIP à chaque match à domicile',c:()=>Math.round(1.5e6*sq2()*(G.loges+1)/1e3)*1e3,w:12,ok:()=>G.loges<3},
  form:{t:'Centre de formation',d:'Plus de jeunes chaque été, au meilleur potentiel',c:()=>[1e6,2.5e6,5e6][G.form],w:16,ok:()=>G.form<3},
  train:{t:"Centre d'entraînement",d:'Récupération, progression des jeunes, moins de blessures',c:()=>[1.2e6,3e6,6e6][G.train],w:14,ok:()=>G.train<3}
 };
-const SLOTS={maillot:{n:'Face avant du maillot',s:.32},dos:{n:'Dos du maillot',s:.08},manche:{n:'Manche',s:.07},short:{n:'Short',s:.03},equip:{n:'Équipementier',s:.16},naming:{n:'Naming du stade',s:.14}};
-const BR=['Mutuelle Horizon','Groupe Valoris','Transports Kerval','Banque Ardent','Énergies Lumen','Hypermarché Sol','Fournil d’Or','Clinique Saint-Lys','Immobilière Belair','Assurances Tranquilou','Brasserie des Remparts','Garage Central Auto','Cabinet Lexor','Télécom Onda','Domaine Vauclair'],RISKY=['PariMax','BetFlash','CryptoBlé','Vroum Cola'],EQ=['Kervan Sport','Altis','Volta','Strada','Nordik','Tempo'];
 function spBase(){const d=DIV[G.div];return (1+.04*lv('ecl')+.02*lv('ecr'))*d.sp*(.6+G.media/125)*[1.15,1,.88][G.diff??1]*(G.eu?1.25:1)*(.85+G.supp/330)}
 function spOffer(k){const base=spBase()*SLOTS[k].s,risky=k!=='equip'&&k!=='naming'&&Math.random()<.2;const o={id:uid(),b:k==='equip'?pick(EQ):risky?pick(RISKY):pick(BR),a:Math.round(base*R(.75,1.15)*(risky?1.4:1)/1e3)*1e3,y:RI(1,3),risky};
  const r=Math.random();if(k==='equip')o.share=Math.round(R(.1,.3)*100)/100;else if(r<.35)o.bon={t:'win',v:Math.round(base*.012/1e2)*1e2};else if(r<.6&&G.div<2)o.bon={t:'up',v:Math.round(base*.5/1e3)*1e3};
@@ -83,20 +30,6 @@ function spOffers(){Object.keys(SLOTS).forEach(k=>{G.spons.off[k]=G.spons.c[k]?[
 function spInit(){G.spons={c:{},off:{},comp:{}};Object.keys(SLOTS).forEach(k=>{if(k==='naming')G.spons.c[k]=null;else{const o=spOffer(k);o.risky=false;if(BR.indexOf(o.b)<0&&k!=='equip')o.b=pick(BR);G.spons.c[k]=o}});spOffers();G.sponsor=spTotal()}
 function spSeason(){const ended=[];Object.keys(SLOTS).forEach(k=>{const c=G.spons.c[k];if(c){c.y--;if(c.risky)G.media=cl(G.media-2);if(c.y<=0){ended.push(`${SLOTS[k].n.toLowerCase()} (${c.b})`);G.spons.c[k]=null}}});G.spons.comp={};spOffers();G.sponsor=spTotal();if(ended.length)log(`Fin de contrat sponsor : ${ended.join(', ')}. De nouvelles offres t’attendent.`)}
 const eqShare=()=>G.spons&&G.spons.c.equip?G.spons.c.equip.share||0:0;
-const ITEMS={
- pel:{g:'Stade',t:'Pelouse',lv:['Naturelle','Hybride','Hybride chauffée'],c:[1.2e6,.6e6],w:[8,6],d:'Moins de blessures et meilleur jeu à domicile. Chauffée : plus jamais de terrain gelé.'},
- ecl:{g:'Stade',t:'Éclairage',lv:['Standard','LED qualité TV','LED et show lumière'],c:[.8e6,.4e6],w:[6,4],d:'Exigé pour jouer en Ligue 2 et en Ligue 1. Valorise les sponsors.'},
- ecr:{g:'Stade',t:'Écran géant',lv:['Aucun','Écran géant'],c:[.5e6],w:[4],d:'Attire plus de spectateurs et donne de la visibilité aux sponsors.'},
- buv:{g:'Stade',t:'Buvettes et restauration',lv:['Basiques','Rénovées','Espace restauration'],c:[.2e6,.5e6],w:[4,6],d:'Recette par spectateur : environ 1,50 €, puis 3 €, puis 4,50 €.'},
- bou:{g:'Stade',t:'Boutique officielle',lv:['Stand','Boutique au stade','Mégastore'],c:[.3e6,.8e6],w:[6,10],d:'+25 % de ventes de produits dérivés par niveau.'},
- sec:{g:'Stade',t:'Sécurité et vidéosurveillance',lv:['Minimum','Dispositif moderne'],c:[.25e6],w:[4],d:'Moins d’incidents et d’amendes, surtout les soirs de derby.'},
- loge:{g:'Stade',t:'Loges VIP',lv:['Aucune','Salon partenaires','Loges','Espace hospitalités'],c:null,w:[12,12,12],d:'Recettes VIP à chaque match à domicile et partenaires locaux en hausse.'},
- train:{g:'Entraînement',t:'Terrains d’entraînement',lv:['Un terrain','Deux terrains','Complexe','Centre de haut niveau'],c:[1.2e6,3e6,6e6],w:[14,14,14],d:'Progression des jeunes, récupération et moins de blessures.'},
- mus:{g:'Entraînement',t:'Musculation et récupération',lv:['Basique','Moderne','Balnéo et cryothérapie'],c:[.4e6,1.2e6],w:[6,8],d:'Meilleure récupération entre les matchs et moins de blessures.'},
- vid:{g:'Entraînement',t:'Analyse vidéo et data',lv:['Aucune','Cellule vidéo','Data et GPS'],c:[.3e6,.8e6],w:[4,6],d:'Meilleure préparation des matchs : léger bonus de niveau.'},
- form:{g:'Formation',t:'Centre de formation',lv:['Niveau 0','Niveau 1','Niveau 2','Niveau 3'],c:[1e6,2.5e6,5e6],w:[16,16,16],d:'Plus de jeunes chaque été, au meilleur potentiel.'},
- int:{g:'Formation',t:'Internat',lv:['Aucun','Internat'],c:[1.5e6],w:[20],d:'Un jeune de plus par promotion et une progression plus rapide.'}};
-const LIC=[{cap:0,ecl:0,pel:0},{cap:5000,ecl:1,pel:0},{cap:10000,ecl:1,pel:1}];
 const SEAT=3500,EXT=1000;
 const lv=k=>k==='loge'?G.loges:k==='train'?G.train:k==='form'?G.form:(G.inf&&G.inf.lvl[k])||0;
 const costOf=k=>k==='loge'?Math.round(1.5e6*sq2()*(G.loges+1)/1e3)*1e3:ITEMS[k].c[lv(k)];

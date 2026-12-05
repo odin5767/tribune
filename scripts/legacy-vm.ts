@@ -2,6 +2,7 @@
 // Sert aux tests d'équivalence (tests/legacy.ts) et au banc d'équilibrage rapide (scripts/balance-node.ts).
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { dataPrelude } from './data.mjs';
 
 const read = (f: string) => readFileSync(new URL(`../src/legacy/${f}`, import.meta.url), 'utf8');
 
@@ -15,7 +16,8 @@ export function runLegacy(files: string[], extra: string, expose: string[]) {
   let rnd: () => number = Math.random;
   const ctx = vm.createContext({ __rnd: () => rnd(), console });
   const tail = `\nglobalThis.__L={${expose.join(',')}};globalThis.__setG=g=>{G=g};globalThis.__getG=()=>G;`;
-  vm.runInContext('Math.random=()=>__rnd();\n' + files.map(read).join('\n') + '\n' + extra + tail, ctx, { filename: 'legacy.js' });
+  // Données (data/*.json) d'abord, comme dans le jeu assemblé par scripts/build.mjs
+  vm.runInContext('Math.random=()=>__rnd();\n' + dataPrelude() + files.map(read).join('\n') + '\n' + extra + tail, ctx, { filename: 'legacy.js' });
   const c = ctx as any;
   return {
     L: c.__L as Record<string, any>,

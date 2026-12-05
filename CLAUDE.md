@@ -55,6 +55,18 @@ Code JavaScript assemblé dans un seul bloc, dans cet ordre (chaque fichier util
 - `events.js` : dossiers du président (`E`, `genEvents`, `choose`)
 - `ui.js` : tous les écrans, le match en direct, gestion des clics
 
+## Données du jeu (data/*.json)
+Les tableaux de référence sont dans `data/*.json`, **source unique** partagée par le jeu et le TypeScript :
+`divisions.json` (DIV, LVL), `competitions.json` (coupes, Europe), `noms.json` (prénoms, noms, villes,
+clubs européens), `football.json` (postes, systèmes, styles, attributs, profils d'entraîneur),
+`club.json` (profils, couleurs, régions, médias, blessures), `sponsors.json`, `stade.json`.
+- Chaque clé de premier niveau devient une constante JavaScript placée avant `core.js`
+  (`scripts/data.mjs`, utilisé par `build.mjs` et par le banc Node) ; les clés commençant par `_` sont des commentaires.
+- Pour changer un chiffre : modifier le JSON, puis `npm test` (les tests de `tests/unit/data.test.ts`
+  vérifient la cohérence : 11 cases par système, proportions à 100 %, postes existants…).
+  Changer une valeur modifie l'équilibre : banc avant/après obligatoire.
+- Les dossiers du président (`E` dans events.js) ne sont pas encore en JSON : leurs choix sont des fonctions.
+
 État unique : l'objet global `G` (sauvé en JSON dans localStorage, clés `tribune-slot-1..3`).
 
 ## Portage TypeScript en cours (src/, étape 2)

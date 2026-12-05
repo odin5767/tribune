@@ -1,0 +1,102 @@
+{
+  "_doc": "Stade et infrastructures. ITEMS équipements (g groupe, t nom, lv niveaux, c coût de chaque amélioration en €, w durée des travaux en semaines, d description). LIC licence club exigée par division (cap places, ecl éclairage, pel pelouse).",
+  "ITEMS": {
+    "pel": {
+      "g": "Stade",
+      "t": "Pelouse",
+      "lv": ["Naturelle","Hybride","Hybride chauffée"],
+      "c": [1200000,600000],
+      "w": [8,6],
+      "d": "Moins de blessures et meilleur jeu à domicile. Chauffée : plus jamais de terrain gelé."
+    },
+    "ecl": {
+      "g": "Stade",
+      "t": "Éclairage",
+      "lv": ["Standard","LED qualité TV","LED et show lumière"],
+      "c": [800000,400000],
+      "w": [6,4],
+      "d": "Exigé pour jouer en Ligue 2 et en Ligue 1. Valorise les sponsors."
+    },
+    "ecr": {
+      "g": "Stade",
+      "t": "Écran géant",
+      "lv": ["Aucun","Écran géant"],
+      "c": [500000],
+      "w": [4],
+      "d": "Attire plus de spectateurs et donne de la visibilité aux sponsors."
+    },
+    "buv": {
+      "g": "Stade",
+      "t": "Buvettes et restauration",
+      "lv": ["Basiques","Rénovées","Espace restauration"],
+      "c": [200000,500000],
+      "w": [4,6],
+      "d": "Recette par spectateur : environ 1,50 €, puis 3 €, puis 4,50 €."
+    },
+    "bou": {
+      "g": "Stade",
+      "t": "Boutique officielle",
+      "lv": ["Stand","Boutique au stade","Mégastore"],
+      "c": [300000,800000],
+      "w": [6,10],
+      "d": "+25 % de ventes de produits dérivés par niveau."
+    },
+    "sec": {
+      "g": "Stade",
+      "t": "Sécurité et vidéosurveillance",
+      "lv": ["Minimum","Dispositif moderne"],
+      "c": [250000],
+      "w": [4],
+      "d": "Moins d’incidents et d’amendes, surtout les soirs de derby."
+    },
+    "loge": {
+      "g": "Stade",
+      "t": "Loges VIP",
+      "lv": ["Aucune","Salon partenaires","Loges","Espace hospitalités"],
+      "c": null,
+      "w": [12,12,12],
+      "d": "Recettes VIP à chaque match à domicile et partenaires locaux en hausse."
+    },
+    "train": {
+      "g": "Entraînement",
+      "t": "Terrains d’entraînement",
+      "lv": ["Un terrain","Deux terrains","Complexe","Centre de haut niveau"],
+      "c": [1200000,3000000,6000000],
+      "w": [14,14,14],
+      "d": "Progression des jeunes, récupération et moins de blessures."
+    },
+    "mus": {
+      "g": "Entraînement",
+      "t": "Musculation et récupération",
+      "lv": ["Basique","Moderne","Balnéo et cryothérapie"],
+      "c": [400000,1200000],
+      "w": [6,8],
+      "d": "Meilleure récupération entre les matchs et moins de blessures."
+    },
+    "vid": {
+      "g": "Entraînement",
+      "t": "Analyse vidéo et data",
+      "lv": ["Aucune","Cellule vidéo","Data et GPS"],
+      "c": [300000,800000],
+      "w": [4,6],
+      "d": "Meilleure préparation des matchs : léger bonus de niveau."
+    },
+    "form": {
+      "g": "Formation",
+      "t": "Centre de formation",
+      "lv": ["Niveau 0","Niveau 1","Niveau 2","Niveau 3"],
+      "c": [1000000,2500000,5000000],
+      "w": [16,16,16],
+      "d": "Plus de jeunes chaque été, au meilleur potentiel."
+    },
+    "int": {
+      "g": "Formation",
+      "t": "Internat",
+      "lv": ["Aucun","Internat"],
+      "c": [1500000],
+      "w": [20],
+      "d": "Un jeune de plus par promotion et une progression plus rapide."
+    }
+  },
+  "LIC": [{"cap":0,"ecl":0,"pel":0},{"cap":5000,"ecl":1,"pel":0},{"cap":10000,"ecl":1,"pel":1}]
+}

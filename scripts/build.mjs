@@ -1,12 +1,14 @@
-// Assemble les morceaux de src/legacy en un seul fichier jouable : dist/index.html
+// Assemble les données (data/*.json) et les morceaux de src/legacy en un seul fichier jouable : dist/index.html
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { dataPrelude } from './data.mjs';
 const D = new URL('../src/legacy/', import.meta.url);
 const read = f => readFileSync(new URL(f, D), 'utf8');
 // Ordre important : chaque fichier utilise les fonctions des précédents
 export const ORDER = ['core.js', 'visuals.js', 'engine.js', 'sim.js', 'season.js', 'events.js', 'ui.js'];
 export function build({ expose = false } = {}) {
-  const js = ORDER.map(f => read(f) + '\n').join('');
+  // Les données d'abord : core.js et la suite utilisent DIV, FS, STYL…
+  const js = dataPrelude() + ORDER.map(f => read(f) + '\n').join('');
   const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};\n' : '';
   const html = read('head.html') + read('extra.css') + '<script>\n{\n' + js + hook + '}\n</script>\n</body>\n</html>\n';
   new Function(js); // vérification de syntaxe : lève une erreur si un fichier est cassé

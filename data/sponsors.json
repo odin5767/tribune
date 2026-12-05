@@ -1,0 +1,14 @@
+{
+  "_doc": "Sponsoring. SLOTS emplacements (s : part du sponsoring total). BR marques locales, RISKY marques risquées (mieux payées, mal vues), EQ équipementiers.",
+  "SLOTS": {
+    "maillot": {"n":"Face avant du maillot","s":0.32},
+    "dos": {"n":"Dos du maillot","s":0.08},
+    "manche": {"n":"Manche","s":0.07},
+    "short": {"n":"Short","s":0.03},
+    "equip": {"n":"Équipementier","s":0.16},
+    "naming": {"n":"Naming du stade","s":0.14}
+  },
+  "BR": ["Mutuelle Horizon","Groupe Valoris","Transports Kerval","Banque Ardent","Énergies Lumen","Hypermarché Sol","Fournil d’Or","Clinique Saint-Lys","Immobilière Belair","Assurances Tranquilou","Brasserie des Remparts","Garage Central Auto","Cabinet Lexor","Télécom Onda","Domaine Vauclair"],
+  "RISKY": ["PariMax","BetFlash","CryptoBlé","Vroum Cola"],
+  "EQ": ["Kervan Sport","Altis","Volta","Strada","Nordik","Tempo"]
+}

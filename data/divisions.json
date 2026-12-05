@@ -1,0 +1,51 @@
+{
+  "_doc": "Divisions (0 = Ligue 3, 1 = Ligue 2, 2 = Ligue 1). DIV : n nom, tv droits TV (€), opp fourchette de niveau des adversaires, sp sponsoring de référence (€), dem affluence de référence, ref prix du billet (€), dm multiplicateur économique, coach fourchette de salaire d’entraîneur (€), loge recette d’une loge par match (€), mer recettes de produits dérivés de référence, staff masse salariale du staff (€), seats places d’une nouvelle tribune, bud fourchette de budget des clubs IA (€). LVL : niveau moyen d’un joueur.",
+  "DIV": [
+    {
+      "n": "Ligue 3",
+      "tv": 300000,
+      "opp": [48,60],
+      "sp": 2200000,
+      "dem": 2500,
+      "ref": 10,
+      "dm": 1,
+      "coach": [60000,150000],
+      "loge": 8000,
+      "mer": 500,
+      "staff": 800000,
+      "seats": 1500,
+      "bud": [2000000,8000000]
+    },
+    {
+      "n": "Ligue 2",
+      "tv": 1600000,
+      "opp": [57,68],
+      "sp": 6000000,
+      "dem": 8300,
+      "ref": 15,
+      "dm": 5,
+      "coach": [200000,500000],
+      "loge": 25000,
+      "mer": 3000,
+      "staff": 3000000,
+      "seats": 3000,
+      "bud": [5000000,36000000]
+    },
+    {
+      "n": "Ligue 1",
+      "tv": 8000000,
+      "opp": [66,82],
+      "sp": 15000000,
+      "dem": 27600,
+      "ref": 28,
+      "dm": 20,
+      "coach": [800000,4000000],
+      "loge": 120000,
+      "mer": 30000,
+      "staff": 10000000,
+      "seats": 5000,
+      "bud": [22000000,300000000]
+    }
+  ],
+  "LVL": [55,63,74]
+}

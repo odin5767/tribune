@@ -1,0 +1,58 @@
+{
+  "_doc": "Coupe de France (CUPR tours, CUPP primes en €, CUPAT journée de championnat après laquelle se joue chaque tour) et coupes d’Europe (EUP primes en € et fourchette de niveau s, EUAT journées de la phase de ligue, EUKO tours à élimination directe [clé, journée, nom]).",
+  "CUPR": ["5e tour","6e tour","7e tour","8e tour","32es de finale","16es de finale","8es de finale","Quarts de finale","Demi-finales","Finale"],
+  "CUPP": [10000,15000,20000,30000,50000,70000,120000,250000,500000,1200000],
+  "CUPAT": [9,11,13,15,17,20,23,26,29,34],
+  "EUP": {
+    "LDC": {
+      "n": "Ligue des champions",
+      "st": 18600000,
+      "w": 2100000,
+      "d": 700000,
+      "po": 1000000,
+      "r16": 11000000,
+      "qf": 12500000,
+      "sf": 15000000,
+      "f": 18500000,
+      "win": 6500000,
+      "s": [74,88],
+      "md": 8
+    },
+    "LE": {
+      "n": "Ligue Europa",
+      "st": 4300000,
+      "w": 450000,
+      "d": 150000,
+      "po": 300000,
+      "r16": 1750000,
+      "qf": 2500000,
+      "sf": 2800000,
+      "f": 4500000,
+      "win": 4000000,
+      "s": [66,81],
+      "md": 8
+    },
+    "LC": {
+      "n": "Ligue Conférence",
+      "st": 3200000,
+      "w": 400000,
+      "d": 130000,
+      "po": 200000,
+      "r16": 800000,
+      "qf": 1300000,
+      "sf": 2000000,
+      "f": 3000000,
+      "win": 2000000,
+      "s": [60,75],
+      "md": 6
+    }
+  },
+  "EUAT": [5,7,9,11,14,16,19,20],
+  "EUKO": [
+    ["po",23,"Barrages"],
+    ["r16",26,"8es de finale"],
+    ["qf",30,"Quarts de finale"],
+    ["sf",32,"Demi-finales"],
+    ["f",34,"Finale"]
+  ]
+}

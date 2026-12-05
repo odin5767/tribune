@@ -1,0 +1,137 @@
+{
+  "_doc": "Référentiel tactique. POS/PS/PO lignes (G, D, M, A). ROLES poste → [ligne, libellé]. RO_OFF profil d’attributs de chaque poste (VIT, TIR, PAS, DRI, DEF, PHY). RO_MIX proportion des postes dans une ligne. NEAR postes voisins et adéquation. FS systèmes, ligne par ligne. STYL styles de jeu (k : [qui, attribut, poids] ; syn : affinité avec les systèmes). STC calibrage de l’adéquation au style. COACH_STY styles préférés de chaque profil d’entraîneur, STY bonus de chaque profil. ATN noms des attributs, AK clés (G gardiens, O joueurs de champ), AW poids des attributs dans la note, AP profil typique de chaque ligne.",
+  "POS": {"G":"Gardien","D":"Défenseur","M":"Milieu","A":"Attaquant"},
+  "PS": {"G":"GB","D":"DEF","M":"MIL","A":"ATT"},
+  "PO": ["G","D","M","A"],
+  "ROLES": {
+    "GB": ["G","Gardien"],
+    "DC": ["D","Défenseur central"],
+    "DG": ["D","Latéral gauche"],
+    "DD": ["D","Latéral droit"],
+    "MDC": ["M","Milieu défensif"],
+    "MC": ["M","Milieu central"],
+    "MOC": ["M","Milieu offensif"],
+    "MG": ["M","Milieu gauche"],
+    "MD": ["M","Milieu droit"],
+    "AG": ["A","Ailier gauche"],
+    "AD": ["A","Ailier droit"],
+    "BU": ["A","Avant-centre"]
+  },
+  "RO_OFF": {
+    "GB": [0,0,0,0,0,0],
+    "DC": [-4,-6,-2,-6,6,6],
+    "DG": [6,-4,2,2,-2,-2],
+    "DD": [6,-4,2,2,-2,-2],
+    "MDC": [-3,-4,2,-4,8,4],
+    "MC": [0,0,3,0,0,0],
+    "MOC": [1,3,4,5,-6,-4],
+    "MG": [4,0,2,3,-3,-2],
+    "MD": [4,0,2,3,-3,-2],
+    "AG": [7,1,0,6,-2,-4],
+    "AD": [7,1,0,6,-2,-4],
+    "BU": [-2,7,-3,-1,-2,5]
+  },
+  "RO_MIX": {
+    "G": [["GB",1]],
+    "D": [["DC",0.5],["DG",0.25],["DD",0.25]],
+    "M": [["MDC",0.25],["MC",0.35],["MOC",0.14],["MG",0.13],["MD",0.13]],
+    "A": [["BU",0.5],["AG",0.25],["AD",0.25]]
+  },
+  "NEAR": {
+    "DC": {"MDC":0.8,"DG":0.75,"DD":0.75},
+    "DG": {"DD":0.85,"MG":0.85,"DC":0.78,"AG":0.72},
+    "DD": {"DG":0.85,"MD":0.85,"DC":0.78,"AD":0.72},
+    "MDC": {"MC":0.9,"DC":0.8,"MOC":0.7},
+    "MC": {"MDC":0.88,"MOC":0.88,"MG":0.78,"MD":0.78},
+    "MOC": {"MC":0.88,"AG":0.8,"AD":0.8,"BU":0.76},
+    "MG": {"AG":0.9,"DG":0.8,"MD":0.85,"MC":0.78},
+    "MD": {"AD":0.9,"DD":0.8,"MG":0.85,"MC":0.78},
+    "AG": {"AD":0.88,"MG":0.9,"MOC":0.8,"BU":0.76},
+    "AD": {"AG":0.88,"MD":0.9,"MOC":0.8,"BU":0.76},
+    "BU": {"MOC":0.74,"AG":0.74,"AD":0.74}
+  },
+  "FS": {
+    "4-4-2": [["GB"],["DG","DC","DC","DD"],["MG","MC","MC","MD"],["BU","BU"]],
+    "4-3-3": [["GB"],["DG","DC","DC","DD"],["MC","MDC","MC"],["AG","BU","AD"]],
+    "4-2-3-1": [["GB"],["DG","DC","DC","DD"],["MDC","MDC"],["AG","MOC","AD"],["BU"]],
+    "4-1-4-1": [["GB"],["DG","DC","DC","DD"],["MDC"],["MG","MC","MC","MD"],["BU"]],
+    "4-3-1-2": [["GB"],["DG","DC","DC","DD"],["MC","MDC","MC"],["MOC"],["BU","BU"]],
+    "3-5-2": [["GB"],["DC","DC","DC"],["MG","MC","MDC","MC","MD"],["BU","BU"]],
+    "3-4-3": [["GB"],["DC","DC","DC"],["MG","MC","MC","MD"],["AG","BU","AD"]],
+    "5-3-2": [["GB"],["DG","DC","DC","DC","DD"],["MC","MDC","MC"],["BU","BU"]]
+  },
+  "STYL": {
+    "pos": {
+      "n": "Possession",
+      "d": "Circulation patiente : on garde le ballon et on use l’adversaire.",
+      "k": [["M","PAS",3],["D","PAS",1],["M","DRI",1],["A","DRI",1]],
+      "syn": {"4-3-3":1,"4-2-3-1":0.5,"4-3-1-2":0.5,"5-3-2":-1,"4-4-2":-0.5}
+    },
+    "pres": {
+      "n": "Pressing haut",
+      "d": "Récupération très haut. Use les organismes : il faut du coffre.",
+      "k": [["*","PHY",2],["*","VIT",1],["A","DEF",1],["M","DEF",1]],
+      "syn": {"4-3-3":1,"4-2-3-1":0.5,"3-4-3":0.5,"5-3-2":-1}
+    },
+    "contre": {
+      "n": "Contre-attaque",
+      "d": "Bloc compact, puis transitions éclair vers des attaquants rapides.",
+      "k": [["A","VIT",3],["D","DEF",1],["M","PAS",1]],
+      "syn": {"4-2-3-1":0.5,"5-3-2":0.5,"4-4-2":0.5,"4-1-4-1":0.5}
+    },
+    "ailes": {
+      "n": "Jeu sur les ailes",
+      "d": "Débordements, centres, un avant-centre qui attaque le ballon.",
+      "k": [["W","VIT",2],["W","DRI",2],["BU","PHY",1],["BU","TIR",1]],
+      "syn": {"4-4-2":1,"4-3-3":1,"3-4-3":1,"4-3-1-2":-1.5,"3-5-2":0.5}
+    },
+    "direct": {
+      "n": "Jeu direct",
+      "d": "Ballons longs vers un avant-centre puissant, on saute le milieu.",
+      "k": [["BU","PHY",3],["BU","TIR",1],["D","PHY",1],["D","PAS",1]],
+      "syn": {"4-4-2":1,"3-5-2":0.5,"4-3-1-2":0.5}
+    },
+    "bloc": {
+      "n": "Bloc bas",
+      "d": "Défendre d’abord, laisser le ballon, piquer en contre et sur coups de pied arrêtés.",
+      "k": [["D","DEF",3],["MDC","DEF",2],["D","PHY",1],["A","VIT",1]],
+      "syn": {"5-3-2":1,"4-1-4-1":1,"4-3-3":-0.5}
+    }
+  },
+  "STC": {"pos":4.6,"pres":-6,"contre":5.1,"ailes":6.1,"direct":1.2,"bloc":4.7},
+  "COACH_STY": {
+    "Le tacticien": ["pos","pres","contre"],
+    "Le meneur d’hommes": ["pres","contre","ailes"],
+    "Le formateur": ["pos","ailes","pres"],
+    "Le vieux briscard": ["bloc","direct","contre"],
+    "Le gourou": ["pres","pos"]
+  },
+  "STY": [
+    ["Le tacticien",{"tac":16}],
+    ["Le meneur d’hommes",{"hum":16}],
+    ["Le formateur",{"jeu":22}],
+    ["Le vieux briscard",{"tac":6,"hum":6,"ego":-12}],
+    ["Le gourou",{"tac":10,"ego":28}]
+  ],
+  "ATN": {
+    "VIT": "Vitesse",
+    "TIR": "Tir",
+    "PAS": "Passe",
+    "DRI": "Dribble",
+    "DEF": "Défense",
+    "PHY": "Physique",
+    "PLO": "Plongeon",
+    "MAI": "Prise de balle",
+    "JAP": "Jeu au pied",
+    "PLA": "Placement",
+    "REF": "Réflexes"
+  },
+  "AK": {"G":["PLO","MAI","JAP","PLA","REF","VIT"],"O":["VIT","TIR","PAS","DRI","DEF","PHY"]},
+  "AW": {
+    "A": [0.2,0.35,0.1,0.2,0,0.15],
+    "M": [0.1,0.15,0.35,0.25,0.05,0.1],
+    "D": [0.15,0,0.1,0.05,0.5,0.2],
+    "G": [0.22,0.2,0.08,0.22,0.25,0.03]
+  },
+  "AP": {"A":[4,6,-4,3,-25,0],"M":[0,-3,6,4,-8,-1],"D":[-2,-20,-5,-10,8,5],"G":[2,0,-10,2,3,-25]}
+}

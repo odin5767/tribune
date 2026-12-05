@@ -1,0 +1,107 @@
+{
+  "_doc": "Notre club. PROF profils de départ (trésorerie, dette, stade, jauges, niveau de l’effectif…). COLS couleurs proposées. REG régions de recrutement des recruteurs (pm multiplicateur de prix, y part de jeunes, rb/pb bonus de note et de potentiel). MEDS staff médical (salaires par niveau). INJ types de blessure selon la durée en semaines.",
+  "PROF": [
+    {
+      "t": "Le club historique endetté",
+      "d": "Grand stade, tribunes fidèles, caisses vides et un banquier nerveux.",
+      "cash": 300000,
+      "debt": 3000000,
+      "cap": 12000,
+      "supp": 70,
+      "media": 55,
+      "actio": 50,
+      "base": 52,
+      "form": 0,
+      "train": 1,
+      "vol": 1
+    },
+    {
+      "t": "Le petit club du mécène",
+      "d": "Un milliardaire local signe les chèques… et veut des résultats tout de suite.",
+      "cash": 4000000,
+      "debt": 0,
+      "cap": 4000,
+      "supp": 40,
+      "media": 45,
+      "actio": 65,
+      "base": 50,
+      "form": 0,
+      "train": 0,
+      "vol": 1.6
+    },
+    {
+      "t": "Le club formateur fauché",
+      "d": "Le meilleur centre de formation de la région. Le reste tient avec du scotch.",
+      "cash": 600000,
+      "debt": 500000,
+      "cap": 6000,
+      "supp": 55,
+      "media": 50,
+      "actio": 55,
+      "base": 49,
+      "form": 2,
+      "train": 1,
+      "vol": 1,
+      "young": 1
+    }
+  ],
+  "COLS": [
+    ["#7a1f2b","#ffffff"],
+    ["#0b4ea2","#ffffff"],
+    ["#111111","#f2c500"],
+    ["#0e7a3c","#ffffff"],
+    ["#d2232a","#111111"],
+    ["#5b2a86","#ffffff"],
+    ["#f07b00","#111111"]
+  ],
+  "REG": {
+    "loc": {"n":"Ligue 3 et Ligue 2","d":"Joueurs du championnat, prêts à jouer","pm":0.85,"y":0.35},
+    "af": {
+      "n": "Afrique de l’Ouest",
+      "d": "Jeunes à gros potentiel, encore bruts",
+      "pm": 0.55,
+      "y": 0.8,
+      "nat": ["Sénégal","Mali","Côte d’Ivoire","Guinée","Ghana","Burkina Faso"],
+      "rb": -5,
+      "pb": 12
+    },
+    "sa": {
+      "n": "Amérique du Sud",
+      "d": "Techniciens talentueux, un peu plus chers",
+      "pm": 0.9,
+      "y": 0.6,
+      "nat": ["Brésil","Argentine","Uruguay","Colombie"],
+      "rb": 2,
+      "pb": 7
+    },
+    "ee": {
+      "n": "Europe de l’Est",
+      "d": "Solides et bon marché",
+      "pm": 0.6,
+      "y": 0.3,
+      "nat": ["Pologne","Serbie","Croatie","Ukraine","Tchéquie"],
+      "rb": 1,
+      "pb": 3
+    },
+    "be": {
+      "n": "Belgique et Suisse",
+      "d": "Championnats voisins, profils prêts pour la France",
+      "pm": 0.8,
+      "y": 0.4,
+      "nat": ["Belgique","Suisse","France"],
+      "rb": 1,
+      "pb": 4
+    }
+  },
+  "MEDS": {
+    "doc": {"t":"Médecin du club","d":"Absences plus courtes","sal":[0,40000,100000,200000]},
+    "kine": {"t":"Kinésithérapeutes","d":"Récupération, moins de blessures et de rechutes","sal":[0,30000,80000,160000]}
+  },
+  "INJ": [
+    [2,"contracture"],
+    [3,"élongation"],
+    [4,"entorse de la cheville"],
+    [6,"déchirure musculaire"],
+    [99,"lésion du genou"]
+  ]
+}
