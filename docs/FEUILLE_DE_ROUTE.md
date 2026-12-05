@@ -14,7 +14,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] `engine/` : moteur de match (`engine`, `oppSide`)
   - [x] `economy/` : stade, sponsors, salaires, billetterie, bilan d'une journée, DNCG
     (`weekFin` et `gateOf` d'abord extraits de `advance`/`ourMatch` dans l'ancien code, empreintes identiques)
-  - [ ] `world/` : clubs, monde, mercato IA ; `season/`, `events/`
+  - [x] `season/` (intersaison du monde) : vieillissement, effectifs et budgets des clubs IA, montées et descentes,
+    classements ; `world/clubs.ts` : création des clubs IA
+  - [ ] `season/` (notre club) : `seasonEnd`, `ourRoll`, `n2Season`
+  - [ ] `world/` : création du monde, mercato IA (`aiWindow`) ; `events/`
 - [x] Données dans des fichiers JSON : `data/divisions.json`, noms de clubs, sponsors (7 fichiers, source unique pour le jeu et le TypeScript)
   - [ ] `data/events.json` : les dossiers du président restent dans `events.js` car leurs choix sont des fonctions ;
     à faire au portage des événements (choix décrits par des effets déclaratifs)

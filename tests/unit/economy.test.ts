@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadGame } from '../../scripts/legacy-vm.ts';
+import { gameHarness } from './game.ts';
 import { plain } from '../legacy.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import { CH, ITEMS, SLOTS } from '../../src/data/economy.ts';
@@ -14,21 +14,9 @@ const NAMES = ['lv', 'costOf', 'covN', 'licOK', 'rent', 'infUpkeep', 'infInit', 
   'spBase', 'spOffer', 'spB2B', 'spTotal', 'spOffers', 'spInit', 'spSeason', 'eqShare',
   'playerWages', 'medSal', 'scoutSal', 'acadCost', 'wageBill', 'formB', 'money',
   'attendance', 'gateOf', 'aboSales', 'weekFin', 'projProd', 'dncgReview'];
-const game = loadGame(NAMES);
-const L = game.L as Record<string, any>;
-
-function snapshots(seed: number, steps: number, every: number): GameState[] {
-  game.setRandom(srng(seed));
-  game.setG(null);
-  const out: GameState[] = [];
-  for (let i = 0; i < steps; i++) {
-    const r = game.L.botStep();
-    if (r === 'over') game.setG(null);
-    const g = game.getG();
-    if (i % every === 0 && g && g.spons && g.sea && g.inf && g.last) out.push(light(plain(g)));
-  }
-  return out;
-}
+const { L, snapshots: shots, same } = gameHarness(NAMES);
+const snapshots = (seed: number, steps: number, every: number) =>
+  shots(seed, steps, every, g => g.spons && g.sea && g.inf && g.last).map(light);
 /** Allège la photo (les effectifs des autres clubs ne servent pas à l'économie) : les copies sont 20 fois plus rapides */
 function light(g: GameState): GameState {
   for (const c of Object.values(g.clubs)) c.sq = [];
@@ -52,19 +40,6 @@ function variant(g: GameState, i: number): GameState {
 const SNAPS = [...snapshots(11, 1200, 25), ...snapshots(12, 1200, 25)].map(variant);
 const copy = (g: GameState): GameState => plain(g);
 
-/**
- * Même calcul dans l'ancien code (sur une copie mise dans G) et dans le nouveau (sur une autre copie), même graine.
- * Compare le résultat et, si withState, l'état complet après coup (les fonctions modifient la partie).
- */
-function same<T>(g: GameState, seed: number, old: (G: any) => T, neu: (g: GameState) => T, withState = true): [unknown, unknown] {
-  const A = copy(g), B = copy(g);
-  game.setG(A); game.setRandom(srng(seed));
-  const a = plain(withState ? [old(A), A] : old(A));
-  setRandom(srng(seed));
-  const b = plain(withState ? [neu(B), B] : neu(B));
-  setRandom(Math.random);
-  return [b, a];
-}
 const noLog = ([r, g]: any) => { delete g.log; return [r, g]; };
 const KINDS = ['L', 'C', 'E'] as const;
 

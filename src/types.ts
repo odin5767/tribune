@@ -64,7 +64,14 @@ export interface Club {
   sty?: StyleKey;
   /** Force calculée (clubStr) */
   s: number;
+  /** Rang budgétaire « structurel » dans la division (0 = le plus petit budget, 1 = le plus gros) */
+  bt?: number;
+  /** Division pour laquelle bt a été calculé */
+  bdiv?: number;
 }
+
+/** Ligne de classement */
+export interface TableRow { P: number; W: number; D: number; L: number; F: number; A: number; pts: number }
 
 export interface Coach {
   n: string;
@@ -126,6 +133,11 @@ export interface GameState {
   free: Player[];
   week: number;
   forced?: string | null;
+  /** Classement de chaque division : club → ligne */
+  tab?: Record<string, TableRow>[];
+  /** Montées et descentes de fin de saison, par division */
+  mv?: { up: string[][]; down: string[][] };
+  news: string[];
   // ---- Économie (src/economy) ----
   /** Prix du billet */
   price: number;

@@ -34,6 +34,9 @@ export const LVL: number[] = divisions.LVL;
 export const FN: string[] = noms.FN;
 export const LN: string[] = noms.LN;
 export const NATP: string[] = noms.NATP;
+/** Villes et préfixes (FC, AS…) des clubs fictifs */
+export const TOWNS: string[] = noms.TOWNS;
+export const PRE: string[] = noms.PRE;
 
 /** Poste → [ligne, libellé] */
 export const ROLES = football.ROLES as Record<Role, [Line, string]>;
