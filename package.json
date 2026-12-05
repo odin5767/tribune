@@ -1,0 +1,16 @@
+{
+  "name": "tribune-d-honneur",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Jeu de gestion façon Football Manager, du point de vue d'un président de club.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node tests/smoke.mjs",
+    "balance": "node scripts/build.mjs && node scripts/balance.mjs",
+    "setup": "npm install && npx playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

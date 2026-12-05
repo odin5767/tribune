@@ -1,0 +1,21 @@
+// Assemble les morceaux de src/legacy en un seul fichier jouable : dist/index.html
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const D = new URL('../src/legacy/', import.meta.url);
+const read = f => readFileSync(new URL(f, D), 'utf8');
+// Ordre important : chaque fichier utilise les fonctions des précédents
+export const ORDER = ['core.js', 'visuals.js', 'engine.js', 'sim.js', 'season.js', 'events.js', 'ui.js'];
+export function build({ expose = false } = {}) {
+  const js = ORDER.map(f => read(f) + '\n').join('');
+  const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};\n' : '';
+  const html = read('head.html') + read('extra.css') + '<script>\n{\n' + js + hook + '}\n</script>\n</body>\n</html>\n';
+  new Function(js); // vérification de syntaxe : lève une erreur si un fichier est cassé
+  return html;
+}
+// Lancé directement (node scripts/build.mjs) ? pathToFileURL gère Windows (\ et accents dans le chemin)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
+  writeFileSync(new URL('../dist/index.html', import.meta.url), build());
+  writeFileSync(new URL('../dist/test.html', import.meta.url), build({ expose: true }));
+  console.log('OK  dist/index.html (jeu)  +  dist/test.html (version de test)');
+}
