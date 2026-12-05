@@ -8,7 +8,7 @@ function injure(p,a,b,re){if(!p)return;if(LEV)LEV.push({m:RI(5,88),t:'inj',txt:`
 function ourMatch(opp,oppS,home,kind,label){
  LEV=null;const L=xi(),ps=L.filter(x=>x.p),avg=ps.reduce((a,x)=>a+x.p.r,0)/Math.max(1,ps.length),ids=new Set(ps.map(x=>x.p.id));
  const att=home?attendance(opp,kind):0,fill=home?att/G.cap:0,neutral=/Finale/.test(label)&&kind!=='L'&&kind!=='P';
- const me={name:G.club.name,me:true,xi:ps.map(x=>({p:x.p,pos:x.pos,e:x.e})),bench:G.sq.filter(p=>!ids.has(p.id)&&!p.inj&&!p.sus&&!p.lo).sort((a,b)=>b.r-a.r).slice(0,9),bonus:str()-xiAvg()+R(-1.5,1.5)};
+ const me={name:G.club.name,me:true,f:G.coach.f,sty:cSty(),xi:ps.map(x=>({p:x.p,pos:x.pos,sl:x.sl,e:x.e})),bench:G.sq.filter(p=>!ids.has(p.id)&&!p.inj&&!p.sus&&!p.lo).sort((a,b)=>b.r-a.r).slice(0,9),bonus:str()-xiAvg()+R(-1.5,1.5)};
  const op=oppSide(opp,oppS);op.bonus+=R(-2,2);
  const A=home?me:op,B=home?op:me,hb=neutral?0:home?1.2+2.5*fill+.4*lv('pel'):2.5;
  const r=engine(A,B,hb),M=home?r.A:r.B,T=home?r.B:r.A,us=M.g,th=T.g,rs=us>th?1:us<th?-1:0;

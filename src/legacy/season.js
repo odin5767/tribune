@@ -65,7 +65,7 @@ function ourRoll(lines,dn){const d={n:dn};
  G.debt=Math.round(G.debt*1.05);
  G.debt=Math.round(G.debt*1.05);
 }
-function aiFill(c,n){const T={G:3,D:8,M:8,A:5};while(c.sq.length<n){const pos=Object.keys(T).sort((x,y)=>c.sq.filter(p=>p.pos===x).length/T[x]-c.sq.filter(p=>p.pos===y).length/T[y])[0],lvl=Math.round(LVL[c.div]-2-R(0,6)+(c.bt!=null?(c.bt-.5)*6:0)),p=mkP(pos,lvl,RI(20,29),lvl+RI(0,4));p.ct=RI(1,3);c.sq.push(p)}}
+function aiFill(c,n){const T={GB:3,DC:4,DG:2,DD:2,MDC:2,MC:3,MOC:1,MG:1,MD:1,BU:2,AG:1,AD:1};while(c.sq.length<n){const ro=Object.keys(T).sort((x,y)=>c.sq.filter(p=>rl(p)===x).length/T[x]-c.sq.filter(p=>rl(p)===y).length/T[y])[0],lvl=Math.round(LVL[c.div]-2-R(0,6)+(c.bt!=null?(c.bt-.5)*6:0)),p=mkP(ROLES[ro][0],lvl,RI(20,29),lvl+RI(0,4),null,ro);p.ct=RI(1,3);c.sq.push(p)}}
 function aiRoll(){
  Object.values(G.clubs).forEach(c=>{c.sq=c.sq.filter(p=>{if(p.lo)return true;ageP(p,0,c.tac,1);p.ct--;if(p.age>=35||(p.age>=33&&Math.random()<.35))return false;if(p.ct<=0){if(Math.random()<.65){p.ct=RI(1,3);return true}G.free.push(p);return false}return true});
   for(let i=0;i<2;i++){const lvl=LVL[c.div]-8+R(0,5);c.sq.push(mkP(pick(['D','M','A','G']),lvl,18,lvl+RI(4,12)))}
@@ -121,28 +121,63 @@ function scoutFind(s){
  return {p,cid,club,disc:g.pm,rl,rh:rl+w-1,pl,ph:pl+w+1,by:s.n,lv:s.lv,reg:s.reg,wk:0}}
 
 /* ---------- Négociations ---------- */
-function askFee(p,cid){let f=p.ct>=3?1.25:p.ct===2?1.05:.75;if(cid==='FREE')return 0;if(cid==='ABR')f*=1.1;else{const c=G.clubs[cid];if(c){const t3=[...c.sq].sort((a,b)=>b.r-a.r).slice(0,3);if(t3.includes(p))f*=1.25;if(c.div>G.div)f*=1.1}}return Math.round(val(p)*f/1e4)*1e4}
+/* Intérêt du joueur pour notre projet : division, temps de jeu, standing, situation, âge, rivalité */
+function playTime(p){const L=xi();let best=null;L.forEach(x=>{const f=fit(p,x.sl);if(f<.85||x.p===p)return;const mine=p.r-(1-f)*35,theirs=x.p?x.p.r-x.off:0,d=mine-theirs;if(!best||d>best.d)best={d,sl:x.sl,who:x.p}});
+ if(!best)return {k:'rem',sl:null};return {k:best.d>=1?'tit':best.d>=-4?'rot':'rem',sl:best.sl,who:best.who}}
+function myRank(){try{if(!G.tab||!G.tab[G.div])return 0;const T=table(G.div);if(!T.length||T.every(t=>!t.P))return 0;return T.findIndex(t=>t.id==='ME')+1}catch(e){return 0}}
+function interest(p,cid){
+ const rg=srng(hsh(String(p.id)+'|'+G.season+'|'+(cid==='ME'?'me':'in'))),why=[];let s=55+(rg()-.5)*16;if(p.amb==null)p.amb=Math.round(4+rg()*14);
+ const lvl=LVL[G.div],gap=p.r-lvl,pt=playTime(p),rk=myRank();
+ if(cid==='ME'){s=52+(p.mor-60)*.5;if(xiIds().has(p.id)){s+=8;why.push(['+','Titulaire chez nous'])}else{s-=12;why.push(['-','Ne joue pas assez'])}
+  if(p.mor<40)why.push(['-','Moral au plus bas']);else if(p.mor>75)why.push(['+','Se sent bien au club'])}
+ else{const cd=cid==='FREE'?null:cid==='ABR'?G.div:(G.clubs[cid]?G.clubs[cid].div:G.div);
+  if(cd!=null){const d=G.div-cd;if(d>0){s+=10*d;why.push(['+',`Monter d’une division`])}else if(d<0){s+=d*(16+p.amb);why.push(['-',`Descendre en ${DIV[G.div].n}`])}}
+  if(pt.k==='tit'){s+=p.age<24?12:8;why.push(['+',`Serait titulaire (${pt.sl})`])}else if(pt.k==='rot'){why.push(['=',`Concurrence au poste ${pt.sl}`])}else{s-=p.age<21?5:14;why.push(['-','Pas sûr de jouer'])}
+  if(cid==='FREE'){s+=6;why.push(['+','Sans club, il cherche un projet'])}
+  else if(G.clubs[cid]){const c=G.clubs[cid];if(!bestXI(c.sq,c.f,false).some(x=>x.p===p)){s+=10;why.push(['+','Remplaçant dans son club'])}}
+  if(cid===G.rival){s-=25;why.push(['-','Joue chez le rival : passer chez vous serait une trahison'])}
+  if(p.age>=31){s+=6;why.push(['+','Cherche un dernier contrat'])}}
+ if(gap>6){const k=(gap-6)*(1.4+p.amb/10);s-=k;if(k>3)why.push(['-',`Se sent au-dessus de la ${DIV[G.div].n}`])}
+ if(rk&&rk<=3){s+=6;why.push(['+','Club en haut du classement'])}else if(rk>=16){s-=7;why.push(['-','Club en danger au classement'])}
+ if(G.eu){s+=8;why.push(['+','Coupe d’Europe'])}
+ s+=(G.media-50)/6+(G.coach.hum-50)/12;if(G.media>=70)why.push(['+','Club médiatisé']);if(G.media<35)why.push(['-','Club peu exposé']);
+ if(G.dncg&&cid!=='ME'){s-=5;why.push(['-','Club sous surveillance de la DNCG'])}
+ return {s:Math.round(cl(s,0,100)),why,pt}}
+const intLbl=s=>s>=70?['Très intéressé','ok']:s>=55?['Intéressé','ok']:s>=40?['Hésitant','']:s>=25?['Réticent','ko']:['Pas intéressé','ko'];
+/* Prix plancher caché du club vendeur */
+function floorFee(p,cid){if(cid==='FREE')return 0;const rg=srng(hsh(String(p.id)+'|fee|'+G.season));let f=p.ct>=3?1.15:p.ct===2?1:.7;
+ if(cid==='ABR')f*=1.1;else{const c=G.clubs[cid];if(c){const t3=[...c.sq].sort((a,b)=>b.r-a.r).slice(0,3);if(t3.includes(p))f*=1.3;if(c.div>G.div)f*=1.12;if(cid===G.rival)f*=1.5;const bd=DIV[c.div].bud;if(c.bud<bd[0]*1.1)f*=.88}}
+ if(p.age>=31)f*=.85;if(new Date(curD()).getMonth()<=1)f*=1.15;f*=.92+rg()*.16;return Math.round(val(p)*f/1e4)*1e4}
+function askFee(p,cid){return Math.round(floorFee(p,cid)*1.15/1e4)*1e4}
 function demand(p,cid){const cd=cid==='ABR'||cid==='FREE'?G.div:(G.clubs[cid]?G.clubs[cid].div:G.div),diff=cd-G.div;let w=Math.max(p.w*1.1,wageOf(p))*(diff>0?1+.35*diff:diff<0?.95:1);if(cid==='ME')w=Math.max(p.w*1.15,wageOf(p)*1.05);return Math.round(w/1e3)*1e3}
 function startNeg(cid,id,disc){const p=cid==='ME'?S(id):findP(cid,id);if(!p)return;
- neg={cid,id,disc:disc||1,stage:cid==='ME'||cid==='FREE'?'player':'club',tries:0,yrs:cid==='ME'?3:Math.min(4,Math.max(2,p.age<26?4:p.age>30?2:3)),inst:true,msg:''};
- neg.ask=Math.round(askFee(p,cid)*neg.disc/1e4)*1e4;neg.dem=demand(p,cid);
- if(cid!=='ME'&&cid!=='FREE'&&cid!=='ABR'&&G.clubs[cid]&&G.clubs[cid].div-G.div>=2&&p.r>=LVL[G.div]+8&&Math.random()<.6){neg.stage='done';neg.msg=`${p.n} ne veut pas entendre parler de la ${DIV[G.div].n}. Son agent a raccroché.`}
- if(cid==='ME'&&(p.mor<35&&Math.random()<.6||(p.r>=LVL[G.div]+7&&p.age<28&&Math.random()<.4))){neg.stage='done';neg.msg=`${p.n} refuse de prolonger : ${p.mor<35?'il ne se sent pas respecté au club':'il veut viser plus haut'}.`}
-}
-function negClub(f){const p=findP(neg.cid,neg.id),fee=Math.round(neg.ask*f/1e4)*1e4,pr=f<.9?.2+(p.ct<=1?.4:0):f<1.1?.7:.95;
+ const I=interest(p,cid),rg=srng(hsh(String(p.id)+'|neg|'+G.season));
+ neg={cid,id,disc:disc||1,stage:cid==='ME'||cid==='FREE'?'player':'club',tries:0,ptries:0,yrs:cid==='ME'?3:Math.min(4,Math.max(2,p.age<26?4:p.age>30?2:3)),inst:true,msg:'',I};
+ const fl=floorFee(p,cid);neg.floor=Math.round(fl*neg.disc/1e4)*1e4;neg.ask=Math.round(fl*(1.08+rg()*.17)*neg.disc/1e4)*1e4;
+ neg.dem=Math.round(demand(p,cid)*(1+Math.max(0,60-I.s)/80)*(I.s>=75?.95:1)/1e3)*1e3;neg.res=Math.round(neg.dem*(.88+rg()*.12)/1e3)*1e3;
+ if(cid!=='ME'&&cid!=='FREE'&&cid!=='ABR'&&G.clubs[cid]){const c=G.clubs[cid],t3=[...c.sq].sort((a,b)=>b.r-a.r).slice(0,3);if(t3.includes(p)&&p.ct>=2&&rg()<.5)neg.nfs=1}
+ if(cid!=='ME'&&p.r>=LVL[G.div]+2&&rg()<.35){const o=Object.values(G.clubs).filter(c=>c.id!==cid&&c.div>=G.div&&c.bud*.15>=val(p)*.8);if(o.length){neg.rival=pick(o).n}}
+ if(I.s<20||(I.s<30&&rg()<.5)){neg.stage='done';neg.msg=cid==='ME'?`${p.n} ne veut pas prolonger. Il étudiera les offres en fin de contrat.`:`${p.n} ne veut pas entendre parler de ton club. Son agent a raccroché.`}}
+function negClub(f){const p=findP(neg.cid,neg.id),fee=Math.round(neg.ask*f/1e4)*1e4;
  if(G.dncg&&G.dncg.ban&&fee>0){neg.msg='La DNCG t’interdit de recruter à titre onéreux.';return}
- if(Math.random()<pr){neg.fee=fee;neg.stage='player';neg.msg=`Accord avec le club pour ${money(fee)}. Reste à convaincre le joueur.`}
- else{neg.tries++;neg.msg=neg.tries>=2?'Le club met fin aux discussions.':'Offre refusée. Le club attend mieux.';if(neg.tries>=2)neg.stage='done'}}
-function negPlayer(f){const p=neg.cid==='ME'?S(neg.id):findP(neg.cid,neg.id),w=Math.round(neg.dem*f/1e3)*1e3,pr=f<.95?.45:f<1.1?.85:.98;
+ if(neg.nfs&&fee<neg.floor*1.5){neg.tries++;neg.msg=neg.tries>=3?'Le club met fin aux discussions : il n’est pas vendeur.':`« Il n’est pas à vendre. » Seule une offre hors norme (au moins ${money(Math.round(neg.floor*1.5/1e4)*1e4)}) pourrait les faire changer d’avis.`;if(neg.tries>=3)neg.stage='done';return}
+ if(fee>=neg.floor){neg.fee=fee;neg.stage='player';neg.msg=`Accord avec le club pour ${money(fee)}. Reste à convaincre le joueur.`;return}
+ neg.tries++;
+ if(fee>=neg.floor*.85&&neg.tries<3){neg.ask=Math.round(neg.floor*(1+Math.random()*.06)/1e4)*1e4;neg.msg=`Offre refusée, mais le club fait une contre-proposition à ${money(neg.ask)}.`;return}
+ neg.msg=neg.tries>=3?'Le club met fin aux discussions.':neg.tries===2?'Nouveau refus. Le club commence à perdre patience.':'Offre refusée : on est loin du compte.';if(neg.tries>=3)neg.stage='done'}
+function negPlayer(f){const p=neg.cid==='ME'?S(neg.id):findP(neg.cid,neg.id),w=Math.round(neg.dem*f/1e3)*1e3;
  const bill=wageBill()-(neg.cid==='ME'?p.w:0)+w;if(G.dncg&&G.dncg.cap&&bill>G.dncg.cap){neg.msg=`Impossible : la DNCG plafonne ta masse salariale à ${money(G.dncg.cap)} (tu serais à ${money(bill)}).`;return}
- if(Math.random()>=pr){neg.tries++;neg.msg=neg.tries>=3?`${p.n} a choisi un autre projet.`:'Le joueur trouve l’offre insuffisante.';if(neg.tries>=3)neg.stage='done';return}
+ {const res=neg.res*(neg.rival&&neg.ptries>0?1.12:1),ok=w>=res&&Math.random()<cl(.35+neg.I.s/80,.5,.97);
+ if(!ok){neg.ptries++;if(neg.ptries>=3||(neg.rival&&neg.ptries>=2&&Math.random()<.5)){neg.stage='done';neg.msg=neg.rival&&neg.cid!=='ME'?`${p.n} a signé à ${neg.rival}.`:neg.cid==='ME'?`${p.n} refuse de prolonger.`:`${p.n} a choisi un autre projet.`;return}
+  if(w>=res){neg.msg=`${p.n} hésite encore… Il demande à réfléchir. Une dernière marque de confiance pourrait le décider.`;return}
+  const nd=Math.round(Math.max(neg.dem,res*1.03)/1e3)*1e3;neg.msg=`Refusé. Son agent fait savoir qu’il ne descendra pas sous ${money(nd)} par saison${neg.rival&&neg.cid!=='ME'?` : ${neg.rival} est aussi sur le coup`:''}.`;neg.dem=nd;return}}
  const bonus=Math.round(w*(neg.cid==='FREE'?.5:.15)),fee=neg.fee||0,agent=Math.round(fee*.08);
  if(neg.cid==='ME'){p.w=w;p.ct+=neg.yrs;G.cash-=bonus;p.mor=cl(p.mor+10);log(`${p.n} prolonge de ${neg.yrs} an${neg.yrs>1?'s':''} (${money(w)}/saison brut, prime ${money(bonus)}).`);neg.stage='done';neg.msg='Signature !';return}
  const now=neg.inst?Math.round(fee*.4):fee;if(fee)setRec('tin',fee,`${p.n} pour ${money(fee)} (${G.year}-${G.year+1})`);if(G.sea)G.sea.tin+=fee;G.cash-=now+agent+bonus;if(neg.inst&&fee>now){const r=fee-now;G.dues.push({s:G.season+1,amt:Math.round(r/2),lbl:p.n},{s:G.season+2,amt:r-Math.round(r/2),lbl:p.n})}
  let ind=0;if(neg.cid==='FREE'&&p.age<=23){ind=Math.round(120e3*sq2());G.cash-=ind}
  const from=neg.cid==='ABR'?p.club:neg.cid==='FREE'?'libre':G.clubs[neg.cid].n;removeP(neg.cid,p);if(G.clubs[neg.cid])G.clubs[neg.cid].bud+=fee;
  G.short=G.short.filter(x=>x.p.id!==p.id);p.w=w;p.ct=neg.yrs;p.from=from;own(p);G.sq.push(p);G.supp=cl(G.supp+2);G.coach.conf=cl(G.coach.conf+4);setForm();
- log(`Signature de ${p.n} (${PS[p.pos]}, ${p.r}) : ${fee?money(fee)+(neg.inst?' (40 % maintenant)':'')+', ':''}${money(w)}/saison sur ${neg.yrs} ans, agent ${money(agent)}, prime ${money(bonus)}${ind?', indemnité de formation '+money(ind):''}.`);
+ log(`Signature de ${p.n} (${rl(p)}, ${p.r}) : ${fee?money(fee)+(neg.inst?' (40 % maintenant)':'')+', ':''}${money(w)}/saison sur ${neg.yrs} ans, agent ${money(agent)}, prime ${money(bonus)}${ind?', indemnité de formation '+money(ind):''}.`);
  G.news.unshift(`${p.n} rejoint ${G.club.name}${fee?' ('+money(fee)+')':''}`);neg.stage='done';neg.msg='Signature !'}
 function loanOut(p){const c=shuffle(G.L.flatMap((ids,dv)=>dv<=G.div?ids.filter(x=>x!=='ME'):[]).map(id=>G.clubs[id]))[0];if(!c)return;G.sq=G.sq.filter(x=>x!==p);p.lo='ME';c.sq.push(p);log(`${p.n} est prêté à ${c.n} jusqu’à la fin de saison.`)}
 const loanedOut=()=>Object.values(G.clubs).flatMap(c=>c.sq.filter(p=>p.lo==='ME').map(p=>({p,c})));
@@ -161,11 +196,11 @@ function importCSV(file){const st=t=>{setup.st=t;const el=$('#dbst');if(el)el.te
     const nm=col(o,'short_name','name','known_as','long_name','player','joueur'),ovr=+col(o,'overall','ovr','rating','note');if(!nm||!ovr)return;
     const v=+col(o,'fifa_version')||0,u=+col(o,'fifa_update')||0,club=String(col(o,'club_name','club','team','équipe')),id=String(col(o,'player_id','sofifa_id','id')||(nm+'|'+club));
     if(v>maxV)maxV=v;const prev=rows.get(id);if(prev&&(prev.v>v||(prev.v===v&&prev.u>=u)))return;
-    const pos=mapPos(col(o,'player_positions','positions','position','best_position','poste'));
+    const praw=String(col(o,'player_positions','positions','position','best_position','poste')||''),pos=mapPos(praw);
     const ks=pos==='G'?[['goalkeeping_diving','gk diving','diving'],['goalkeeping_handling','gk handling','handling'],['goalkeeping_kicking','gk kicking','kicking'],['goalkeeping_positioning','gk positioning','positioning'],['goalkeeping_reflexes','gk reflexes','reflexes'],['goalkeeping_speed','pace','pac']]:[['pace','pac'],['shooting','sho'],['passing','pas'],['dribbling','dri'],['defending','def'],['physic','physical','phy']];
     let a=ks.map(k=>+col(o,...k));if(a.some(x=>!x))a=null;const ag=+col(o,'age')||RI(20,30);
-    rows.set(id,{v,u,x:[String(nm).slice(0,30),club.slice(0,40),String(col(o,'league_name','league','championnat')).slice(0,40),pos,ag,Math.round(ovr),Math.round(+col(o,'potential','pot','potentiel')||(ag<24?ovr+RI(2,10):ovr)),String(col(o,'nationality_name','nationality','nation','nationalité')).slice(0,30),a,+col(o,'value_eur','value','valeur')||0,+col(o,'wage_eur','wage','salaire')||0]})},
-   complete:()=>{const all=[...rows.values()].filter(r=>maxV<=0||r.v===maxV).map((r,i)=>[...r.x.slice(0,9),i,r.x[9],r.x[10]]);
+    rows.set(id,{v,u,x:[String(nm).slice(0,30),club.slice(0,40),String(col(o,'league_name','league','championnat')).slice(0,40),pos,ag,Math.round(ovr),Math.round(+col(o,'potential','pot','potentiel')||(ag<24?ovr+RI(2,10):ovr)),String(col(o,'nationality_name','nationality','nation','nationalité')).slice(0,30),a,+col(o,'value_eur','value','valeur')||0,+col(o,'wage_eur','wage','salaire')||0,praw.slice(0,20)]})},
+   complete:()=>{const all=[...rows.values()].filter(r=>maxV<=0||r.v===maxV).map((r,i)=>[...r.x.slice(0,9),i,r.x[9],r.x[10],r.x[11]]);
     if(!all.length){st('Aucun joueur reconnu. Il faut au moins des colonnes nom, club, championnat, poste, âge et note (overall).');return}
     const by={};all.forEach(x=>{const b=by[x[2]]=by[x[2]]||[0,0];b[0]++;b[1]+=x[5]});
     setup.leagues=Object.entries(by).filter(([l,b])=>l&&b[0]>=60).map(([l,b])=>[l,b[0],Math.round(b[1]/b[0])]).sort((a,b)=>b[2]-a[2]);

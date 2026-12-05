@@ -59,4 +59,11 @@ textarea{resize:vertical;font-size:13px;font-family:ui-monospace,monospace}
 .mem{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.mem li{padding:2px 0 2px 8px;border-left:3px solid var(--line)}.mem li.hi{border-color:var(--ok);color:inherit}.mem li.lo{border-color:var(--ko);color:inherit}
 .feed li.sub .tag{background:#2b6cb0;color:#fff}
 .feed .side{display:inline-block;width:4px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
+.intr{border:1px solid var(--line,#e2e2e2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.intr .ok,.why .ok,.stybox .ok{color:var(--ok)}.intr .ko,.why .ko,.stybox .ko{color:var(--ko)}
+.why{list-style:none;margin:6px 0 0;padding:0;font-size:14px;columns:2;column-gap:18px}.why li{margin:2px 0;break-inside:avoid}
+.stybox{border:1px solid var(--line,#e2e2e2);border-radius:10px;padding:10px 12px;margin:10px 0 14px}
+.pl .sl{display:block;font-size:10px;letter-spacing:.06em;opacity:.75;line-height:1}
+.tag.int-ok{background:#e3f4e8;color:#1e6b3a}.tag.int-ko{background:#fbe5e5;color:#8a1f1f}.tag.int-mid{background:#fdf3dc;color:#7a5410}
+@media (max-width:640px){.why{columns:1}}
 </style>

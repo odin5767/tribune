@@ -23,7 +23,29 @@ const FN=["Lucas","Yanis","Mamadou","Théo","Kevin","Romain","Enzo","Ibrahima","
 const LN=["Ferrand","Diallo","Kessler","Moreau","Benali","Lemaire","Traoré","Schmitt","Garnier","Rousseau","Camara","Weber","Lefort","Pereira","Marchal","Koné","Hoarau","Brun","Dupuis","Keita","Vasseur","Muller","Ndiaye","Laurent","Fabre","Colin","Bertrand","Sanchez","Petit","Roche","Meunier","Sylla","Hoffmann","Barbier","Cissé","Leroux","Mendy","Gauthier","Kieffer","Da Silva","Bakayoko","Lopes","Guerin","Fofana","Marty","Dembélé","Rey","Thiam","Baudry","Mbaye"];
 const NATP=['France','France','France','France','France','France','Sénégal','Mali','Côte d’Ivoire','Cameroun','Algérie','Maroc','Guinée','RD Congo','Portugal','Belgique','Brésil','Haïti'];
 const POS={G:'Gardien',D:'Défenseur',M:'Milieu',A:'Attaquant'},PS={G:'GB',D:'DEF',M:'MIL',A:'ATT'},PO=['G','D','M','A'];
-const FORM={'4-4-2':{G:1,D:4,M:4,A:2},'4-3-3':{G:1,D:4,M:3,A:3},'4-2-3-1':{G:1,D:4,M:5,A:1},'3-5-2':{G:1,D:3,M:5,A:2},'5-3-2':{G:1,D:5,M:3,A:2}};
+const ROLES={GB:['G','Gardien'],DC:['D','Défenseur central'],DG:['D','Latéral gauche'],DD:['D','Latéral droit'],MDC:['M','Milieu défensif'],MC:['M','Milieu central'],MOC:['M','Milieu offensif'],MG:['M','Milieu gauche'],MD:['M','Milieu droit'],AG:['A','Ailier gauche'],AD:['A','Ailier droit'],BU:['A','Avant-centre']};
+const RO_OFF={GB:[0,0,0,0,0,0],DC:[-4,-6,-2,-6,6,6],DG:[6,-4,2,2,-2,-2],DD:[6,-4,2,2,-2,-2],MDC:[-3,-4,2,-4,8,4],MC:[0,0,3,0,0,0],MOC:[1,3,4,5,-6,-4],MG:[4,0,2,3,-3,-2],MD:[4,0,2,3,-3,-2],AG:[7,1,0,6,-2,-4],AD:[7,1,0,6,-2,-4],BU:[-2,7,-3,-1,-2,5]};
+const RO_MIX={G:[['GB',1]],D:[['DC',.5],['DG',.25],['DD',.25]],M:[['MDC',.25],['MC',.35],['MOC',.14],['MG',.13],['MD',.13]],A:[['BU',.5],['AG',.25],['AD',.25]]};
+const NEAR={DC:{MDC:.8,DG:.75,DD:.75},DG:{DD:.85,MG:.85,DC:.78,AG:.72},DD:{DG:.85,MD:.85,DC:.78,AD:.72},MDC:{MC:.9,DC:.8,MOC:.7},MC:{MDC:.88,MOC:.88,MG:.78,MD:.78},MOC:{MC:.88,AG:.8,AD:.8,BU:.76},MG:{AG:.9,DG:.8,MD:.85,MC:.78},MD:{AD:.9,DD:.8,MG:.85,MC:.78},AG:{AD:.88,MG:.9,MOC:.8,BU:.76},AD:{AG:.88,MD:.9,MOC:.8,BU:.76},BU:{MOC:.74,AG:.74,AD:.74}};
+const FS={'4-4-2':[['GB'],['DG','DC','DC','DD'],['MG','MC','MC','MD'],['BU','BU']],
+ '4-3-3':[['GB'],['DG','DC','DC','DD'],['MC','MDC','MC'],['AG','BU','AD']],
+ '4-2-3-1':[['GB'],['DG','DC','DC','DD'],['MDC','MDC'],['AG','MOC','AD'],['BU']],
+ '4-1-4-1':[['GB'],['DG','DC','DC','DD'],['MDC'],['MG','MC','MC','MD'],['BU']],
+ '4-3-1-2':[['GB'],['DG','DC','DC','DD'],['MC','MDC','MC'],['MOC'],['BU','BU']],
+ '3-5-2':[['GB'],['DC','DC','DC'],['MG','MC','MDC','MC','MD'],['BU','BU']],
+ '3-4-3':[['GB'],['DC','DC','DC'],['MG','MC','MC','MD'],['AG','BU','AD']],
+ '5-3-2':[['GB'],['DG','DC','DC','DC','DD'],['MC','MDC','MC'],['BU','BU']]};
+const FORM=Object.fromEntries(Object.entries(FS).map(([f,rows])=>[f,rows.flat().reduce((a,r)=>(a[ROLES[r][0]]++,a),{G:0,D:0,M:0,A:0})]));
+const LINES=Object.fromEntries(Object.entries(FS).map(([f,rows])=>[f,rows.map(r=>r.length)]));
+const STYL={
+ pos:{n:'Possession',d:'Circulation patiente : on garde le ballon et on use l’adversaire.',k:[['M','PAS',3],['D','PAS',1],['M','DRI',1],['A','DRI',1]],syn:{'4-3-3':1,'4-2-3-1':.5,'4-3-1-2':.5,'5-3-2':-1,'4-4-2':-.5}},
+ pres:{n:'Pressing haut',d:'Récupération très haut. Use les organismes : il faut du coffre.',k:[['*','PHY',2],['*','VIT',1],['A','DEF',1],['M','DEF',1]],syn:{'4-3-3':1,'4-2-3-1':.5,'3-4-3':.5,'5-3-2':-1}},
+ contre:{n:'Contre-attaque',d:'Bloc compact, puis transitions éclair vers des attaquants rapides.',k:[['A','VIT',3],['D','DEF',1],['M','PAS',1]],syn:{'4-2-3-1':.5,'5-3-2':.5,'4-4-2':.5,'4-1-4-1':.5}},
+ ailes:{n:'Jeu sur les ailes',d:'Débordements, centres, un avant-centre qui attaque le ballon.',k:[['W','VIT',2],['W','DRI',2],['BU','PHY',1],['BU','TIR',1]],syn:{'4-4-2':1,'4-3-3':1,'3-4-3':1,'4-3-1-2':-1.5,'3-5-2':.5}},
+ direct:{n:'Jeu direct',d:'Ballons longs vers un avant-centre puissant, on saute le milieu.',k:[['BU','PHY',3],['BU','TIR',1],['D','PHY',1],['D','PAS',1]],syn:{'4-4-2':1,'3-5-2':.5,'4-3-1-2':.5}},
+ bloc:{n:'Bloc bas',d:'Défendre d’abord, laisser le ballon, piquer en contre et sur coups de pied arrêtés.',k:[['D','DEF',3],['MDC','DEF',2],['D','PHY',1],['A','VIT',1]],syn:{'5-3-2':1,'4-1-4-1':1,'4-3-3':-.5}}};
+const STC={pos:4.6,pres:-6,contre:5.1,ailes:6.1,direct:1.2,bloc:4.7};
+const COACH_STY={'Le tacticien':['pos','pres','contre'],'Le meneur d’hommes':['pres','contre','ailes'],'Le formateur':['pos','ailes','pres'],'Le vieux briscard':['bloc','direct','contre'],'Le gourou':['pres','pos']};
 const COLS=[['#7a1f2b','#ffffff'],['#0b4ea2','#ffffff'],['#111111','#f2c500'],['#0e7a3c','#ffffff'],['#d2232a','#111111'],['#5b2a86','#ffffff'],['#f07b00','#111111']];
 const PROF=[
  {t:'Le club historique endetté',d:'Grand stade, tribunes fidèles, caisses vides et un banquier nerveux.',cash:.3e6,debt:3e6,cap:12000,supp:70,media:55,actio:50,base:52,form:0,train:1,vol:1},
@@ -105,7 +127,14 @@ const win=()=>{if(!G.cal)return true;const d=new Date(curD()),m=d.getMonth(),day
 const clubName=id=>id==='ME'?G.club.name:(G.clubs[id]?G.clubs[id].n:id);
 
 /* ---------- Joueurs ---------- */
-function genOff(pos){const w=AW[pos],o=AP[pos].map(x=>x+R(-6,6)),ws=o.reduce((a,x,i)=>a+x*w[i],0);return o.map(x=>Math.round(x-ws))}
+function pickRole(pos){let q=Math.random();for(const [r,w] of RO_MIX[pos]){q-=w;if(q<=0)return r}return RO_MIX[pos][0][0]}
+function rl(p){if(!p.ro||!ROLES[p.ro]||ROLES[p.ro][0]!==p.pos){if(p.pos==='G')p.ro='GB';else{const o=p.o||[0,0,0,0,0,0],rg=srng(hsh(String(p.id)+'ro'));let b=null,bv=-1e9;const mx=Math.max(...RO_MIX[p.pos].map(x=>x[1]));
+  RO_MIX[p.pos].forEach(([r,w])=>{const t=RO_OFF[r],v=o.reduce((a,x,i)=>a+(x-AP[p.pos][i])*t[i],0)+40*Math.log(w/mx)+(rg()-.5)*30;if(v>bv){bv=v;b=r}});p.ro=b;
+  if(rg()<.35){const n=Object.entries(NEAR[b]).sort((a,c)=>c[1]-a[1]);p.r2=n[rg()<.6?0:1][0]}}}return p.ro}
+const rn=p=>ROLES[rl(p)][1];
+function fit(p,s){const r=rl(p);if(r===s)return 1;if(p.r2===s)return .95;if(r==='GB'||s==='GB')return .15;return (NEAR[r]&&NEAR[r][s])||(ROLES[r][0]===ROLES[s][0]?.62:.45)}
+const roleTxt=p=>rl(p)+(p.r2?' / '+p.r2:'');
+function genOff(pos,ro){const w=AW[pos],o=AP[pos].map((x,i)=>x+R(-6,6)+(ro?RO_OFF[ro][i]:0)),ws=o.reduce((a,x,i)=>a+x*w[i],0);return o.map(x=>Math.round(x-ws))}
 const akeys=p=>p.pos==='G'?AK.G:AK.O;
 const attrs=p=>{if(!p.o)p.o=genOff(p.pos);return akeys(p).map((k,i)=>[k,Math.round(cl(p.r+p.o[i],10,99))])};
 const atv=(p,k)=>{const a=attrs(p).find(x=>x[0]===k);return a?a[1]:p.r};
@@ -113,23 +142,29 @@ const baseVal=p=>6e5*Math.pow(1.205,p.r-60)*(p.age<23?1.4:p.age>32?.4:p.age>29?.
 const val=p=>p.loan?0:Math.round(baseVal(p)*(p.vm||1)/1e3)*1e3;
 const wageOf=p=>Math.max(25e3,Math.round(5e4*Math.pow(baseVal(p)/1.63e5,.73)/1e3)*1e3);
 const moy=p=>p.mj?(p.nt/p.mj).toFixed(1).replace('.',','):'—';
-function mkP(pos,r,age,pot,nat){r=Math.round(cl(r,30,95));const p={id:uid(),n:pname(),pos,r,age,pot:Math.round(cl(Math.max(r,pot),30,95)),ct:RI(1,4),nat:nat||pick(NATP)};p.pe=p.pot+RI(-3,3);p.o=genOff(pos);p.w=wageOf(p);return p}
+function mkP(pos,r,age,pot,nat,ro){r=Math.round(cl(r,30,95));const p={id:uid(),n:pname(),pos,r,age,pot:Math.round(cl(Math.max(r,pot),30,95)),ct:RI(1,4),nat:nat||pick(NATP)};p.pe=p.pot+RI(-3,3);p.ro=ro&&ROLES[ro][0]===pos?ro:pickRole(pos);p.o=genOff(pos,p.ro);if(pos!=='G'&&Math.random()<.35)p.r2=Object.entries(NEAR[p.ro]).sort((a,b)=>b[1]-a[1])[RI(0,1)][0];p.w=wageOf(p);return p}
 function own(p){p.y1=p.y1||(G?G.year:2026);Object.assign(p,{inj:p.inj||0,g:0,mj:0,pd:0,nt:0,cj:0,cr:0,sus:0,fit:p.fit??95,mor:p.mor??62,ln:p.ln||[],sh:p.sh||[],ih:p.ih||[],h:p.h||[[G.season,p.r]],fr:0,tl:0});return p}
 function genPlayer(div,pos,young){pos=pos||pick(['G','D','D','D','M','M','M','A','A']);const age=young?RI(17,20):RI(21,33);const r=LVL[div]+R(-6,6)-(young?7:0);return mkP(pos,r,age,age<24?r+RI(3,14):r)}
-function genSquad(lvl,young){const out=[];[['G',3],['D',8],['M',8],['A',5]].forEach(([pos,n])=>{for(let i=0;i<n;i++){const y=Math.random()<(young?.5:.2),age=y?RI(18,21):RI(22,33),r=lvl+R(-4,4)+(i<FORM['4-4-2'][pos]?3:-3)-(y?3:0);out.push(mkP(pos,r,age,age<24?r+RI(3,12)+(young?6:0):r))}});return out}
+function genSquad(lvl,young){const out=[],SQ=[['GB',3,1],['DC',4,2],['DG',2,1],['DD',2,1],['MDC',2,1],['MC',3,2],['MOC',1,1],['MG',1,1],['MD',1,1],['BU',2,1],['AG',1,1],['AD',1,1],[pick(['BU','AG','AD','MOC']),1,0]];
+ SQ.forEach(([ro,n,st])=>{for(let i=0;i<n;i++){const y=Math.random()<(young?.5:.2),age=y?RI(18,21):RI(22,33),r=lvl+R(-4,4)+(i<st?3:-3)-(y?3:0);out.push(mkP(ROLES[ro][0],r,age,age<24?r+RI(3,12)+(young?6:0):r,null,ro))}});return out}
 const intl=p=>p.r>=70||(p.nat&&!/france/i.test(p.nat)&&p.r>=63);
 
 /* ---------- Composition ---------- */
 function bestXI(sq,f,me){
- const N=FORM[f],h=sq.filter(p=>!p.inj&&!p.sus&&!p.lo),used=new Set(),L=[];
- const score=p=>p.r-(me?Math.max(0,85-(p.fit??100))/2.5:0)+(me&&G.forced===p.id?50:0);
- h.sort((a,b)=>score(b)-score(a));
- for(const pos of PO){const c=h.filter(p=>p.pos===pos&&!used.has(p.id)).slice(0,N[pos]);c.forEach(p=>{used.add(p.id);L.push({p,pos})});
-  for(let k=c.length;k<N[pos];k++){const x=h.find(p=>!used.has(p.id)&&p.pos!=='G');if(x){used.add(x.id);L.push({p:x,pos,off:pos==='G'?20:8})}else L.push({p:null,pos,off:0})}}
- L.forEach(x=>{const p=x.p;x.e=p?p.r-(x.off||0)+(me?(p.mor-60)/15-Math.max(0,85-p.fit)/4:0):35});
+ const SL=(FS[f]||FS['4-4-2']).flat(),h=sq.filter(p=>!p.inj&&!p.sus&&!p.lo),L=SL.map(sl=>({sl,pos:ROLES[sl][0],p:null,fit:0,off:0,e:35})),used=new Set();
+ const score=p=>p.r-(me?Math.max(0,85-(p.fit??100))/2.5:0)+(me&&G.forced===p.id?50:0),pr=[];
+ h.forEach(p=>{const b=score(p);L.forEach((x,i)=>pr.push([b-(1-fit(p,x.sl))*35,i,p]))});pr.sort((a,b)=>b[0]-a[0]);
+ for(const [,i,p] of pr){if(L[i].p||used.has(p.id))continue;L[i].p=p;used.add(p.id)}
+ L.forEach(x=>{const p=x.p;if(!p)return;x.fit=fit(p,x.sl);x.off=(1-x.fit)*35;x.hp=x.fit<.85;x.e=p.r-x.off+(me?(p.mor-60)/15-Math.max(0,85-p.fit)/4:0)});
  return L}
+function styleRaw(L,sty,f){const S=STYL[sty];if(!S)return 0;const out=L.filter(x=>x.p&&x.sl!=='GB');if(!out.length)return 0;const base=out.reduce((a,x)=>a+x.p.r,0)/out.length;
+ const sel=(k,x)=>k==='*'||(k==='W'?['DG','DD','MG','MD','AG','AD'].includes(x.sl):k.length===1?x.pos===k:x.sl===k);let t=0,w=0;
+ S.k.forEach(([k,a,wt])=>{const g=out.filter(x=>sel(k,x));t+=wt*(g.length?g.reduce((s2,x)=>s2+atv(x.p,a),0)/g.length-base:-8);w+=wt});return t/w+((S.syn||{})[f]||0)*3}
+const styleFit=(L,sty,f)=>cl((styleRaw(L,sty,f)-(STC[sty]||0))/5,-1,1);
+const fitPct=v=>Math.round(cl(50+v*50,0,100));
 const avgE=L=>L.reduce((a,x)=>a+x.e,0)/11;
-function chooseForm(sq,tac){const fs=Object.keys(FORM);if(tac<58)return null;let b=null,bv=-1;fs.forEach(f=>{const v=avgE(bestXI(sq,f,false));if(v>bv){bv=v;b=f}});return b}
+function chooseForm(sq,tac,sty){const fs=Object.keys(FORM);if(tac<58)return null;let b=null,bv=-1e9;fs.forEach(f=>{const L=bestXI(sq,f,false),v=avgE(L)+(sty?styleFit(L,sty,f)*2.5:0);if(v>bv){bv=v;b=f}});return b}
+function chooseSty(sq,f,tac,pref){if(tac<72)return pref;const L=bestXI(sq,f,false);let b=pref,bv=styleFit(L,pref,f)+.15;Object.keys(STYL).forEach(k=>{const v=styleFit(L,k,f);if(v>bv){bv=v;b=k}});return b}
 const xi=()=>bestXI(G.sq,G.coach.f,true);
 const xiIds=()=>new Set(xi().filter(x=>x.p).map(x=>x.p.id));
 const xiAvg=()=>avgE(xi());
@@ -137,21 +172,22 @@ const formB=()=>{const f=G.form5.slice(-5);return f.length?f.reduce((a,k)=>a+(k=
 const str=()=>xiAvg()+(G.coach.tac-50)*.1+G.train*1.2+G.morale*.6+formB()+.6*lv('vid');
 const top=n=>[...G.sq].filter(p=>!p.loan).sort((a,b)=>b.r-a.r).slice(0,n);
 const worstStarter=pos=>{const l=xi().filter(x=>x.pos===pos);return l.length?Math.min(...l.map(x=>x.e)):0};
-function clubStr(c){const f=c.f||'4-4-2';return Math.round((avgE(bestXI(c.sq,f,false))+(c.tac-50)*.08)*10)/10}
+function clubStr(c){const f=FS[c.f]?c.f:(c.f='4-4-2');if(!c.sty)c.sty=pick(Object.keys(STYL));const L=bestXI(c.sq,f,false);return Math.round((avgE(L)+(c.tac-50)*.08+styleFit(L,c.sty,f)*1.5)*10)/10}
 
 /* ---------- Monde ---------- */
 const usedNames=()=>new Set([G.club.name,...Object.values(G.clubs).map(c=>c.n)]);
 function newName(){const u=usedNames();for(let i=0;i<200;i++){const n=pick(PRE)+' '+pick(TOWNS);if(!u.has(n))return n}return 'FC '+uid()}
 function genClub(div,name,t){const d=DIV[div];t=t??R(0,1);const lvl=d.opp[0]+t*(d.opp[1]-d.opp[0])-3+((G&&G.diff!=null?G.diff:1)-1)*2;
  const c={id:uid(),n:name||newName(),div,bud:Math.round(Math.exp(Math.log(d.bud[0])+t*(Math.log(d.bud[1])-Math.log(d.bud[0])))/1e5)*1e5,tac:RI(40,80),sq:genSquad(lvl)};
- c.f=chooseForm(c.sq,c.tac)||pick(Object.keys(FORM));c.s=clubStr(c);return c}
-function dbToP(x){const [n,club,lg,pos,age,r,pot,nat,at,id,ve,we]=x;const p={id:'r'+id+'_'+uid().slice(0,3),rid:id,n,pos,r,age,pot:Math.max(r,pot||r),ct:RI(1,4),nat:nat||'—'};p.pe=p.pot+RI(-2,2);p.o=at?at.map(v=>v-r):genOff(pos);if(ve>0)p.vm=cl(ve/baseVal(p),.2,5);p.w=we>0?Math.max(25e3,Math.round(we*52/1e3)*1e3):wageOf(p);return p}
+ c.sty=pick(Object.keys(STYL));c.f=chooseForm(c.sq,c.tac,c.sty)||pick(Object.keys(FORM));c.s=clubStr(c);return c}
+function dbToP(x){const [n,club,lg,pos,age,r,pot,nat,at,id,ve,we,rs]=x;const p={id:'r'+id+'_'+uid().slice(0,3),rid:id,n,pos,r,age,pot:Math.max(r,pot||r),ct:RI(1,4),nat:nat||'—'};p.pe=p.pot+RI(-2,2);p.o=at?at.map(v=>v-r):genOff(pos);if(ve>0)p.vm=cl(ve/baseVal(p),.2,5);p.w=we>0?Math.max(25e3,Math.round(we*52/1e3)*1e3):wageOf(p);if(rs){const q=String(rs).split(/[,\s/]+/).map(mapRole).filter(r=>r&&ROLES[r][0]===pos);if(q[0])p.ro=q[0];if(q[1]&&q[1]!==q[0])p.r2=q[1]}return p}
+function mapRole(t){t=String(t||'').toUpperCase();return ({GK:'GB',GB:'GB',CB:'DC',SW:'DC',DC:'DC',LB:'DG',LWB:'DG',DG:'DG',RB:'DD',RWB:'DD',DD:'DD',CDM:'MDC',DM:'MDC',MDC:'MDC',CM:'MC',MC:'MC',CAM:'MOC',AM:'MOC',MOC:'MOC',LM:'MG',MG:'MG',RM:'MD',MD:'MD',LW:'AG',LF:'AG',AG:'AG',RW:'AD',RF:'AD',AD:'AD',ST:'BU',CF:'BU',BU:'BU',AT:'BU'})[t]||null}
 function buildWorld(rc){
  G.clubs={};G.L=[[],[],[]];G.free=[];
  for(let d=0;d<3;d++){
   const lg=G.useDb&&DB?DB.map[d]:'';let real=[];
   if(lg){const by={};DB.pl.forEach(x=>{if(x[2]===lg)(by[x[1]]=by[x[1]]||[]).push(x)});real=Object.entries(by).filter(([n,a])=>a.length>=14);if(rc)real.sort((a,b)=>(b[0]===rc)-(a[0]===rc));real=real.slice(0,18)}
-  real.forEach(([n,a])=>{if(n===rc&&d===G.div)return;const c={id:uid(),n,div:d,tac:RI(40,80),sq:a.map(dbToP)};c.s=0;c.f=chooseForm(c.sq,c.tac)||'4-4-2';c.s=clubStr(c);const ws=c.sq.reduce((s,p)=>s+p.w,0);c.bud=Math.round(Math.max(DIV[d].bud[0],ws*1.7)/1e5)*1e5;G.clubs[c.id]=c;G.L[d].push(c.id)});
+  real.forEach(([n,a])=>{if(n===rc&&d===G.div)return;const c={id:uid(),n,div:d,tac:RI(40,80),sq:a.map(dbToP)};c.s=0;c.sty=pick(Object.keys(STYL));c.f=chooseForm(c.sq,c.tac,c.sty)||'4-4-2';c.s=clubStr(c);const ws=c.sq.reduce((s,p)=>s+p.w,0);c.bud=Math.round(Math.max(DIV[d].bud[0],ws*1.7)/1e5)*1e5;G.clubs[c.id]=c;G.L[d].push(c.id)});
   const need=18-(d===G.div?1:0)-G.L[d].length;for(let i=0;i<need;i++){const c=genClub(d);G.clubs[c.id]=c;G.L[d].push(c.id)}
   if(d===G.div)G.L[d].push('ME');
  }
@@ -171,10 +207,11 @@ function buildCal(Y){
  cal.sort((a,b)=>a.d-b.d);const l=cal[cal.length-1].d;[[1,4],[2,8],[3,12],[4,15]].forEach(([k,o])=>cal.push({t:'P',k,d:l+o*864e5}));cal.push({t:'END',d:l+18*864e5});return cal}
 function genCoach(div){
  const [st,b]=pick(STY),[lo,hi]=DIV[div].coach;
- const c={n:pname(),st,tac:cl(RI(40,70)+(b.tac||0)),hum:cl(RI(40,70)+(b.hum||0)),jeu:cl(RI(35,65)+(b.jeu||0)),ego:cl(RI(30,60)+(b.ego||0)),conf:65,pref:pick(Object.keys(FORM))};
+ const c={n:pname(),st,tac:cl(RI(40,70)+(b.tac||0)),hum:cl(RI(40,70)+(b.hum||0)),jeu:cl(RI(35,65)+(b.jeu||0)),ego:cl(RI(30,60)+(b.ego||0)),conf:65,pref:pick(Object.keys(FORM)),sty:pick(COACH_STY[st]||Object.keys(STYL))};
  c.sal=Math.round(R(lo,hi)*(.6+(c.tac+c.hum)/250)/1e3)*1e3;return c}
-const interim=()=>({n:'L’adjoint (intérim)',st:'Intérimaire',tac:42,hum:50,jeu:40,ego:20,conf:55,sal:DIV[G.div].coach[0]*.5,pref:'4-4-2'});
-function setForm(){const c=G.coach;c.f=chooseForm(G.sq,c.tac)||c.pref||'4-4-2'}
+const interim=()=>({n:'L’adjoint (intérim)',st:'Intérimaire',tac:42,hum:50,jeu:40,ego:20,conf:55,sal:DIV[G.div].coach[0]*.5,pref:'4-4-2',sty:'bloc'});
+function setForm(){const c=G.coach;if(!c.sty)c.sty=pick(COACH_STY[c.st]||Object.keys(STYL));if(!FS[c.pref])c.pref='4-4-2';c.f=chooseForm(G.sq,c.tac,c.sty)||c.pref;c.ps=chooseSty(G.sq,c.f,c.tac,c.sty)}
+const cSty=()=>{const c=G.coach;if(!c.sty)setForm();return c.ps||c.sty};
 function aiWindow(){
  const ids=Object.keys(G.clubs),pool=[];ids.forEach(id=>G.clubs[id].sq.forEach(p=>pool.push([p,id])));
  G.free.forEach(p=>pool.push([p,'FREE']));
@@ -190,7 +227,7 @@ function aiWindow(){
     c.bud-=fee;p.ct=RI(2,4);p.w=Math.max(p.w,wageOf(p));c.sq.push(p);{const so=(G.sellon||[]).find(x=>x.id===p.id);if(so&&fee>0){const v=Math.round(fee*so.pct);G.cash+=v;log(`Pourcentage à la revente : ${p.n} transféré à ${c.n}, tu touches ${money(v)}.`);G.sellon=G.sellon.filter(x=>x!==so)}}const pi=pool.findIndex(x=>x[0]===p);if(pi>=0)pool.splice(pi,1);
     if(fee>=1e6*DIV[c.div].dm/5&&Math.random()<.5)G.news.unshift(`${p.n} signe à ${c.n} (${money(fee)})`)}
   }
-  c.f=chooseForm(c.sq,c.tac)||c.f;c.s=clubStr(c)});
+  if(!c.sty)c.sty=pick(Object.keys(STYL));c.f=chooseForm(c.sq,c.tac,c.sty)||c.f;c.s=clubStr(c)});
  G.news.length=Math.min(G.news.length,30);G.free=G.free.slice(-60);
 }
 function refreshMarket(){
@@ -253,5 +290,5 @@ const memTxt=k=>{if(!G.npc)npcInit();const m=G.npc[k].mem[0];return m?` <span cl
 function leaveClub(p,why){G.alltime=G.alltime||{};G.legends=G.legends||[];const t={n:p.n,pos:p.pos,tm:p.tm||0,tg:p.tg||0,y1:p.y1||G.year,y2:G.year,why};if(t.tm>=1)G.alltime[p.id]=t;if((t.tm>=80||t.tg>=30)&&!G.legends.some(l=>l.id===p.id)){G.legends.push({id:p.id,...t});log(`${p.n} entre au panthéon du club (${t.tm} matchs, ${t.tg} buts).`)}}
 function setRec(k,v,txt){G.rec=G.rec||{};if(!G.rec[k]||v>G.rec[k].v)G.rec[k]={v,txt}}
 const kidRange=k=>{const w=Math.max(2,(16-k.age)*3+2),lo=Math.round(k.pot-w*k.off);return [lo,lo+w]};
-function signKid(k){G.acad=G.acad.filter(x=>x!==k);const p={id:k.id,n:k.n,pos:k.pos,r:k.r,age:k.age,pot:k.pot,pe:k.pot+RI(-3,3),ct:3,w:25e3,nat:k.nat,o:genOff(k.pos),aca:1};own(p);G.sq.push(p);log(`${k.n} (${k.age} ans) signe son premier contrat pro.`)}
+function signKid(k){G.acad=G.acad.filter(x=>x!==k);if(!k.ro)k.ro=pickRole(k.pos);const p={id:k.id,n:k.n,pos:k.pos,r:k.r,age:k.age,pot:k.pot,pe:k.pot+RI(-3,3),ct:3,w:25e3,nat:k.nat,ro:k.ro,o:genOff(k.pos,k.ro),aca:1};own(p);G.sq.push(p);log(`${k.n} (${k.age} ans) signe son premier contrat pro.`)}
 const acadCap=()=>6+G.form*3;

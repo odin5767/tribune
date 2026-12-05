@@ -40,6 +40,16 @@ Code JavaScript assemblé dans un seul bloc, dans cet ordre (chaque fichier util
 
 État unique : l'objet global `G` (sauvé en JSON dans localStorage, clés `tribune-slot-1..3`).
 
+## Postes, systèmes et styles
+- 12 postes (`ROLES` dans core.js) : GB, DC, DG, DD, MDC, MC, MOC, MG, MD, AG, AD, BU. Chaque joueur a un poste naturel `p.ro`, parfois un poste secondaire `p.r2` ; `p.pos` reste la ligne (G/D/M/A).
+- `fit(p, poste)` donne l'adéquation (1 = naturel, 0,95 = secondaire, ~0,75-0,9 = poste voisin). Hors poste, la note baisse de (1 − fit) × 35.
+- 8 systèmes (`FS`), chacun défini case par case. `bestXI` affecte les joueurs aux cases.
+- 6 styles de jeu (`STYL`) portés par l'entraîneur : possession, pressing, contre-attaque, ailes, jeu direct, bloc bas. `styleFit` mesure l'adéquation de l'effectif ; `EMOD` (engine.js) traduit le style dans le moteur.
+
+## Mercato
+- `interest(p, cid)` : intérêt du joueur (division, temps de jeu, standing, Europe, rival, âge). En dessous de 20, il refuse de discuter.
+- `floorFee` : prix plancher caché du club vendeur ; contre-offre si l'offre est à moins de 15 % du plancher ; les joueurs clés peuvent être « non transférables ».
+
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2
 - Ligue 2 (18 clubs) : 2 montées directes, playoffs 3e-5e, le vainqueur affronte le 16e de L1
