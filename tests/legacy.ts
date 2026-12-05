@@ -1,7 +1,6 @@
 // Charge l'ancien code (src/legacy) dans Node, sans navigateur, pour comparer
 // le portage TypeScript à l'original avec exactement la même suite de hasard.
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { runLegacy } from '../scripts/legacy-vm.ts';
 
 const FILES = ['core.js', 'visuals.js', 'engine.js'];
 /** Fonctions et constantes de l'ancien code rendues accessibles aux tests */
@@ -25,15 +24,8 @@ export interface Legacy {
 }
 
 export function loadLegacy(): Legacy {
-  let rnd: () => number = Math.random;
-  const ctx = vm.createContext({ __rnd: () => rnd(), console });
-  const src = FILES.map(f => readFileSync(new URL(`../src/legacy/${f}`, import.meta.url), 'utf8')).join('\n');
-  const tail = `\nglobalThis.__L={${EXPOSE.join(',')}};globalThis.__setG=g=>{G=g};`;
-  vm.runInContext('Math.random=()=>__rnd();\n' + src + tail, ctx, { filename: 'legacy.js' });
-  const L = (ctx as any).__L as Legacy;
-  L.setRandom = f => { rnd = f; };
-  L.setG = g => (ctx as any).__setG(g);
-  return L;
+  const r = runLegacy(FILES, '', EXPOSE);
+  return Object.assign(r.L, { setRandom: r.setRandom, setG: r.setG }) as Legacy;
 }
 
 /** Copie profonde « à la JSON » : retire les différences de prototype entre contextes vm */

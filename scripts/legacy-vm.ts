@@ -1,0 +1,45 @@
+// Exécute l'ancien code (src/legacy) dans Node, sans navigateur, grâce au module vm.
+// Sert aux tests d'équivalence (tests/legacy.ts) et au banc d'équilibrage rapide (scripts/balance-node.ts).
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const read = (f: string) => readFileSync(new URL(`../src/legacy/${f}`, import.meta.url), 'utf8');
+
+/**
+ * Charge des fichiers de src/legacy dans un contexte isolé.
+ * - rnd : source de hasard (Math.random de l'ancien code), modifiable ensuite par setRandom
+ * - extra : code ajouté à la fin, dans le même bloc (il voit G, setup, etc.)
+ * - expose : noms rendus accessibles depuis Node
+ */
+export function runLegacy(files: string[], extra: string, expose: string[]) {
+  let rnd: () => number = Math.random;
+  const ctx = vm.createContext({ __rnd: () => rnd(), console });
+  const tail = `\nglobalThis.__L={${expose.join(',')}};globalThis.__setG=g=>{G=g};globalThis.__getG=()=>G;`;
+  vm.runInContext('Math.random=()=>__rnd();\n' + files.map(read).join('\n') + '\n' + extra + tail, ctx, { filename: 'legacy.js' });
+  const c = ctx as any;
+  return {
+    L: c.__L as Record<string, any>,
+    setRandom: (f: () => number) => { rnd = f; },
+    setG: (g: unknown) => c.__setG(g),
+    getG: () => c.__getG(),
+  };
+}
+
+/** Quelques fonctions de calcul définies dans ui.js dont la logique du jeu a besoin (extraites, pas recopiées) */
+function uiHelpers(): string {
+  const ui = read('ui.js').split('\n');
+  const want = [/^function clampAll\(/, /^const act=/, /^const avgOppS=/, /^function aboSales\(/];
+  const lines = want.map(re => {
+    const l = ui.find(x => re.test(x));
+    if (!l) throw new Error(`ui.js : définition introuvable (${re}) — le banc Node doit être mis à jour`);
+    return l;
+  });
+  return lines.join('\n');
+}
+
+/** Le jeu complet sans interface : toute la logique, render() et l'import CSV neutralisés, plus le bot */
+export function loadGame() {
+  const files = ['core.js', 'visuals.js', 'engine.js', 'sim.js', 'season.js', 'events.js'];
+  const stubs = 'function render(){}\n' + uiHelpers() + '\n' + readFileSync(new URL('./bot.js', import.meta.url), 'utf8');
+  return runLegacy(files, stubs, ['botStep', 'botSnap']);
+}

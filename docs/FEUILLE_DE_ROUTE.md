@@ -15,7 +15,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [ ] `world/` : clubs, monde, mercato IA ; `economy/`, `season/`, `events/`
 - [ ] Données dans des fichiers JSON : `data/divisions.json`, `data/events.json`, noms de clubs, sponsors
 - [ ] Tests unitaires avec Vitest sur le moteur de match et l'économie (Vitest en place : 36 tests ; moteur fait, économie à venir)
-- [ ] Le banc d'équilibrage tourne directement en Node, sans navigateur (beaucoup plus rapide : 500 saisons en quelques secondes)
+- [x] Le banc d'équilibrage tourne directement en Node, sans navigateur (`npm run balance`, graine reproductible)
+  - [ ] Plus rapide : ≈ 0,4 s par saison aujourd'hui (500 saisons ≈ 3 min). Profil : ~40 % du temps dans
+    `attrs`/`cl` (chaque lecture d'un attribut recalcule les 6), ~25 % dans `bestXI`/`fit`.
+    Pistes : `atv` sans recalcul complet, plusieurs graines en parallèle.
 - [ ] L'ancienne version `src/legacy` reste jusqu'à ce que la nouvelle fasse exactement pareil
 
 ## Étape 3 — Interface moderne

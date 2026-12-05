@@ -1,9 +1,11 @@
-// Banc d'équilibrage : simule N saisons sans interface et vérifie que le monde reste réaliste.
-// Usage : npm run balance            (30 saisons)
-//         npm run balance -- 100     (100 saisons)
+// Banc d'équilibrage DANS LE NAVIGATEUR (lent) : le bot clique sur les vrais boutons du jeu.
+// Usage : npm run balance:browser -- 30
+// Le banc rapide, sans navigateur, est scripts/balance-node.ts (npm run balance).
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { report } from './balance-report.mjs';
 const SEASONS = +(process.argv[2] || 30);
 const url = pathToFileURL(resolve('dist/test.html')).href;
 
@@ -41,21 +43,7 @@ const t0 = Date.now();
 const res = await page.evaluate(BOT, SEASONS);
 await browser.close();
 
-const seasons = res.filter(r => r.divs);
-const names = ['Ligue 3', 'Ligue 2', 'Ligue 1'];
-console.log(`\n${seasons.length} saisons simulées en ${((Date.now() - t0) / 1000).toFixed(1)} s\n`);
-console.table(seasons.map(s => Object.fromEntries([['année', s.year], ...s.divs.flatMap((d, i) => [[`${names[i]} niveau`, d.niveau], [`${names[i]} budget M€`, d.budgetM], [`${names[i]} effectif`, d.effectif]])])));
-
-// Garde-fous : bornes réalistes. Si une valeur sort, le test échoue.
-const last = seasons.slice(-5), problems = [];
-const LIM = [ { niveau: [52, 61], budget: [2, 9], eff: [20, 27] },
-              { niveau: [60, 70], budget: [8, 40], eff: [20, 27] },
-              { niveau: [71, 80], budget: [60, 200], eff: [20, 27] } ];
-last.forEach(s => s.divs.forEach((d, i) => { const L = LIM[i];
-  if (d.niveau < L.niveau[0] || d.niveau > L.niveau[1]) problems.push(`${s.year} ${names[i]} : niveau ${d.niveau} hors [${L.niveau}]`);
-  if (d.budgetM < L.budget[0] || d.budgetM > L.budget[1]) problems.push(`${s.year} ${names[i]} : budget ${d.budgetM} M€ hors [${L.budget}]`);
-  if (d.effectif < L.eff[0] || d.effectif > L.eff[1]) problems.push(`${s.year} ${names[i]} : effectif ${d.effectif} hors [${L.eff}]`); }));
-if (errors.length) problems.push('Erreurs JavaScript : ' + errors.slice(0, 3).join(' | '));
-if (res.some(r => r.stuck)) problems.push('Le bot est resté bloqué : ' + res.find(r => r.stuck).stuck);
-if (problems.length) { console.log('\nÉCHEC :\n- ' + problems.join('\n- ')); process.exit(1); }
-console.log('\nOK : le monde reste équilibré.');
+const problems = report(res, (Date.now() - t0) / 1000, errors);
+// BALANCE_JSON=fichier : enregistre les mesures de chaque saison (pour comparer deux bancs)
+if (process.env.BALANCE_JSON) writeFileSync(process.env.BALANCE_JSON, JSON.stringify(res.filter(r => r.divs)));
+if (problems.length) process.exit(1);

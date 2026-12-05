@@ -9,8 +9,12 @@
     "test": "tsc --noEmit && vitest run && node scripts/build.mjs && node tests/smoke.mjs && node tests/saves.mjs",
     "test:unit": "vitest run",
     "typecheck": "tsc --noEmit",
-    "balance": "node scripts/build.mjs && node scripts/balance.mjs",
+    "balance": "node scripts/balance-node.ts",
+    "balance:browser": "node scripts/build.mjs && node scripts/balance.mjs",
     "setup": "npm install && npx playwright install chromium"
+  },
+  "engines": {
+    "node": ">=23.6"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
