@@ -126,5 +126,58 @@ export interface GameState {
   free: Player[];
   week: number;
   forced?: string | null;
+  // ---- Économie (src/economy) ----
+  /** Prix du billet */
+  price: number;
+  /** Cinq derniers résultats (V, N, D) */
+  form5: string[];
+  /** Total annuel des sponsors (recalculé) */
+  sponsor: number;
+  spons?: Sponsors;
+  inf?: Infra;
+  abo?: { n: number; rev: number } | null;
+  /** Europe : compétition jouée cette saison */
+  eu?: { comp: number; [k: string]: unknown } | null;
+  rival?: string;
+  med: { doc: number; kine: number };
+  scouts: { sal: number; [k: string]: unknown }[];
+  acad: unknown[];
+  /** Sommes dues (transferts à payer) et à recevoir */
+  dues: { amt: number; [k: string]: unknown }[];
+  recv: { amt: number; [k: string]: unknown }[];
+  dncg?: { cap: number; ban: boolean } | null;
+  /** Bilan de la saison en cours */
+  sea?: { rev: number; exp: number; tin: number; tout: number; att: number[]; cash: number[]; [k: string]: unknown };
+  /** Dernier match joué */
+  last?: { k: 'V' | 'N' | 'D'; gate?: number; inc?: number; out?: number; [k: string]: unknown } | null;
   [champ: string]: unknown;
+}
+
+/** Contrat ou offre de sponsor */
+export interface SponsorDeal {
+  id: string;
+  /** Marque */ b: string;
+  /** Montant annuel */ a: number;
+  /** Années restantes */ y: number;
+  risky: boolean;
+  /** Part des ventes de maillots (équipementier) */ share?: number;
+  /** Prime : par victoire (win) ou en cas de montée (up) */ bon?: { t: 'win' | 'up'; v: number };
+}
+export interface Sponsors {
+  /** Contrats en cours, par emplacement (null = libre) */
+  c: Record<string, SponsorDeal | null>;
+  /** Offres reçues pour les emplacements libres */
+  off: Record<string, SponsorDeal[]>;
+  comp: Record<string, unknown>;
+}
+export interface Stand { n: string; cap: number; cov: number }
+/** Stade et équipements */
+export interface Infra {
+  /** Le club est propriétaire (sinon il paie un loyer) */
+  own: boolean;
+  rentMul?: number;
+  /** Niveau de chaque équipement */
+  lvl: Record<string, number>;
+  /** Les 4 tribunes (O, E, N, S) */
+  st: Record<string, Stand>;
 }

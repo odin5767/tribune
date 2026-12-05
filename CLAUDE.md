@@ -23,7 +23,7 @@ supporters, actionnaires, DNCG.
 - `npm test` : vérification des types (`tsc`), tests unitaires (Vitest), puis test rapide (5 matchs
   joués en direct) et test des sauvegardes (chaque fichier de `tests/saves/` est chargé, migré et
   joué 3 matchs) ; échoue s'il y a une erreur
-- `npm run test:unit` : seulement les tests unitaires (2 s) ; `npm run typecheck` : seulement les types
+- `npm run test:unit` : seulement les tests unitaires (≈ 1 min : les tests d'économie jouent d'abord 2 parties avec le bot) ; `npm run typecheck` : seulement les types
 - `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
   À lancer **avant** de modifier la structure de `G` (ex. `v4-ligue3-j10` existe déjà)
 - `npm run balance -- 30` : simule 30 saisons **dans Node, sans navigateur** (≈ 0,3 s par saison) et vérifie
@@ -77,11 +77,18 @@ pas encore branché au jeu :
 - `src/data/football.ts` : référentiel (divisions, postes, systèmes, styles, noms)
 - `src/world/players.ts` : postes (`rl`, `fit`), attributs, valeur, salaire, création de joueurs
 - `src/world/lineup.ts` : `bestXI`, `styleFit`, `chooseForm`, `chooseSty`, `clubStr`
+- `src/data/economy.ts` : sponsors, équipements, licence, staff médical, charges sociales (`CH` = 1,42)
+- `src/economy/stadium.ts` : niveaux d'équipement, coûts, licence, loyer, entretien (`lv`, `costOf`, `licOK`, `infUpkeep`…)
+- `src/economy/sponsors.ts` : offres et contrats de sponsors (`spOffer`, `spInit`, `spSeason`, `spTotal`…)
+- `src/economy/finances.ts` : salaires, affluence, billetterie (`gateOf`), abonnements, bilan d'une journée
+  (`weekFin`), produits prévus et DNCG (`dncgReview`). Chaque fonction reçoit l'état `g` en premier paramètre.
 - `src/engine/match.ts` : moteur de match (`engine`, `oppSide`, `pseudoXI`) et ses tables (`EMOD`, `EMU`…).
   `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.
 - Fonctions pures : pas de `G` global, l'état utile est passé en paramètre (ex. `forced` dans `bestXI`).
 
-Tests d'équivalence : `tests/legacy.ts` charge l'ancien code dans Node (module `vm`) ; chaque test
+Tests d'équivalence : `tests/legacy.ts` charge l'ancien code dans Node (module `vm`) ; pour l'économie,
+`tests/unit/economy.test.ts` charge le jeu complet (`loadGame`), le fait jouer par le bot et compare les deux versions
+sur des photos de parties réelles (déclinées en L3, L2 et L1) ; chaque test
 lance l'ancienne et la nouvelle fonction avec la **même graine** et exige un résultat identique.
 Règle : tout portage garde le même ordre de tirages au hasard, et ses tests d'équivalence doivent
 échouer si l'on fausse volontairement une constante.

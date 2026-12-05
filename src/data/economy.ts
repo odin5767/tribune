@@ -1,0 +1,25 @@
+// Référentiel économique, typé. Les valeurs viennent de data/*.json (source unique, partagée avec l'ancien code).
+import sponsors from '../../data/sponsors.json' with { type: 'json' };
+import stade from '../../data/stade.json' with { type: 'json' };
+import club from '../../data/club.json' with { type: 'json' };
+
+/** Emplacement de sponsor : nom et part du sponsoring total de la division */
+export interface Slot { n: string; s: number }
+export const SLOTS = sponsors.SLOTS as Record<string, Slot>;
+/** Marques locales, marques risquées (mieux payées, mal vues), équipementiers */
+export const BR: string[] = sponsors.BR;
+export const RISKY: string[] = sponsors.RISKY;
+export const EQ: string[] = sponsors.EQ;
+
+/** Équipement du stade ou du club : coût de chaque niveau (null = calculé à part, comme les loges) */
+export interface Item { g: string; t: string; c: number[] | null; lv?: string[]; [k: string]: unknown }
+export const ITEMS = stade.ITEMS as unknown as Record<string, Item>;
+/** Licence club par division : capacité, éclairage et pelouse minimum */
+export const LIC = stade.LIC as { cap: number; ecl: number; pel: number }[];
+/** Staff médical : salaire annuel par niveau */
+export const MEDS = club.MEDS as Record<'doc' | 'kine', { t: string; d: string; sal: number[] }>;
+
+/** Charges sociales : 1 € de salaire brut coûte 1,42 € au club */
+export const CH = 1.42;
+/** Coût d'une place lors d'un agrandissement, et nombre de places par agrandissement */
+export const SEAT = 3500, EXT = 1000;

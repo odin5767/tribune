@@ -12,11 +12,14 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [ ] Déplacer la logique pure (sans affichage) : `engine/`, `world/`, `economy/`, `season/`, `events/`
   - [x] `world/players.ts` (postes, attributs, valeur, salaire) et `world/lineup.ts` (composition, styles)
   - [x] `engine/` : moteur de match (`engine`, `oppSide`)
-  - [ ] `world/` : clubs, monde, mercato IA ; `economy/`, `season/`, `events/`
+  - [x] `economy/` : stade, sponsors, salaires, billetterie, bilan d'une journée, DNCG
+    (`weekFin` et `gateOf` d'abord extraits de `advance`/`ourMatch` dans l'ancien code, empreintes identiques)
+  - [ ] `world/` : clubs, monde, mercato IA ; `season/`, `events/`
 - [x] Données dans des fichiers JSON : `data/divisions.json`, noms de clubs, sponsors (7 fichiers, source unique pour le jeu et le TypeScript)
   - [ ] `data/events.json` : les dossiers du président restent dans `events.js` car leurs choix sont des fonctions ;
     à faire au portage des événements (choix décrits par des effets déclaratifs)
-- [ ] Tests unitaires avec Vitest sur le moteur de match et l'économie (Vitest en place : 36 tests ; moteur fait, économie à venir)
+- [x] Tests unitaires avec Vitest sur le moteur de match et l'économie (60 tests : équivalence avec l'ancien code
+  sur des parties réelles, mutations détectées, et règles de bon sens : prix et affluence, jauge, charges, seuils DNCG)
 - [x] Le banc d'équilibrage tourne directement en Node, sans navigateur (`npm run balance`, graine reproductible)
   - [x] Plus rapide : `atv` ne calcule que l'attribut demandé, `bestXI` ne recalcule plus `fit` pour chaque
     case (empreintes identiques) ; `--jobs 8` lance 8 mondes en parallèle. 500 saisons ≈ 50 s sur 8 cœurs.

@@ -24,7 +24,7 @@ function ourMatch(opp,oppS,home,kind,label){
  r.ev.forEach(e=>{if(!e.me||!e.p)return;const p=e.p;if(e.t==='inj'&&!p.inj)injure(p,1,6);
   if(e.t==='yel'){p.cj++;if(kind==='L'&&p.cj%5===0){p.sus=1;log(`${p.n} est suspendu (5e carton jaune).`)}}
   if(e.t==='red'&&kind!=='E'){p.cr++;p.sus=/Deuxième/.test(e.txt)?1:RI(1,3);log(`Carton rouge pour ${p.n} : ${p.sus} match${p.sus>1?'s':''} de suspension.`)}});
- let gate=0;if(home){const pr=kind==='E'?G.price*1.6:G.price;gate=(att-(kind==='L'&&G.abo?Math.min(att,G.abo.n):0))*pr+(kind==='L'?G.loges*DIV[G.div].loge:0)+att*[1.5,3,4.5][lv('buv')];if(kind==='C')gate*=.5;G.cash+=gate;if(G.sea){G.sea.rev+=gate;if(kind==='L')G.sea.att.push(att)}}
+ let gate=0;if(home){gate=gateOf(att,kind);G.cash+=gate;if(G.sea){G.sea.rev+=gate;if(kind==='L')G.sea.att.push(att)}}
  const scs={};sc.forEach(n=>scs[n]=(scs[n]||0)+1);
  G.last={home,oid:opp,opp:clubName(opp)||opp,us,th,k:rs>0?'V':rs<0?'D':'N',att,gate,label,motm:motm?`${motm.p.n} (${String(motm.n).replace('.',',')})`:'',sc:Object.entries(scs).map(([n,c])=>c>1?`${n} (${c})`:n).join(', ')};
  G.lastXI=new Set(played.map(x=>x.p.id));
@@ -80,17 +80,23 @@ function playLeague(e){
  G.week=e.r+1;if(G.sea){(G.sea.rk=G.sea.rk||[]).push(table(G.div).findIndex(t=>t.id==='ME')+1);(G.sea.sv=G.sea.sv||[]).push(G.sq.reduce((a,p)=>a+val(p),0))}const k=G.last.k;G.form5.push(k);G.form5=G.form5.slice(-5);
  const ids=G.lastXI;G.sq.forEach(p=>{if(ids.has(p.id))p.mor=cl(p.mor+.5);else if(!p.inj&&p.age>=20&&p.r>=worstStarter(p.pos)-2)p.mor=cl(p.mor-1.5);if(p.tl)p.mor=cl(p.mor-.5);if(p.w<wageOf(p)*.6)p.mor=cl(p.mor-.4);p.mor+=(60-p.mor)*.02;if(p.inj>0){p.inj--;if(!p.inj){p.fr=3;p.rk=Math.max(.03,.12-.03*G.med.kine)}}});
  if(G.forced)G.coach.conf=cl(G.coach.conf-.6);
- const d=DIV[G.div],pay=G.debt>0?Math.min(G.debt,Math.max(5e3,G.debt/200)):0;
- if(G.last.k==='V'&&G.spons){const wb=Object.values(G.spons.c).reduce((a,c)=>a+(c&&c.bon&&c.bon.t==='win'?c.bon.v:0),0);if(wb){G.cash+=wb;G.sea.rev+=wb}}
- if(G.spons)G.sponsor=spTotal();
- const inc=(d.tv*(G.div>0?.7:1)+G.sponsor)/34+(G.supp+G.media)*d.mer/100*(1+eqShare())*(1+.25*lv('bou')),out=(wageBill()*CH+d.staff)/34+infUpkeep()/34+pay+(medSal()+scoutSal()+acadCost())/34;
- G.cash+=inc-out;G.debt-=pay;G.sea.rev+=inc;G.sea.exp+=out;G.sea.cash.push(G.cash);G.last.inc=inc+(G.last.gate||0);G.last.out=out;
+ weekFin();const d=DIV[G.div];
  if(G.price>d.ref*1.4)G.supp=cl(G.supp-.6);if(G.cash<0)G.actio=cl(G.actio-.8);G.media+=(50-G.media)*.03;
  G.proj.forEach(p=>p.w--);G.proj.filter(p=>p.w<=0).forEach(applyProj);G.proj=G.proj.filter(p=>p.w>0);if(!licOK(G.div))G.supp=cl(G.supp-.3);
  G.scouts.forEach(s=>{if(!s.reg)return;s.wk++;if(s.wk>=4){s.wk=0;if(G.short.length<12){const x=scoutFind(s);if(x){G.short.unshift(x);log(`Rapport de ${s.n} (${REG[s.reg].n}) : ${x.p.n}, ${POS[x.p.pos].toLowerCase()}, ${x.p.age} ans.`)}}}});
  G.short.forEach(x=>x.wk++);G.short=G.short.filter(x=>x.wk<=20);
  log(`${G.last.label} : ${G.last.home?G.club.name+' '+G.last.us+'-'+G.last.th+' '+G.last.opp:G.last.opp+' '+G.last.th+'-'+G.last.us+' '+G.club.name}${G.last.att?' ('+G.last.att.toLocaleString('fr-FR')+' spectateurs)':''}`);
 }
+// Bilan d’une journée : primes de victoire des sponsors, recettes (TV, sponsors, boutique) et dépenses (salaires chargés, staff, stade, dette)
+function weekFin(){
+ const d=DIV[G.div],pay=G.debt>0?Math.min(G.debt,Math.max(5e3,G.debt/200)):0;
+ if(G.last.k==='V'&&G.spons){const wb=Object.values(G.spons.c).reduce((a,c)=>a+(c&&c.bon&&c.bon.t==='win'?c.bon.v:0),0);if(wb){G.cash+=wb;G.sea.rev+=wb}}
+ if(G.spons)G.sponsor=spTotal();
+ const inc=(d.tv*(G.div>0?.7:1)+G.sponsor)/34+(G.supp+G.media)*d.mer/100*(1+eqShare())*(1+.25*lv('bou')),out=(wageBill()*CH+d.staff)/34+infUpkeep()/34+pay+(medSal()+scoutSal()+acadCost())/34;
+ G.cash+=inc-out;G.debt-=pay;G.sea.rev+=inc;G.sea.exp+=out;G.sea.cash.push(G.cash);G.last.inc=inc+(G.last.gate||0);G.last.out=out;
+}
+// Recette d’un match à domicile (billets hors abonnés, loges, buvettes ; moitié en coupe)
+function gateOf(att,kind){const pr=kind==='E'?G.price*1.6:G.price;let gate=(att-(kind==='L'&&G.abo?Math.min(att,G.abo.n):0))*pr+(kind==='L'?G.loges*DIV[G.div].loge:0)+att*[1.5,3,4.5][lv('buv')];if(kind==='C')gate*=.5;return gate}
 function intlBreak(){const c=G.sq.filter(p=>intl(p)&&!p.inj);c.forEach(p=>{p.fit=cl(p.fit-12,30,100);p.mor=cl(p.mor+2);if(Math.random()<.04)injure(p,1,5)});G.last=null;G.sq.forEach(p=>{if(p.inj>0)p.inj=Math.max(0,p.inj-1)});
  log(c.length?`Trêve : ${c.length} joueur${c.length>1?'s':''} en sélection (${c.slice(0,4).map(p=>short(p.n)).join(', ')}${c.length>4?'…':''}).`:'Trêve : repos pour tout le monde.')}
 function playCup(e){
