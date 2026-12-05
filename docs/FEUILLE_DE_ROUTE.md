@@ -3,9 +3,9 @@
 Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commit Git.
 
 ## Étape 1 — Prise en main (sans rien changer au jeu)
-- [ ] `npm run setup`, puis `npm test` et `npm run balance` verts
-- [ ] Premier commit Git : « Version 0.5 importée depuis claude.ai »
-- [ ] Ajouter un test de sauvegarde : charger une ancienne partie (fichier JSON dans `tests/saves/`) et vérifier qu'elle se joue
+- [x] `npm run setup`, puis `npm test` et `npm run balance` verts
+- [x] Premier commit Git : « Version 0.5 importée depuis claude.ai »
+- [x] Ajouter un test de sauvegarde : charger une ancienne partie (fichier JSON dans `tests/saves/`) et vérifier qu'elle se joue
 
 ## Étape 2 — Passage à TypeScript + Vite (même jeu, meilleure structure)
 - [ ] Créer `src/` en TypeScript : `types.ts` (Player, Club, GameState, MatchEvent…)

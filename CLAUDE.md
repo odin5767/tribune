@@ -18,7 +18,10 @@ supporters, actionnaires, DNCG.
 ## Commandes
 - `npm run setup` : installe les outils (une seule fois)
 - `npm run build` : assemble `dist/index.html` (le jeu jouable, à ouvrir dans le navigateur)
-- `npm test` : test rapide, 5 matchs joués en direct, échoue s'il y a une erreur JavaScript
+- `npm test` : test rapide (5 matchs joués en direct) puis test des sauvegardes (chaque fichier de
+  `tests/saves/` est chargé, migré et joué 3 matchs) ; échoue s'il y a une erreur JavaScript
+- `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
+  À lancer **avant** de modifier la structure de `G` (ex. `v4-ligue3-j10` existe déjà)
 - `npm run balance -- 30` : simule 30 saisons et vérifie que niveaux, budgets et effectifs restent réalistes
 
 ## Architecture actuelle (src/legacy)
@@ -49,4 +52,4 @@ Code JavaScript assemblé dans un seul bloc, dans cet ordre (chaque fichier util
 - Effectifs des clubs IA : 21-25 joueurs
 
 ## Feuille de route
-Voir `docs/FEUILLE_DE_ROUTE.md`. Étape en cours : **étape 1**.
+Voir `docs/FEUILLE_DE_ROUTE.md`. Étape en cours : **étape 2**.
