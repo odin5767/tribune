@@ -33,7 +33,7 @@ function variant(g: GameState, i: number): GameState {
   h.L[d].push('ME'); h.div = d;
   h.inf!.own = i % 4 === 1;
   if (i % 5 === 2) h.abo = null;
-  if (i % 3 === 1) h.eu = { comp: 0 };
+  if (i % 3 === 1) h.eu = { comp: 'LE' };
   return h;
 }
 // 2 mondes, ≈ 1 saison et demie chacun (abonnés, travaux, dette, sponsors…), puis déclinés en L3, L2 et L1

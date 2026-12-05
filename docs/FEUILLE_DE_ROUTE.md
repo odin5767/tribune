@@ -16,7 +16,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     (`weekFin` et `gateOf` d'abord extraits de `advance`/`ourMatch` dans l'ancien code, empreintes identiques)
   - [x] `season/` (intersaison du monde) : vieillissement, effectifs et budgets des clubs IA, montées et descentes,
     classements ; `world/clubs.ts` : création des clubs IA
-  - [ ] `season/` (notre club) : `seasonEnd`, `ourRoll`, `n2Season`
+  - [x] `season/` (notre club) : `seasonEnd`, `ourRoll` ; `world/ourclub.ts` (journal, académie, départs, records)
+  - [ ] `n2Season` (saison en National 2) : après les barrages et le mercato IA (`worldFast`)
+  - [ ] À corriger (changement d'équilibre, banc avant/après) : les intérêts de la dette sont appliqués deux fois
+    dans `ourRoll` (+10,25 % par an au lieu de 5 %)
   - [ ] `world/` : création du monde, mercato IA (`aiWindow`) ; `events/`
 - [x] Données dans des fichiers JSON : `data/divisions.json`, noms de clubs, sponsors (7 fichiers, source unique pour le jeu et le TypeScript)
   - [ ] `data/events.json` : les dossiers du président restent dans `events.js` car leurs choix sont des fonctions ;

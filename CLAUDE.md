@@ -86,15 +86,19 @@ pas encore branché au jeu :
 - `src/world/clubs.ts` : création des clubs IA (`genClub`, `newName`)
 - `src/season/standings.ts` : classements (`rec`, `table`)
 - `src/season/offseason.ts` : intersaison du monde : vieillissement (`ageP`), effectifs et budgets des clubs IA
-  (`aiFill`, `aiRoll`), montées et descentes (`worldMoves`). Pas encore portés : `seasonEnd`, `ourRoll`, `n2Season`
-  (ils dépendent des dossiers, des messages et du mercato).
+  (`aiFill`, `aiRoll`), montées et descentes (`worldMoves`).
+- `src/season/seasonEnd.ts` : fin de saison de notre club (`seasonEnd` : bilan, objectif, trophées, montée,
+  descente, repêchage, DNCG ; `ourRoll` : intersaison de notre effectif et de l'académie).
+  Pas encore porté : `n2Season` (il a besoin de `worldFast`, donc des barrages et du mercato IA).
+- `src/world/ourclub.ts` : vie du club (`log`, `own`, `genKid`, `leaveClub`, `setRec`, `celebrate`, `clubName`, `esc`)
 - `src/engine/match.ts` : moteur de match (`engine`, `oppSide`, `pseudoXI`) et ses tables (`EMOD`, `EMU`…).
   `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.
 - Fonctions pures : pas de `G` global, l'état utile est passé en paramètre (ex. `forced` dans `bestXI`).
 
 Tests d'équivalence : `tests/legacy.ts` charge l'ancien code dans Node (module `vm`) ; pour l'économie,
 `tests/unit/economy.test.ts` charge le jeu complet (`loadGame`), le fait jouer par le bot et compare les deux versions
-sur des photos de parties réelles (déclinées en L3, L2 et L1) ; chaque test
+sur des photos de parties réelles (déclinées en L3, L2 et L1) ; `loadGame(noms, hook)` accepte du code d'espionnage
+(ex. `tests/unit/season-end.test.ts` photographie la partie juste avant chaque `seasonEnd`) ; chaque test
 lance l'ancienne et la nouvelle fonction avec la **même graine** et exige un résultat identique.
 Règle : tout portage garde le même ordre de tirages au hasard, et ses tests d'équivalence doivent
 échouer si l'on fausse volontairement une constante.

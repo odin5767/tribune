@@ -2,6 +2,7 @@
 import sponsors from '../../data/sponsors.json' with { type: 'json' };
 import stade from '../../data/stade.json' with { type: 'json' };
 import club from '../../data/club.json' with { type: 'json' };
+import competitions from '../../data/competitions.json' with { type: 'json' };
 
 /** Emplacement de sponsor : nom et part du sponsoring total de la division */
 export interface Slot { n: string; s: number }
@@ -18,6 +19,9 @@ export const ITEMS = stade.ITEMS as unknown as Record<string, Item>;
 export const LIC = stade.LIC as { cap: number; ecl: number; pel: number }[];
 /** Staff médical : salaire annuel par niveau */
 export const MEDS = club.MEDS as Record<'doc' | 'kine', { t: string; d: string; sal: number[] }>;
+
+/** Coupes d'Europe : nom, primes (participation, victoire, nul, tours…), fourchette de niveau des adversaires */
+export const EUP = competitions.EUP as Record<string, { n: string; st: number; w: number; d: number; [k: string]: unknown }>;
 
 /** Charges sociales : 1 € de salaire brut coûte 1,42 € au club */
 export const CH = 1.42;

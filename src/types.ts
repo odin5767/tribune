@@ -36,8 +36,8 @@ export interface Player {
   /** Multiplicateur de valeur (joueurs réels importés) */
   vm?: number;
   loan?: boolean | number;
-  /** Prêté ailleurs (indisponible) */
-  lo?: boolean | number;
+  /** Joueur prêté : club propriétaire (« ME » = un de nos joueurs, prêté à un autre club) */
+  lo?: string | boolean | number | null;
   aca?: number;
   from?: string;
   rid?: string | number;
@@ -136,8 +136,34 @@ export interface GameState {
   /** Classement de chaque division : club → ligne */
   tab?: Record<string, TableRow>[];
   /** Montées et descentes de fin de saison, par division */
-  mv?: { up: string[][]; down: string[][] };
+  mv?: { up: Record<number, string[]>; down: Record<number, string[]> };
   news: string[];
+  // ---- Saison (src/season) ----
+  /** Journal du club (le plus récent en premier, 80 au plus) */
+  log: string[];
+  /** Calendrier et position dans le calendrier */
+  cal?: { d: number | string; [k: string]: unknown }[];
+  ci?: number;
+  /** Objectif annoncé : 0 maintien, 1 top 8, 2 montée (ou podium en L1) */
+  obj?: number;
+  /** Résultats des barrages et playoffs de la saison (lignes du bilan) */
+  poRes: string[];
+  po?: unknown;
+  /** Coupe d'Europe gagnée pour la saison suivante (LDC, LE, LC) */
+  euNext?: string | null;
+  hist: { s: number; y: number; d: string; r: number; b: string }[];
+  fin: { y: number; d: string; r: number; rev: number; exp: number; tin: number; tout: number; att: number; cash: number }[];
+  titles: number;
+  celeb?: { t: string; ic: string; txt: string; y: string }[];
+  troph?: { t: string; ic: string; y: string }[];
+  rec?: Record<string, { v: number; txt: string }>;
+  alltime?: Record<string, Legend>;
+  legends?: (Legend & { id: string })[];
+  over?: string | null;
+  modal?: { k: string; lines?: string[]; [k: string]: unknown } | null;
+  /** Saison en National 2 en cours */
+  n2?: number;
+  pendingSeason?: boolean;
   // ---- Économie (src/economy) ----
   /** Prix du billet */
   price: number;
@@ -149,11 +175,12 @@ export interface GameState {
   inf?: Infra;
   abo?: { n: number; rev: number } | null;
   /** Europe : compétition jouée cette saison */
-  eu?: { comp: number; [k: string]: unknown } | null;
+  eu?: { comp: string; [k: string]: unknown } | null;
   rival?: string;
   med: { doc: number; kine: number };
   scouts: { sal: number; [k: string]: unknown }[];
-  acad: unknown[];
+  /** Académie : enfants de 10 à 16 ans */
+  acad: Kid[];
   /** Sommes dues (transferts à payer) et à recevoir */
   dues: { amt: number; [k: string]: unknown }[];
   recv: { amt: number; [k: string]: unknown }[];
@@ -164,6 +191,11 @@ export interface GameState {
   last?: { k: 'V' | 'N' | 'D'; gate?: number; inc?: number; out?: number; [k: string]: unknown } | null;
   [champ: string]: unknown;
 }
+
+/** Enfant de l'académie (devient joueur en signant son premier contrat) */
+export interface Kid { id: string; n: string; pos: Line; age: number; pot: number; r: number; off: number; nat: string; ro?: Role }
+/** Ancien joueur marquant du club */
+export interface Legend { n: string; pos: Line; tm: number; tg: number; y1: number; y2: number; why: string }
 
 /** Contrat ou offre de sponsor */
 export interface SponsorDeal {

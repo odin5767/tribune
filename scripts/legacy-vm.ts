@@ -39,9 +39,10 @@ function uiHelpers(): string {
   return lines.join('\n');
 }
 
-/** Le jeu complet sans interface : toute la logique, render() et l'import CSV neutralisés, plus le bot (expose : noms en plus pour les tests) */
-export function loadGame(expose: string[] = []) {
+/** Le jeu complet sans interface : toute la logique, render() et l'import CSV neutralisés, plus le bot.
+ * expose : noms en plus pour les tests ; hook : code ajouté à la fin (pour espionner une fonction de l'ancien code) */
+export function loadGame(expose: string[] = [], hook = '') {
   const files = ['core.js', 'visuals.js', 'engine.js', 'sim.js', 'season.js', 'events.js'];
-  const stubs = 'function render(){}\n' + uiHelpers() + '\n' + readFileSync(new URL('./bot.js', import.meta.url), 'utf8');
+  const stubs = 'function render(){}\n' + uiHelpers() + '\n' + readFileSync(new URL('./bot.js', import.meta.url), 'utf8') + '\n' + hook;
   return runLegacy(files, stubs, ['botStep', 'botSnap', ...expose]);
 }

@@ -5,8 +5,8 @@ import { plain } from '../legacy.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState } from '../../src/types.ts';
 
-export function gameHarness(names: string[]) {
-  const game = loadGame(names);
+export function gameHarness(names: string[], hook = '') {
+  const game = loadGame(names, hook);
   /** Fonctions de l'ancien code (elles lisent et modifient leur G global) */
   const L = game.L as Record<string, any>;
 
