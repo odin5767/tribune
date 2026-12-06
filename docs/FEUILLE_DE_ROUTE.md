@@ -46,8 +46,9 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   `src/legacy/bridge.js` le relie à l'interface (ui.js inchangée). Empreintes, banc et parties complètes identiques à l'original
 - [ ] L'ancienne logique (`core.js`, `engine.js`, `sim.js`, `season.js`, `events.js`) n'est plus dans le jeu mais reste
   la référence des tests d'équivalence : à retirer quand les tests du portage n'en auront plus besoin
-- [ ] Défaut de l'original (aussi dans le portage) : entre deux saisons (bilan, National 2), l'écran Classement plante, car
-  l'ancien classement contient des clubs déjà retirés du monde (`G.clubs[id]` absent dans `tableHTML`)
+- [x] Corrigé (original et portage) : entre deux saisons (bilan, National 2), l'écran Classement plantait, car le
+  classement final contenait des clubs déjà retirés du monde. Leur nom et leur niveau restent dans `G.gone` jusqu'au
+  début de la saison suivante (champ facultatif : les anciennes sauvegardes s'affichent avec « — »)
 
 ## Étape 3 — Interface moderne
 - [ ] Svelte (ou Preact) : un composant par écran, l'interface n'écrit jamais directement dans l'état

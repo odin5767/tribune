@@ -57,7 +57,7 @@ const log=t=>{G.log.unshift(`${G.cal&&G.cal[G.ci]?fmtDs(G.cal[Math.min(G.ci,G.ca
 const S=id=>G.sq.find(p=>p.id===id);
 const curD=()=>G.cal[Math.min(G.ci,G.cal.length-1)].d;
 const win=()=>{if(!G.cal)return true;const d=new Date(curD()),m=d.getMonth(),day=d.getDate();return (m===7)||(m===8&&day<=1)||(m===0)||(m===1&&day<=2)};
-const clubName=id=>id==='ME'?G.club.name:(G.clubs[id]?G.clubs[id].n:id);
+const clubName=id=>id==='ME'?G.club.name:G.clubs[id]?G.clubs[id].n:G.gone&&G.gone[id]?G.gone[id].n:id;
 
 /* ---------- Joueurs ---------- */
 function pickRole(pos){let q=Math.random();for(const [r,w] of RO_MIX[pos]){q-=w;if(q<=0)return r}return RO_MIX[pos][0][0]}
@@ -195,7 +195,7 @@ function newGame(){
  startSeason();save();render();
 }
 function startSeason(){
- const Y=2025+G.season;G.year=Y;G.cal=buildCal(Y);G.ci=0;G.week=0;
+ delete G.gone;const Y=2025+G.season;G.year=Y;G.cal=buildCal(Y);G.ci=0;G.week=0;
  G.L.forEach((a,d)=>{while(a.length>18){const x=a.filter(id=>id!=='ME').sort((p,q)=>G.clubs[p].s-G.clubs[q].s)[0];a.splice(a.indexOf(x),1);log(`${G.clubs[x].n} quitte la ${DIV[d].n} : la division revient à 18 clubs.`);delete G.clubs[x]}});
  G.L.forEach(a=>shuffle(a));G.fix=[0,1,2].map(()=>rr(18));
  G.tab=[0,1,2].map(d=>Object.fromEntries(G.L[d].map(id=>[id,{P:0,W:0,D:0,L:0,F:0,A:0,pts:0}])));

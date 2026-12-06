@@ -108,3 +108,23 @@ describe('Jeu assemblé (portage + bridge.js) : identique à l’original', { ti
     }
   });
 });
+
+describe('Classement entre deux saisons (règle)', { timeout: 300_000 }, () => {
+  it('chaque club du classement a un nom, même s’il vient de quitter le monde (relégué en National 2)', () => {
+    for (const x of [OLD, NEW]) {
+      x.setRandom(srng(5)); x.setG(null);
+      let between = 0, gone = 0;
+      for (let i = 0; i < 4000; i++) {
+        if (x.L.botStep() === 'over') { x.setG(null); continue; }
+        const G = x.getG();
+        if (!G || !G.tab) continue;
+        const ids: string[] = x.L.__ev('[0,1,2].flatMap(d=>table(d).map(t=>t.id))');
+        for (const id of ids) expect(id === 'ME' || !!G.clubs[id] || !!(G.gone && G.gone[id]), `${id} sans nom`).toBe(true);
+        if (G.modal && (G.modal.k === 'season' || G.modal.k === 'n2')) { between++; gone += Object.keys(G.gone || {}).length; }
+        else if (!G.modal) expect(G.gone, 'G.gone effacé au début de la saison').toBeUndefined();
+      }
+      expect(between).toBeGreaterThan(20);
+      expect(gone).toBeGreaterThan(20);
+    }
+  });
+});

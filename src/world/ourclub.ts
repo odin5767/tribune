@@ -23,7 +23,7 @@ export function log(g: GameState, t: string): void {
 
 /** Nom d'un club (« ME » = notre club ; l'identifiant s'il a disparu) */
 export const clubName = (g: GameState, id: string): string =>
-  id === 'ME' ? g.club.name : (g.clubs[id] ? g.clubs[id].n : id);
+  id === 'ME' ? g.club.name : g.clubs[id] ? g.clubs[id].n : g.gone && g.gone[id] ? g.gone[id].n : id;
 
 /** Prépare un joueur qui rejoint notre club : statistiques de saison à zéro, forme, moral, historiques */
 export function own(g: GameState | null, p: Player): Player {

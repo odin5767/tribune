@@ -93,7 +93,7 @@ export function worldMoves(g: GameState): void {
     (mv.down[dv] || []).forEach(id => {
       L[dv] = L[dv].filter(x => x !== id);
       if (dv > 0) { L[dv - 1].push(id); if (id !== 'ME') g.clubs[id].div = (dv - 1) as DivIndex; }
-      else delete g.clubs[id];
+      else { if (g.clubs[id]) (g.gone = g.gone || {})[id] = { n: g.clubs[id].n, s: g.clubs[id].s }; delete g.clubs[id]; }
     });
   }
   for (let dv = 0; dv < 2; dv++) {

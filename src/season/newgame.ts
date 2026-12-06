@@ -133,6 +133,7 @@ export function newGame(setup: Setup = DEFAULT_SETUP, db: Db | null = null): Gam
  * jeunes de la réserve si l'effectif est trop court, entraîneur, échéances des transferts, choix de l'objectif.
  */
 export function startSeason(g: GameState, db: Db | null = null): void {
+  delete g.gone;   // clubs sortis du monde à la fin de la saison précédente (voir GameState.gone)
   const Y = 2025 + g.season;
   g.year = Y; g.cal = buildCal(Y); g.ci = 0; g.week = 0;
   // parties créées avant la correction de buildWorld : 19 clubs dans notre division, le plus faible s'en va

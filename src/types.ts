@@ -185,6 +185,9 @@ export interface GameState {
   po?: PoState | null;
   /** Coupe d'Europe gagnée pour la saison suivante (LDC, LE, LC) */
   euNext?: string | null;
+  /** Clubs sortis du monde (relégués en National 2) à la fin de la saison : nom et niveau, pour afficher le classement
+   * final jusqu'au début de la saison suivante (supprimé par startSeason) */
+  gone?: Record<string, { n: string; s: number }>;
   hist: { s: number; y: number; d: string; r: number; b: string }[];
   fin: { y: number; d: string; r: number; rev: number; exp: number; tin: number; tout: number; att: number; cash: number }[];
   titles: number;

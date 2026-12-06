@@ -200,6 +200,7 @@ export function n2Season(g: GameState): void {
     // le plus faible club de Ligue 3 disparaît, nous prenons sa place
     const w = g.L[0].map(id => g.clubs[id]).sort((a, b) => a.s - b.s)[0];
     g.L[0] = g.L[0].filter(x => x !== w.id);
+    (g.gone = g.gone || {})[w.id] = { n: w.n, s: w.s };
     delete g.clubs[w.id];
     g.L[0].push('ME');
     g.div = 0; g.n2 = 0;

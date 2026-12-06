@@ -40,7 +40,7 @@ supporters, actionnaires, DNCG.
   chaque graine ; sert à prouver qu'une optimisation ne change rien au jeu. L'empreinte « canonique » (clés triées)
   est suivie de l'empreinte « brute » (ordre des champs compris). Avec `--ts`, la partie est jouée par le portage
   TypeScript (`src/season/bot.ts`) ; avec `--built`, par le jeu assemblé pour le navigateur (portage + `bridge.js`).
-  Les trois modes doivent donner les mêmes empreintes canoniques (graine 1 : ef31010cf59142e6).
+  Les trois modes doivent donner les mêmes empreintes canoniques (graine 1 : 7a1e86c9adb775ec).
 - `npm run balance:browser -- 30` : l'ancien banc, qui clique dans le vrai jeu (lent ; ne mesure pas
   les saisons de National 2)
 - Node ≥ 23.6 requis (exécution directe des fichiers `.ts`)

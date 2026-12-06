@@ -37,7 +37,7 @@ function seasonEnd(){
  G.season++;G.pendingSeason=true;G.modal={k:'season',lines};
 }
 function worldMoves(){
- for(let dv=0;dv<3;dv++){(G.mv.down[dv]||[]).forEach(id=>{G.L[dv]=G.L[dv].filter(x=>x!==id);if(dv>0){G.L[dv-1].push(id);if(id!=='ME')G.clubs[id].div=dv-1}else{delete G.clubs[id]}})}
+ for(let dv=0;dv<3;dv++){(G.mv.down[dv]||[]).forEach(id=>{G.L[dv]=G.L[dv].filter(x=>x!==id);if(dv>0){G.L[dv-1].push(id);if(id!=='ME')G.clubs[id].div=dv-1}else{if(G.clubs[id])(G.gone=G.gone||{})[id]={n:G.clubs[id].n,s:G.clubs[id].s};delete G.clubs[id]}})}
  for(let dv=0;dv<2;dv++){(G.mv.up[dv]||[]).forEach(id=>{G.L[dv]=G.L[dv].filter(x=>x!==id);G.L[dv+1].push(id);if(id!=='ME')G.clubs[id].div=dv+1})}
  while(G.L[0].length<18){const c=genClub(0,null,R(0,.6));G.clubs[c.id]=c;G.L[0].push(c.id);G.news.unshift(`${c.n} accède à la Ligue 3`)}
 }
@@ -88,7 +88,7 @@ function n2Season(){const lines=[],y=2025+G.season;G.year=y;
  lines.unshift(`Saison ${y}-${y+1} en National 2 : <b>${rk===1?'1er':rk+'e'}</b> du groupe.`);
  const ts=[...G.sq].sort((a,b)=>b.g-a.g)[0];G.hist.push({s:G.season,y,d:'National 2',r:rk,b:ts?`${ts.n} (${ts.g})`:''});
  worldFast();ourRoll(lines,'National 2');G.season++;
- if(rk===1){const w=G.L[0].map(id=>G.clubs[id]).sort((a,b)=>a.s-b.s)[0];G.L[0]=G.L[0].filter(x=>x!==w.id);delete G.clubs[w.id];G.L[0].push('ME');G.div=0;G.n2=0;G.actio=cl(G.actio+15);G.supp=cl(G.supp+12);
+ if(rk===1){const w=G.L[0].map(id=>G.clubs[id]).sort((a,b)=>a.s-b.s)[0];G.L[0]=G.L[0].filter(x=>x!==w.id);(G.gone=G.gone||{})[w.id]={n:w.n,s:w.s};delete G.clubs[w.id];G.L[0].push('ME');G.div=0;G.n2=0;G.actio=cl(G.actio+15);G.supp=cl(G.supp+12);
   celebrate('Remontée en Ligue 3','up','Un an au purgatoire, et le club retrouve le monde professionnel.');lines.push('<b>Premier du groupe : remontée en Ligue 3 !</b>');G.modal={k:'season',lines}}
  else{G.actio=cl(G.actio-8);lines.push(rk<=4?'Pas loin… mais seul le premier remonte.':'Une saison difficile chez les amateurs.');if(G.actio<=0){G.over='Les actionnaires jettent l’éponge après cette saison en National 2.';G.modal={k:'over',lines}}else G.modal={k:'n2',lines}}}
 function projProd(){const d=DIV[G.div];return d.tv+(G.spons?spTotal():d.sp)+Math.min(G.cap,d.dem*(.55+G.supp/90))*d.ref*17+(G.supp+G.media)*d.mer*34/100+G.loges*d.loge*17}
