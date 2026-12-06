@@ -37,6 +37,8 @@ export const NATP: string[] = noms.NATP;
 /** Villes et préfixes (FC, AS…) des clubs fictifs */
 export const TOWNS: string[] = noms.TOWNS;
 export const PRE: string[] = noms.PRE;
+/** Clubs étrangers (acheteurs et vendeurs hors du championnat) */
+export const EUC: string[] = noms.EUC;
 
 /** Poste → [ligne, libellé] */
 export const ROLES = football.ROLES as Record<Role, [Line, string]>;

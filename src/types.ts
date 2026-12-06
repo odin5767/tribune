@@ -138,6 +138,13 @@ export interface GameState {
   /** Montées et descentes de fin de saison, par division */
   mv?: { up: Record<number, string[]>; down: Record<number, string[]> };
   news: string[];
+  // ---- Mercato (src/world/transfers.ts) ----
+  /** Joueurs à l'étranger proposés au mercato */
+  abroad: Player[];
+  /** Pourcentages à la revente sur nos anciens jeunes */
+  sellon?: { id: string; n: string; pct: number }[];
+  /** Joueurs proposés au mercato : club (ABR = étranger, FREE = libre) et joueur ; key = titulaire */
+  market?: { cid: string; id: string; key?: boolean }[];
   // ---- Saison (src/season) ----
   /** Journal du club (le plus récent en premier, 80 au plus) */
   log: string[];

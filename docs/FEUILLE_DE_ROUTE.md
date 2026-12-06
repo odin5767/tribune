@@ -20,7 +20,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [ ] `n2Season` (saison en National 2) : après les barrages et le mercato IA (`worldFast`)
   - [x] Corrigé : les intérêts de la dette étaient appliqués deux fois dans `ourRoll` (+10,25 % par an au lieu de 5 %).
     Banc inchangé (moyennes dans le bruit) ; dette du club endetté après 15 saisons : 4,3-6,1 M€ avant, 2,0-2,7 M€ après
-  - [ ] `world/` : création du monde, mercato IA (`aiWindow`) ; `events/`
+  - [x] `world/transfers.ts` : mercato des clubs IA (`aiWindow`), acheteurs, ventes de nos joueurs
+  - [ ] `world/` : création du monde (`buildWorld`, `newGame`), offres du mercato (`refreshMarket`) ; `events/`
 - [x] Données dans des fichiers JSON : `data/divisions.json`, noms de clubs, sponsors (7 fichiers, source unique pour le jeu et le TypeScript)
   - [ ] `data/events.json` : les dossiers du président restent dans `events.js` car leurs choix sont des fonctions ;
     à faire au portage des événements (choix décrits par des effets déclaratifs)

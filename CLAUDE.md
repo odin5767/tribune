@@ -90,6 +90,8 @@ pas encore branché au jeu :
 - `src/season/seasonEnd.ts` : fin de saison de notre club (`seasonEnd` : bilan, objectif, trophées, montée,
   descente, repêchage, DNCG ; `ourRoll` : intersaison de notre effectif et de l'académie).
   Pas encore porté : `n2Season` (il a besoin de `worldFast`, donc des barrages et du mercato IA).
+- `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
+  joueurs (`transferOut`). Pas encore porté : `refreshMarket` (base de vrais joueurs importée par CSV).
 - `src/world/ourclub.ts` : vie du club (`log`, `own`, `genKid`, `leaveClub`, `setRec`, `celebrate`, `clubName`, `esc`)
 - `src/engine/match.ts` : moteur de match (`engine`, `oppSide`, `pseudoXI`) et ses tables (`EMOD`, `EMU`…).
   `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.
