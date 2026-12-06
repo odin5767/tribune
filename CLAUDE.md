@@ -37,7 +37,9 @@ supporters, actionnaires, DNCG.
   - Une seule partie est bruitée (budget moyen de L1 : 85 à 150 M€ selon la graine) : pour comparer
     avant/après, toujours utiliser `--jobs 8` avec la même `--seed`.
 - `npm run fingerprint -- 15 1,2,3` : empreinte exacte de l'état de la partie après 15 saisons pour
-  chaque graine ; sert à prouver qu'une optimisation ne change rien au jeu.
+  chaque graine ; sert à prouver qu'une optimisation ne change rien au jeu. L'empreinte « canonique » (clés triées)
+  est suivie de l'empreinte « brute » (ordre des champs compris). Avec `--ts`, la partie est jouée par le portage
+  TypeScript (`src/season/bot.ts`) : ses empreintes canoniques doivent être celles de l'original.
 - `npm run balance:browser -- 30` : l'ancien banc, qui clique dans le vrai jeu (lent ; ne mesure pas
   les saisons de National 2)
 - Node ≥ 23.6 requis (exécution directe des fichiers `.ts`)
@@ -98,8 +100,11 @@ pas encore branché au jeu :
   Et les play-offs joués journée par journée pendant notre saison (`poInit`, `poMatches`, `poInvolved`, `playPO`).
 - `src/season/matchday.ts` : une journée de notre saison : notre match au moteur (`ourMatch` : notes, fatigue, blessures,
   cartons, recette, humeur), `playLeague`, `intlBreak`, `playCup`, `playEu`, `nextEntry`, `nextOpp`, `injure`.
-  Les matchs à montrer en direct vont dans `liveQ` (exporté par le module). Pas encore porté : la boucle `advance`
-  (elle déclenche les dossiers du président, le mercato et l'affichage).
+  Les matchs à montrer en direct vont dans `liveQ` (exporté par le module).
+- `src/season/advance.ts` : le bouton « Continuer » (`advance(g, db)` : réserve, récupération, la journée, étapes sautées,
+  mercato d'hiver, démission de l'entraîneur, révocation, nouveaux dossiers), sans sauvegarde ni affichage.
+  `src/season/bot.ts` : le bot du banc en TypeScript (`botGame`, `botStep`) ; il joue des parties entières avec le portage seul,
+  identiques à l'original clic par clic (`tests/unit/advance.test.ts`).
 - `src/world/scouting.ts` : rapports des recruteurs (`scoutFind`) ;
   `src/economy/projects.ts` : chantiers (`projLabel`, `applyProj`).
 - `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
