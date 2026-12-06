@@ -97,17 +97,22 @@ pas encore branché au jeu :
   cartons, recette, humeur), `playLeague`, `intlBreak`, `playCup`, `playEu`, `nextEntry`, `nextOpp`, `injure`.
   Les matchs à montrer en direct vont dans `liveQ` (exporté par le module). Pas encore porté : la boucle `advance`
   (elle déclenche les dossiers du président, le mercato et l'affichage).
-- `src/world/scouting.ts` : rapports des recruteurs (`scoutFind`, sans la base de vrais joueurs) ;
+- `src/world/scouting.ts` : rapports des recruteurs (`scoutFind`) ;
   `src/economy/projects.ts` : chantiers (`projLabel`, `applyProj`).
 - `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
-  joueurs (`transferOut`), salaire demandé (`demand`). Pas encore porté : `refreshMarket` (base de vrais joueurs importée par CSV).
+  joueurs (`transferOut`), salaire demandé (`demand`).
+- `src/world/negotiation.ts` : mercato de notre club : intérêt du joueur (`interest`, `playTime`, `myRank`), prix plancher
+  (`floorFee`, `askFee`), négociation (`startNeg` renvoie l'état `Neg` au lieu de la variable globale `neg`, `negClub`,
+  `negPlayer`), prêts (`loanOut`, `loanedOut`).
+- `src/world/market.ts` : offres du marché (`refreshMarket`), base de vrais joueurs (`Db`, `dbToP`, `mapRole`) : l'original la
+  lit dans la variable globale `DB`, le portage la reçoit en paramètre (`refreshMarket`, `scoutFind`, `playLeague`).
 - `src/world/ourclub.ts` : vie du club (`log`, `own`, `genKid`, `leaveClub`, `setRec`, `celebrate`, `clubName`, `esc`)
   et force de notre club (`xi`, `xiAvg`, `str`, `worstStarter`, `setForm`, `cSty`, `intl`) ; aides des dossiers
   (`win` mercato ouvert, `top`, `S`, `xiIds`, `kidRange`, `signKid`).
 - `src/world/coach.ts` : entraîneurs (`genCoach`, `interim`, `fire`, `hire`).
 - `src/events/dossiers.ts` : les 38 dossiers du président (`E` : poids, expéditeur, texte, choix), `genEvents`, `choose`,
   `clampAll` et `act` (versions de ui.js : elles bornent aussi le moral des joueurs), `renewTerms`.
-  Les négociations ouvertes par un choix passent par `onNeg` (l'écran de négociation n'est pas porté).
+  Les négociations ouvertes par un choix passent par `onNeg` (à brancher sur `startNeg`).
   `src/events/npc.ts` : personnages (`npcInit`, `rel`, `nm`, `memTxt`, `relLbl`).
 - `src/engine/match.ts` : moteur de match (`engine`, `oppSide`, `pseudoXI`) et ses tables (`EMOD`, `EMU`…).
   `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.

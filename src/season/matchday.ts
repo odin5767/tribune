@@ -12,6 +12,7 @@ import { applyProj } from '../economy/projects.ts';
 import { atv, short, val, wageOf } from '../world/players.ts';
 import { celebrate, clubName, cSty, curD, fmtDs, intl, log, setRec, str, worstStarter, xi, xiAvg } from '../world/ourclub.ts';
 import { scoutFind } from '../world/scouting.ts';
+import type { Db } from '../world/market.ts';
 import { aiM, pens } from './fastmatch.ts';
 import { rec, table } from './standings.ts';
 
@@ -156,8 +157,9 @@ export function nextOpp(g: GameState) {
  * Journée de championnat (r = numéro) : tous les matchs des trois divisions (le nôtre au moteur), classements,
  * forme, moral des joueurs (titulaires, remplaçants frustrés, salaires trop bas), blessures qui guérissent,
  * bilan financier de la journée, supporters, actionnaires, médias, chantiers, recruteurs, journal.
+ * db : base de vrais joueurs (facultative) pour les rapports des recruteurs.
  */
-export function playLeague(g: GameState, e: { r: number }): void {
+export function playLeague(g: GameState, e: { r: number }, db: Db | null = null): void {
   for (let d = 0; d < 3; d++) g.fix![d][e.r].forEach(([a, b]) => {
     const A = g.L[d][a], B = g.L[d][b];
     if (A === 'ME' || B === 'ME') {
@@ -199,7 +201,7 @@ export function playLeague(g: GameState, e: { r: number }): void {
     if (s.wk >= 4) {
       s.wk = 0;
       if (g.short.length < 12) {
-        const x = scoutFind(g, s);
+        const x = scoutFind(g, s, db);
         if (x) { g.short.unshift(x); log(g, `Rapport de ${s.n} (${REG[s.reg].n}) : ${x.p.n}, ${POS[x.p.pos].toLowerCase()}, ${x.p.age} ans.`); }
       }
     }

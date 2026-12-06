@@ -35,6 +35,8 @@ export interface Player {
   r2?: Role;
   /** Multiplicateur de valeur (joueurs réels importés) */
   vm?: number;
+  /** Ambition (4-18) : plus elle est haute, moins il accepte de descendre de division */
+  amb?: number;
   loan?: boolean | number;
   /** Joueur prêté : club propriétaire (« ME » = un de nos joueurs, prêté à un autre club) */
   lo?: string | boolean | number | null;
@@ -195,6 +197,8 @@ export interface GameState {
   // ---- Dossiers du président (src/events) ----
   /** Dossiers en attente (le premier est affiché ; out = réponse une fois le choix fait) */
   pending: PendingEvent[];
+  /** La partie utilise la base de vrais joueurs importée (CSV) */
+  useDb?: boolean;
   /** Personnages : maire, leader des ultras, agent, journaliste, président rival, actionnaire */
   npc?: Record<string, Npc>;
   /** Candidats au poste d'entraîneur après un limogeage */

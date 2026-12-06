@@ -25,7 +25,9 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     Banc inchangé (moyennes dans le bruit) ; dette du club endetté après 15 saisons : 4,3-6,1 M€ avant, 2,0-2,7 M€ après
   - [x] `world/transfers.ts` : mercato des clubs IA (`aiWindow`), acheteurs, ventes de nos joueurs
   - [x] `events/` : les 38 dossiers du président, personnages, entraîneurs (`world/coach.ts`)
-  - [ ] `world/` : création du monde (`buildWorld`, `newGame`), offres du mercato (`refreshMarket`), négociations (`startNeg`)
+  - [x] `world/negotiation.ts`, `world/market.ts` : mercato de notre club (intérêt, prix, négociations, prêts, offres du marché,
+    base de vrais joueurs)
+  - [ ] `world/` : création du monde (`buildWorld`, `newGame`)
 - [x] Données dans des fichiers JSON : `data/divisions.json`, noms de clubs, sponsors (7 fichiers, source unique pour le jeu et le TypeScript)
   - [ ] `data/events.json` : les dossiers restent du code (`src/events/dossiers.ts`) car leurs choix sont des fonctions ;
     possible plus tard avec des choix décrits par des effets déclaratifs. Les personnages (`NPCD`) sont dans `club.json`.
