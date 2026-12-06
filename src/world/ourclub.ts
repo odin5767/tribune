@@ -1,10 +1,10 @@
 // Vie de notre club : journal, arrivée d'un joueur, académie, départs, records, trophées.
 // Portage fidèle de core.js (esc, fmtDs, log, clubName, own, genKid, celebrate, leaveClub, setRec, acadCap).
-import type { GameState, Kid, Line, Player, XISlot } from '../types.ts';
-import { NATP } from '../data/football.ts';
+import type { Formation, GameState, Kid, Line, Player, StyleKey, XISlot } from '../types.ts';
+import { COACH_STY, FS, NATP, STYLES } from '../data/football.ts';
 import { cl, pick, R, random, uid } from '../util/random.ts';
 import { pname } from './players.ts';
-import { avgE, bestXI } from './lineup.ts';
+import { avgE, bestXI, chooseForm, chooseSty } from './lineup.ts';
 import { formB } from '../economy/finances.ts';
 import { lv } from '../economy/stadium.ts';
 
@@ -78,3 +78,28 @@ export const xiAvg = (g: GameState): number => avgE(xi(g));
 /** Force de notre club en match : onze, tactique de l'entraîneur, entraînement, moral, forme récente, vidéo */
 export const str = (g: GameState): number =>
   xiAvg(g) + (g.coach.tac - 50) * .1 + g.train * 1.2 + g.morale * .6 + formB(g) + .6 * lv(g, 'vid');
+
+/** Note du moins bon titulaire de la ligne pos (0 si la ligne est vide) */
+export const worstStarter = (g: GameState, pos: Line): number => {
+  const l = xi(g).filter(x => x.pos === pos);
+  return l.length ? Math.min(...l.map(x => x.e)) : 0;
+};
+
+/** Joueur appelé en sélection pendant les trêves (70 de note, ou 63 pour un étranger) */
+export const intl = (p: Player): boolean => p.r >= 70 || (!!p.nat && !/france/i.test(p.nat) && p.r >= 63);
+
+/** L'entraîneur choisit son style (selon son profil), son système et le style réellement appliqué */
+export function setForm(g: GameState): void {
+  const c = g.coach;
+  if (!c.sty) c.sty = pick(COACH_STY[c.st] || STYLES) as StyleKey;
+  if (!FS[c.pref as Formation]) c.pref = '4-4-2';
+  c.f = (chooseForm(g.sq, c.tac, c.sty) || c.pref) as Formation;
+  c.ps = chooseSty(g.sq, c.f, c.tac, c.sty);
+}
+
+/** Style de jeu appliqué par notre entraîneur */
+export const cSty = (g: GameState): StyleKey => {
+  const c = g.coach;
+  if (!c.sty) setForm(g);
+  return (c.ps || c.sty)!;
+};

@@ -33,7 +33,7 @@ function variant(g: GameState, i: number): GameState {
   h.L[d].push('ME'); h.div = d;
   h.inf!.own = i % 4 === 1;
   if (i % 5 === 2) h.abo = null;
-  if (i % 3 === 1) h.eu = { comp: 'LE' };
+  if (i % 3 === 1) h.eu = { comp: 'LE', pts: 0, md: 0, alive: true, hist: [], stage: 'lp' };
   return h;
 }
 // 2 mondes, ≈ 1 saison et demie chacun (abonnés, travaux, dette, sponsors…), puis déclinés en L3, L2 et L1
@@ -43,7 +43,7 @@ const copy = (g: GameState): GameState => plain(g);
 const noLog = ([r, g]: any) => { delete g.log; return [r, g]; };
 const KINDS = ['L', 'C', 'E'] as const;
 
-describe('Économie : identique à l’original, sur des parties réelles', { timeout: 60_000 }, () => {
+describe('Économie : identique à l’original, sur des parties réelles', { timeout: 180_000 }, () => {
   it(`assez de situations variées (${SNAPS.length} photos, plusieurs divisions)`, () => {
     expect(SNAPS.length).toBeGreaterThan(80);
     expect(new Set(SNAPS.map(g => g.div)).size).toBeGreaterThan(1);

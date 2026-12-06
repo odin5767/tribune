@@ -23,6 +23,15 @@ export const MEDS = club.MEDS as Record<'doc' | 'kine', { t: string; d: string; 
 /** Coupes d'Europe : nom, primes (participation, victoire, nul, tours…), fourchette de niveau des adversaires */
 export const EUP = competitions.EUP as Record<string, { n: string; st: number; w: number; d: number; [k: string]: unknown }>;
 
+/** Coupe de France : nom des tours, primes ; Europe : tours à élimination (clé, journée, nom) */
+export const CUPR: string[] = competitions.CUPR;
+export const CUPP: number[] = competitions.CUPP;
+export const EUKO = competitions.EUKO as [string, number, string][];
+/** Régions de recrutement des recruteurs */
+export const REG = club.REG as Record<string, { n: string; d: string; pm: number; y: number; nat?: string[]; rb?: number; pb?: number }>;
+/** Types de blessure : [durée maximale en semaines, nom] */
+export const INJ = club.INJ as [number, string][];
+
 /** Charges sociales : 1 € de salaire brut coûte 1,42 € au club */
 export const CH = 1.42;
 /** Coût d'une place lors d'un agrandissement, et nombre de places par agrandissement */

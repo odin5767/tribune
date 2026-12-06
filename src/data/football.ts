@@ -40,6 +40,8 @@ export const PRE: string[] = noms.PRE;
 /** Clubs étrangers (acheteurs et vendeurs hors du championnat) */
 export const EUC: string[] = noms.EUC;
 
+/** Libellé de chaque ligne */
+export const POS = football.POS as Record<Line, string>;
 /** Poste → [ligne, libellé] */
 export const ROLES = football.ROLES as Record<Role, [Line, string]>;
 /** Profil d'attributs typique de chaque poste (écarts VIT, TIR, PAS, DRI, DEF, PHY) */

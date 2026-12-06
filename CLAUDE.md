@@ -92,11 +92,17 @@ pas encore branché au jeu :
   `n2Season` : notre saison en National 2, jouée d'un coup.
 - `src/season/fastmatch.ts` : modèle rapide des matchs IA (`pois`, `play`, `aiM`), tirs au but (`pens`), calendrier (`rr`)
 - `src/season/playoffs.ts` : play-offs et barrages simulés (`duel`, `playoffs`), saison du monde sans nous (`worldFast`).
-  Pas encore porté : les barrages joués journée par journée pendant notre saison (`playPO`), qui passent par `ourMatch`.
+  Et les play-offs joués journée par journée pendant notre saison (`poInit`, `poMatches`, `poInvolved`, `playPO`).
+- `src/season/matchday.ts` : une journée de notre saison : notre match au moteur (`ourMatch` : notes, fatigue, blessures,
+  cartons, recette, humeur), `playLeague`, `intlBreak`, `playCup`, `playEu`, `nextEntry`, `nextOpp`, `injure`.
+  Les matchs à montrer en direct vont dans `liveQ` (exporté par le module). Pas encore porté : la boucle `advance`
+  (elle déclenche les dossiers du président, le mercato et l'affichage).
+- `src/world/scouting.ts` : rapports des recruteurs (`scoutFind`, sans la base de vrais joueurs) ;
+  `src/economy/projects.ts` : chantiers (`projLabel`, `applyProj`).
 - `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
   joueurs (`transferOut`). Pas encore porté : `refreshMarket` (base de vrais joueurs importée par CSV).
 - `src/world/ourclub.ts` : vie du club (`log`, `own`, `genKid`, `leaveClub`, `setRec`, `celebrate`, `clubName`, `esc`)
-  et force de notre club (`xi`, `xiAvg`, `str`)
+  et force de notre club (`xi`, `xiAvg`, `str`, `worstStarter`, `setForm`, `cSty`, `intl`)
 - `src/engine/match.ts` : moteur de match (`engine`, `oppSide`, `pseudoXI`) et ses tables (`EMOD`, `EMU`…).
   `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.
 - Fonctions pures : pas de `G` global, l'état utile est passé en paramètre (ex. `forced` dans `bestXI`).

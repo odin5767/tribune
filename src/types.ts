@@ -138,6 +138,24 @@ export interface GameState {
   /** Montées et descentes de fin de saison, par division */
   mv?: { up: Record<number, string[]>; down: Record<number, string[]> };
   news: string[];
+  // ---- Calendrier (src/season/matchday.ts) ----
+  opt?: { live?: boolean; [k: string]: unknown };
+  /** Coupe de France */
+  cup?: { alive: boolean; hist: { k: number; opp: string; us: number; th: number; won: boolean }[] };
+  cups: number;
+  titlesEu?: number;
+  /** Rencontres de chaque division : journée → [domicile, extérieur] (indices dans G.L[d]) */
+  fix?: [number, number][][][];
+  /** Joueurs ayant joué le dernier match */
+  lastXI?: Set<string>;
+  lastStats?: { poss: number; sh: number; sot: number; shT: number; sotT: number };
+  /** Volatilité des actionnaires */
+  vol: number;
+  injN?: number;
+  /** Rapports des recruteurs */
+  short: ScoutReport[];
+  /** Travaux en cours */
+  proj: Project[];
   // ---- Mercato (src/world/transfers.ts) ----
   /** Joueurs à l'étranger proposés au mercato */
   abroad: Player[];
@@ -149,7 +167,7 @@ export interface GameState {
   /** Journal du club (le plus récent en premier, 80 au plus) */
   log: string[];
   /** Calendrier et position dans le calendrier */
-  cal?: { d: number | string; [k: string]: unknown }[];
+  cal?: CalEntry[];
   ci?: number;
   /** Objectif annoncé : 0 maintien, 1 top 8, 2 montée (ou podium en L1) */
   obj?: number;
@@ -157,7 +175,8 @@ export interface GameState {
   poRes: string[];
   /** Classements finals de la saison (identifiants, du 1er au 18e) par division */
   final?: string[][];
-  po?: unknown;
+  /** Play-offs et barrages en cours (joués journée par journée) */
+  po?: PoState | null;
   /** Coupe d'Europe gagnée pour la saison suivante (LDC, LE, LC) */
   euNext?: string | null;
   hist: { s: number; y: number; d: string; r: number; b: string }[];
@@ -184,10 +203,10 @@ export interface GameState {
   inf?: Infra;
   abo?: { n: number; rev: number } | null;
   /** Europe : compétition jouée cette saison */
-  eu?: { comp: string; [k: string]: unknown } | null;
+  eu?: EuCampaign | null;
   rival?: string;
   med: { doc: number; kine: number };
-  scouts: { sal: number; [k: string]: unknown }[];
+  scouts: Scout[];
   /** Académie : enfants de 10 à 16 ans */
   acad: Kid[];
   /** Sommes dues (transferts à payer) et à recevoir */
@@ -200,6 +219,22 @@ export interface GameState {
   last?: { k: 'V' | 'N' | 'D'; gate?: number; inc?: number; out?: number; [k: string]: unknown } | null;
   [champ: string]: unknown;
 }
+
+/**
+ * Étape du calendrier : t = L championnat (r = journée), C coupe (k = tour), E Europe (k = lp phase de ligue,
+ * md = journée, ou po/r16/qf/sf/f), I trêve, P barrages journée par journée (k = 1 à 4), PO barrages d'un coup, END fin
+ */
+export interface CalEntry { d: number | string; t: string; r?: number; k?: number | string; md?: number; [x: string]: unknown }
+/** Campagne européenne */
+export interface EuCampaign { comp: string; pts: number; md: number; alive: boolean; hist: unknown[]; stage: string; [k: string]: unknown }
+/** Recruteur */
+export interface Scout { id: string; n: string; lv: number; sal: number; reg: string | null; wk: number }
+/** Rapport de recruteur : fourchettes de note (rl-rh) et de potentiel (pl-ph) estimées */
+export interface ScoutReport { p: Player; cid: string; club: string; disc: number; rl: number; rh: number; pl: number; ph: number; by: string; lv: number; reg: string; wk: number }
+/** Chantier : agrandissement (ext), toit (cov) ou équipement ; w = semaines restantes */
+export interface Project { k: string; st?: string; seats?: number; w: number; [k: string]: unknown }
+/** Play-offs : classements finals, vainqueurs, matchs aller, lignes de résultat */
+export interface PoState { T: string[][]; w: Record<string, string>; leg: Record<string, [string, number, number]>; res: string[] }
 
 /** Enfant de l'académie (devient joueur en signant son premier contrat) */
 export interface Kid { id: string; n: string; pos: Line; age: number; pot: number; r: number; off: number; nat: string; ro?: Role }
