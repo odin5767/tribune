@@ -26,6 +26,9 @@ export const EUP = competitions.EUP as Record<string, { n: string; st: number; w
 /** Coupe de France : nom des tours, primes ; Europe : tours à élimination (clé, journée, nom) */
 export const CUPR: string[] = competitions.CUPR;
 export const CUPP: number[] = competitions.CUPP;
+/** Journée de championnat après laquelle se joue chaque tour de coupe, journées de la phase de ligue européenne */
+export const CUPAT: number[] = competitions.CUPAT;
+export const EUAT: number[] = competitions.EUAT;
 export const EUKO = competitions.EUKO as [string, number, string][];
 /** Régions de recrutement des recruteurs */
 export const REG = club.REG as Record<string, { n: string; d: string; pm: number; y: number; nat?: string[]; rb?: number; pb?: number }>;
@@ -36,3 +39,9 @@ export const INJ = club.INJ as [number, string][];
 export const CH = 1.42;
 /** Coût d'une place lors d'un agrandissement, et nombre de places par agrandissement */
 export const SEAT = 3500, EXT = 1000;
+
+/** Profils de départ de notre club : trésorerie, dette, stade, jauges, niveau de l'effectif… */
+export interface Profile { t: string; d: string; cash: number; debt: number; cap: number; supp: number; media: number; actio: number; base: number; form: number; train: number; vol: number; young?: boolean | number }
+export const PROF = club.PROF as Profile[];
+/** Couleurs proposées (principale, secondaire) */
+export const COLS = club.COLS as [string, string][];

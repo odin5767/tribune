@@ -90,6 +90,9 @@ pas encore branché au jeu :
 - `src/season/seasonEnd.ts` : fin de saison de notre club (`seasonEnd` : bilan, objectif, trophées, montée,
   descente, repêchage, DNCG ; `ourRoll` : intersaison de notre effectif et de l'académie).
   `n2Season` : notre saison en National 2, jouée d'un coup.
+- `src/season/newgame.ts` : nouvelle partie (`newGame(setup, db)` renvoie l'état ; `Setup`, `DEFAULT_SETUP`), monde
+  (`buildWorld`), calendrier (`buildCal`), début de saison (`startSeason`), sauvegardes anciennes (`migrate`).
+  La lecture du fichier CSV (`buildDB`) reste dans l'interface.
 - `src/season/fastmatch.ts` : modèle rapide des matchs IA (`pois`, `play`, `aiM`), tirs au but (`pens`), calendrier (`rr`)
 - `src/season/playoffs.ts` : play-offs et barrages simulés (`duel`, `playoffs`), saison du monde sans nous (`worldFast`).
   Et les play-offs joués journée par journée pendant notre saison (`poInit`, `poMatches`, `poInvolved`, `playPO`).

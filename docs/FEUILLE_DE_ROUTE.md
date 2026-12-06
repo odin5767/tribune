@@ -27,7 +27,9 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] `events/` : les 38 dossiers du président, personnages, entraîneurs (`world/coach.ts`)
   - [x] `world/negotiation.ts`, `world/market.ts` : mercato de notre club (intérêt, prix, négociations, prêts, offres du marché,
     base de vrais joueurs)
-  - [ ] `world/` : création du monde (`buildWorld`, `newGame`)
+  - [x] `season/newgame.ts` : nouvelle partie, monde, calendrier, début de saison, migration des sauvegardes
+  - [ ] Bogue trouvé (original et portage) : avec la base de vrais joueurs, si notre division compte 18 vrais clubs
+    éligibles et que l'on garde un club inventé, `buildWorld` en met 19 (18 vrais + nous) ; un club ne joue alors jamais
 - [x] Données dans des fichiers JSON : `data/divisions.json`, noms de clubs, sponsors (7 fichiers, source unique pour le jeu et le TypeScript)
   - [ ] `data/events.json` : les dossiers restent du code (`src/events/dossiers.ts`) car leurs choix sont des fonctions ;
     possible plus tard avec des choix décrits par des effets déclaratifs. Les personnages (`NPCD`) sont dans `club.json`.

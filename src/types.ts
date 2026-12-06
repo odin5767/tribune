@@ -142,6 +142,10 @@ export interface GameState {
   news: string[];
   // ---- Calendrier (src/season/matchday.ts) ----
   opt?: { live?: boolean; [k: string]: unknown };
+  /** Étape du tutoriel, heure de la dernière sauvegarde */
+  tuto?: number; saved?: number;
+  /** Prix de référence de la division la saison dernière (pour ajuster le billet), hausse de jauge de la saison */
+  lastRef?: number; capRaise?: number;
   /** Coupe de France */
   cup?: { alive: boolean; hist: { k: number; opp: string; us: number; th: number; won: boolean }[] };
   cups: number;
@@ -172,7 +176,7 @@ export interface GameState {
   cal?: CalEntry[];
   ci?: number;
   /** Objectif annoncé : 0 maintien, 1 top 8, 2 montée (ou podium en L1) */
-  obj?: number;
+  obj?: number | null;
   /** Résultats des barrages et playoffs de la saison (lignes du bilan) */
   poRes: string[];
   /** Classements finals de la saison (identifiants, du 1er au 18e) par division */
