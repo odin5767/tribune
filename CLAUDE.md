@@ -60,7 +60,7 @@ Code JavaScript assemblé dans un seul bloc, dans cet ordre (chaque fichier util
 Les tableaux de référence sont dans `data/*.json`, **source unique** partagée par le jeu et le TypeScript :
 `divisions.json` (DIV, LVL), `competitions.json` (coupes, Europe), `noms.json` (prénoms, noms, villes,
 clubs européens), `football.json` (postes, systèmes, styles, attributs, profils d'entraîneur),
-`club.json` (profils, couleurs, régions, médias, blessures), `sponsors.json`, `stade.json`.
+`club.json` (profils, couleurs, régions, médias, blessures, personnages des dossiers `NPCD`), `sponsors.json`, `stade.json`.
 - Chaque clé de premier niveau devient une constante JavaScript placée avant `core.js`
   (`scripts/data.mjs`, utilisé par `build.mjs` et par le banc Node) ; les clés commençant par `_` sont des commentaires.
 - Pour changer un chiffre : modifier le JSON, puis `npm test` (les tests de `tests/unit/data.test.ts`
@@ -100,9 +100,15 @@ pas encore branché au jeu :
 - `src/world/scouting.ts` : rapports des recruteurs (`scoutFind`, sans la base de vrais joueurs) ;
   `src/economy/projects.ts` : chantiers (`projLabel`, `applyProj`).
 - `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
-  joueurs (`transferOut`). Pas encore porté : `refreshMarket` (base de vrais joueurs importée par CSV).
+  joueurs (`transferOut`), salaire demandé (`demand`). Pas encore porté : `refreshMarket` (base de vrais joueurs importée par CSV).
 - `src/world/ourclub.ts` : vie du club (`log`, `own`, `genKid`, `leaveClub`, `setRec`, `celebrate`, `clubName`, `esc`)
-  et force de notre club (`xi`, `xiAvg`, `str`, `worstStarter`, `setForm`, `cSty`, `intl`)
+  et force de notre club (`xi`, `xiAvg`, `str`, `worstStarter`, `setForm`, `cSty`, `intl`) ; aides des dossiers
+  (`win` mercato ouvert, `top`, `S`, `xiIds`, `kidRange`, `signKid`).
+- `src/world/coach.ts` : entraîneurs (`genCoach`, `interim`, `fire`, `hire`).
+- `src/events/dossiers.ts` : les 38 dossiers du président (`E` : poids, expéditeur, texte, choix), `genEvents`, `choose`,
+  `clampAll` et `act` (versions de ui.js : elles bornent aussi le moral des joueurs), `renewTerms`.
+  Les négociations ouvertes par un choix passent par `onNeg` (l'écran de négociation n'est pas porté).
+  `src/events/npc.ts` : personnages (`npcInit`, `rel`, `nm`, `memTxt`, `relLbl`).
 - `src/engine/match.ts` : moteur de match (`engine`, `oppSide`, `pseudoXI`) et ses tables (`EMOD`, `EMU`…).
   `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.
 - Fonctions pures : pas de `G` global, l'état utile est passé en paramètre (ex. `forced` dans `bestXI`).

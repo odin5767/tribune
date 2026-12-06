@@ -2,8 +2,8 @@
 // Portage fidèle de core.js (esc, fmtDs, log, clubName, own, genKid, celebrate, leaveClub, setRec, acadCap).
 import type { Formation, GameState, Kid, Line, Player, StyleKey, XISlot } from '../types.ts';
 import { COACH_STY, FS, NATP, STYLES } from '../data/football.ts';
-import { cl, pick, R, random, uid } from '../util/random.ts';
-import { pname } from './players.ts';
+import { cl, pick, R, random, RI, uid } from '../util/random.ts';
+import { genOff, pickRole, pname } from './players.ts';
 import { avgE, bestXI, chooseForm, chooseSty } from './lineup.ts';
 import { formB } from '../economy/finances.ts';
 import { lv } from '../economy/stadium.ts';
@@ -103,3 +103,33 @@ export const cSty = (g: GameState): StyleKey => {
   if (!c.sty) setForm(g);
   return (c.ps || c.sty)!;
 };
+
+// ---- Aides des dossiers du président (core.js : curD, win, top, S, xiIds, kidRange, signKid) ----
+
+/** Date du jour du calendrier */
+export const curD = (g: GameState) => g.cal![Math.min(g.ci!, g.cal!.length - 1)].d;
+/** Mercato ouvert : août et le 1er septembre, janvier et les 1er-2 février (toujours ouvert sans calendrier) */
+export const win = (g: GameState): boolean => {
+  if (!g.cal) return true;
+  const d = new Date(curD(g)), m = d.getMonth(), day = d.getDate();
+  return (m === 7) || (m === 8 && day <= 1) || (m === 0) || (m === 1 && day <= 2);
+};
+/** Nos n meilleurs joueurs (hors prêtés) */
+export const top = (g: GameState, n: number): Player[] => [...g.sq].filter(p => !p.loan).sort((a, b) => b.r - a.r).slice(0, n);
+/** Un de nos joueurs, par identifiant */
+export const S = (g: GameState, id: string): Player | undefined => g.sq.find(p => p.id === id);
+/** Identifiants de notre onze */
+export const xiIds = (g: GameState): Set<string> => new Set(xi(g).filter(x => x.p).map(x => x.p!.id));
+/** Fourchette du talent estimé d'un jeune (plus large s'il est jeune) */
+export const kidRange = (k: Kid): [number, number] => {
+  const w = Math.max(2, (16 - k.age) * 3 + 2), lo = Math.round(k.pot - w * k.off);
+  return [lo, lo + w];
+};
+/** Un jeune de l'académie signe son premier contrat pro (3 ans, 25 k€) */
+export function signKid(g: GameState, k: Kid): void {
+  g.acad = g.acad.filter(x => x !== k);
+  if (!k.ro) k.ro = pickRole(k.pos);
+  const p = { id: k.id, n: k.n, pos: k.pos, r: k.r, age: k.age, pot: k.pot, pe: k.pot + RI(-3, 3), ct: 3, w: 25e3, nat: k.nat, ro: k.ro, o: genOff(k.pos, k.ro), aca: 1 } as Player;
+  own(g, p); g.sq.push(p);
+  log(g, `${k.n} (${k.age} ans) signe son premier contrat pro.`);
+}

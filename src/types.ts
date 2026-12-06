@@ -192,6 +192,15 @@ export interface GameState {
   /** Saison en National 2 en cours */
   n2?: number;
   pendingSeason?: boolean;
+  // ---- Dossiers du président (src/events) ----
+  /** Dossiers en attente (le premier est affiché ; out = réponse une fois le choix fait) */
+  pending: PendingEvent[];
+  /** Personnages : maire, leader des ultras, agent, journaliste, président rival, actionnaire */
+  npc?: Record<string, Npc>;
+  /** Candidats au poste d'entraîneur après un limogeage */
+  cands?: Coach[] | null;
+  /** Année de la subvention de la mairie, de la hausse du loyer, de l'apport de l'actionnaire */
+  subY?: number; loyY?: number; injY?: number;
   // ---- Économie (src/economy) ----
   /** Prix du billet */
   price: number;
@@ -269,3 +278,8 @@ export interface Infra {
   /** Les 4 tribunes (O, E, N, S) */
   st: Record<string, Stand>;
 }
+
+/** Dossier en attente : type (clé de E), contexte tiré à la création, réponse une fois choisi */
+export interface PendingEvent { id: string; c: Record<string, any>; out?: string | null }
+/** Personnage : nom, relation (0-100), souvenirs (les 8 derniers) */
+export interface Npc { n: string; rel: number; mem: { y: number; txt: string; d: number }[] }

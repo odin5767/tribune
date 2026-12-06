@@ -214,7 +214,6 @@ function startSeason(){
 }
 function genKid(age){const gem=Math.random()<.05,pot=Math.round(cl(44+G.form*4+R(0,18)+(gem?14:0),35,92));const k={id:uid(),n:pname(),pos:pick(['G','D','D','M','M','A','A']),age,pot,off:R(0,1),nat:pick(NATP.slice(0,9))};k.r=Math.round(cl(pot-(17-age)*R(4,6)-R(2,8),12,pot));return k}
 const celebrate=(t,ic,txt)=>{(G.celeb=G.celeb||[]).push({t,ic,txt,y:`${G.year}-${G.year+1}`});(G.troph=G.troph||[]).push({t,ic,y:`${G.year}-${G.year+1}`})};
-const NPCD={maire:{r:'Maire de la ville',d:'Propriétaire du stade. Il peut financer tes projets… ou te compliquer la vie.'},ultra:{r:'Leader des ultras',d:'La voix du kop. Il peut porter l’équipe ou la lâcher.'},agent:{r:'Super-agent',d:'Il gère des joueurs dans tout le championnat.'},journ:{r:'Journaliste à L’Écho Sportif',d:'Il fait et défait les réputations.'},rival:{r:'Président du club rival',d:'Ton meilleur ennemi, à la tête du club rival.'},actio:{r:'Actionnaire principal',d:'Il tient les cordons de la bourse.'}};
 function npcInit(){G.npc={};Object.keys(NPCD).forEach(k=>{G.npc[k]={n:(k==='maire'?pick(['M.','Mme'])+' '+pick(LN):pname()),rel:50,mem:[]}})}
 function rel(k,d,txt){if(!G.npc)npcInit();const c=G.npc[k];c.rel=cl(c.rel+d);if(txt){c.mem.unshift({y:G.year,txt,d});c.mem.length=Math.min(c.mem.length,8)}}
 const relLbl=v=>v>=70?'Allié':v>=45?'Neutre':v>=25?'Méfiant':'Hostile';

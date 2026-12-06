@@ -1,5 +1,5 @@
 {
-  "_doc": "Notre club. PROF profils de départ (trésorerie, dette, stade, jauges, niveau de l’effectif…). COLS couleurs proposées. REG régions de recrutement des recruteurs (pm multiplicateur de prix, y part de jeunes, rb/pb bonus de note et de potentiel). MEDS staff médical (salaires par niveau). INJ types de blessure selon la durée en semaines.",
+  "_doc": "Notre club. PROF profils de départ (trésorerie, dette, stade, jauges, niveau de l’effectif…). COLS couleurs proposées. REG régions de recrutement des recruteurs (pm multiplicateur de prix, y part de jeunes, rb/pb bonus de note et de potentiel). MEDS staff médical (salaires par niveau). INJ types de blessure selon la durée en semaines. NPCD personnages des dossiers du président (rôle, description), dans l’ordre de création.",
   "PROF": [
     {
       "t": "Le club historique endetté",
@@ -103,5 +103,13 @@
     [4,"entorse de la cheville"],
     [6,"déchirure musculaire"],
     [99,"lésion du genou"]
-  ]
+  ],
+  "NPCD": {
+    "maire": {"r":"Maire de la ville","d":"Propriétaire du stade. Il peut financer tes projets… ou te compliquer la vie."},
+    "ultra": {"r":"Leader des ultras","d":"La voix du kop. Il peut porter l’équipe ou la lâcher."},
+    "agent": {"r":"Super-agent","d":"Il gère des joueurs dans tout le championnat."},
+    "journ": {"r":"Journaliste à L’Écho Sportif","d":"Il fait et défait les réputations."},
+    "rival": {"r":"Président du club rival","d":"Ton meilleur ennemi, à la tête du club rival."},
+    "actio": {"r":"Actionnaire principal","d":"Il tient les cordons de la bourse."}
+  }
 }

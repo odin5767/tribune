@@ -110,3 +110,11 @@ export function transferOut(g: GameState, p: Player, fee: number, buyer: Club | 
   log(g, `${p.n} vendu à ${dest} pour ${money(fee)} (50 % maintenant, 50 % la saison prochaine, 5 % de commission d’agent).`);
   g.news.unshift(`${p.n} quitte ${g.club.name} pour ${dest} (${money(fee)})`);
 }
+
+/** Salaire demandé par un joueur pour rejoindre le club cid (plus cher s'il descend de division ; prolongation chez nous : +15 %) */
+export function demand(g: GameState, p: Player, cid: string): number {
+  const cd = cid === 'ABR' || cid === 'FREE' ? g.div : (g.clubs[cid] ? g.clubs[cid].div : g.div), diff = cd - g.div;
+  let w = Math.max(p.w * 1.1, wageOf(p)) * (diff > 0 ? 1 + .35 * diff : diff < 0 ? .95 : 1);
+  if (cid === 'ME') w = Math.max(p.w * 1.15, wageOf(p) * 1.05);
+  return Math.round(w / 1e3) * 1e3;
+}

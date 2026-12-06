@@ -10,7 +10,7 @@ import { attendance, gateOf, money, weekFin } from '../economy/finances.ts';
 import { licOK, lv } from '../economy/stadium.ts';
 import { applyProj } from '../economy/projects.ts';
 import { atv, short, val, wageOf } from '../world/players.ts';
-import { celebrate, clubName, cSty, fmtDs, intl, log, setRec, str, worstStarter, xi, xiAvg } from '../world/ourclub.ts';
+import { celebrate, clubName, cSty, curD, fmtDs, intl, log, setRec, str, worstStarter, xi, xiAvg } from '../world/ourclub.ts';
 import { scoutFind } from '../world/scouting.ts';
 import { aiM, pens } from './fastmatch.ts';
 import { rec, table } from './standings.ts';
@@ -23,9 +23,6 @@ export interface LiveMatch {
 }
 /** File des matchs à montrer en direct (remplie seulement si g.opt.live) */
 export const liveQ: LiveMatch[] = [];
-
-/** Date du jour du calendrier */
-const curD = (g: GameState) => g.cal![Math.min(g.ci!, g.cal!.length - 1)].d;
 
 /** Blessure de a à b semaines (moins longue avec un bon médecin, plus longue en cas de rechute) */
 export function injure(g: GameState, p: Player | null | undefined, a: number, b: number, re?: number): void {

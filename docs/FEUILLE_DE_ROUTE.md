@@ -24,10 +24,11 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Corrigé : les intérêts de la dette étaient appliqués deux fois dans `ourRoll` (+10,25 % par an au lieu de 5 %).
     Banc inchangé (moyennes dans le bruit) ; dette du club endetté après 15 saisons : 4,3-6,1 M€ avant, 2,0-2,7 M€ après
   - [x] `world/transfers.ts` : mercato des clubs IA (`aiWindow`), acheteurs, ventes de nos joueurs
-  - [ ] `world/` : création du monde (`buildWorld`, `newGame`), offres du mercato (`refreshMarket`) ; `events/`
+  - [x] `events/` : les 38 dossiers du président, personnages, entraîneurs (`world/coach.ts`)
+  - [ ] `world/` : création du monde (`buildWorld`, `newGame`), offres du mercato (`refreshMarket`), négociations (`startNeg`)
 - [x] Données dans des fichiers JSON : `data/divisions.json`, noms de clubs, sponsors (7 fichiers, source unique pour le jeu et le TypeScript)
-  - [ ] `data/events.json` : les dossiers du président restent dans `events.js` car leurs choix sont des fonctions ;
-    à faire au portage des événements (choix décrits par des effets déclaratifs)
+  - [ ] `data/events.json` : les dossiers restent du code (`src/events/dossiers.ts`) car leurs choix sont des fonctions ;
+    possible plus tard avec des choix décrits par des effets déclaratifs. Les personnages (`NPCD`) sont dans `club.json`.
 - [x] Tests unitaires avec Vitest sur le moteur de match et l'économie (60 tests : équivalence avec l'ancien code
   sur des parties réelles, mutations détectées, et règles de bon sens : prix et affluence, jauge, charges, seuils DNCG)
 - [x] Le banc d'équilibrage tourne directement en Node, sans navigateur (`npm run balance`, graine reproductible)

@@ -41,6 +41,8 @@ export const PRE: string[] = noms.PRE;
 export const EUC: string[] = noms.EUC;
 
 /** Libellé de chaque ligne */
+/** Les quatre lignes : gardien, défense, milieu, attaque */
+export const PO = football.PO as Line[];
 export const POS = football.POS as Record<Line, string>;
 /** Poste → [ligne, libellé] */
 export const ROLES = football.ROLES as Record<Role, [Line, string]>;
