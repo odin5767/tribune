@@ -46,7 +46,8 @@ export function buildWorld(g: GameState, db: Db | null = null, rc = ''): void {
       db!.pl.forEach(x => { if (x[2] === lg) (by[x[1]] = by[x[1]] || []).push(x); });
       real = Object.entries(by).filter(([, a]) => a.length >= 14);
       if (rc) real.sort((a, b) => +(b[0] === rc) - +(a[0] === rc));
-      real = real.slice(0, 18);
+      // notre division : 17 vrais clubs au plus, plus le nôtre (le club repris, déjà notre club, n'y figure pas)
+      real = real.filter(([n]) => !(n === rc && d === g.div)).slice(0, d === g.div ? 17 : 18);
     }
     real.forEach(([n, a]) => {
       if (n === rc && d === g.div) return;
@@ -134,6 +135,15 @@ export function newGame(setup: Setup = DEFAULT_SETUP, db: Db | null = null): Gam
 export function startSeason(g: GameState, db: Db | null = null): void {
   const Y = 2025 + g.season;
   g.year = Y; g.cal = buildCal(Y); g.ci = 0; g.week = 0;
+  // parties créées avant la correction de buildWorld : 19 clubs dans notre division, le plus faible s'en va
+  g.L.forEach((a, d) => {
+    while (a.length > 18) {
+      const x = a.filter(id => id !== 'ME').sort((p, q) => g.clubs[p].s - g.clubs[q].s)[0];
+      a.splice(a.indexOf(x), 1);
+      log(g, `${g.clubs[x].n} quitte la ${DIV[d].n} : la division revient à 18 clubs.`);
+      delete g.clubs[x];
+    }
+  });
   g.L.forEach(a => shuffle(a));
   g.fix = [0, 1, 2].map(() => rr(18));
   g.tab = [0, 1, 2].map(d => Object.fromEntries(g.L[d].map(id => [id, { P: 0, W: 0, D: 0, L: 0, F: 0, A: 0, pts: 0 }])));

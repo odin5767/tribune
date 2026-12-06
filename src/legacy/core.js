@@ -119,7 +119,7 @@ function buildWorld(rc){
  G.clubs={};G.L=[[],[],[]];G.free=[];
  for(let d=0;d<3;d++){
   const lg=G.useDb&&DB?DB.map[d]:'';let real=[];
-  if(lg){const by={};DB.pl.forEach(x=>{if(x[2]===lg)(by[x[1]]=by[x[1]]||[]).push(x)});real=Object.entries(by).filter(([n,a])=>a.length>=14);if(rc)real.sort((a,b)=>(b[0]===rc)-(a[0]===rc));real=real.slice(0,18)}
+  if(lg){const by={};DB.pl.forEach(x=>{if(x[2]===lg)(by[x[1]]=by[x[1]]||[]).push(x)});real=Object.entries(by).filter(([n,a])=>a.length>=14);if(rc)real.sort((a,b)=>(b[0]===rc)-(a[0]===rc));real=real.filter(([n])=>!(n===rc&&d===G.div)).slice(0,d===G.div?17:18)}
   real.forEach(([n,a])=>{if(n===rc&&d===G.div)return;const c={id:uid(),n,div:d,tac:RI(40,80),sq:a.map(dbToP)};c.s=0;c.sty=pick(Object.keys(STYL));c.f=chooseForm(c.sq,c.tac,c.sty)||'4-4-2';c.s=clubStr(c);const ws=c.sq.reduce((s,p)=>s+p.w,0);c.bud=Math.round(Math.max(DIV[d].bud[0],ws*1.7)/1e5)*1e5;G.clubs[c.id]=c;G.L[d].push(c.id)});
   const need=18-(d===G.div?1:0)-G.L[d].length;for(let i=0;i<need;i++){const c=genClub(d);G.clubs[c.id]=c;G.L[d].push(c.id)}
   if(d===G.div)G.L[d].push('ME');
@@ -196,6 +196,7 @@ function newGame(){
 }
 function startSeason(){
  const Y=2025+G.season;G.year=Y;G.cal=buildCal(Y);G.ci=0;G.week=0;
+ G.L.forEach((a,d)=>{while(a.length>18){const x=a.filter(id=>id!=='ME').sort((p,q)=>G.clubs[p].s-G.clubs[q].s)[0];a.splice(a.indexOf(x),1);log(`${G.clubs[x].n} quitte la ${DIV[d].n} : la division revient à 18 clubs.`);delete G.clubs[x]}});
  G.L.forEach(a=>shuffle(a));G.fix=[0,1,2].map(()=>rr(18));
  G.tab=[0,1,2].map(d=>Object.fromEntries(G.L[d].map(id=>[id,{P:0,W:0,D:0,L:0,F:0,A:0,pts:0}])));
  G.cup={alive:true,hist:[]};G.eu=G.euNext?{comp:G.euNext,pts:0,md:0,alive:true,hist:[],stage:'lp'}:null;G.euNext=null;

@@ -90,6 +90,21 @@ describe('Création d’une partie et début de saison : identiques à l’origi
     });
   });
 
+  it('partie créée avant la correction (19 clubs dans notre division) : le plus faible s’en va au début de saison', () => {
+    SNAPS.slice(0, 6).forEach((g, i) => {
+      const h: GameState = plain(g), x = Object.keys(h.clubs).find(id => h.clubs[id].div === (h.div + 1) % 3)!;
+      h.L[h.div].push('extra'); h.clubs.extra = { ...plain(h.clubs[x]), id: 'extra', n: 'Club en trop', div: h.div, s: i % 2 ? 1 : 99 };
+      const [b, a] = same(h, 400 + i, () => L.startSeason(), G => startSeason(G));
+      expect(b).toEqual(a);
+      const after = (b as [unknown, GameState])[1];
+      after.L.forEach(l => expect(l).toHaveLength(18));
+      expect(after.L[after.div]).toContain('ME');
+      expect(Object.keys(after.clubs)).toHaveLength(53);
+      expect('extra' in after.clubs).toBe(i % 2 === 0); // le plus faible part : le club en trop (s = 1) ou un autre
+      expect(after.L[after.div]).toContain(after.rival);
+    });
+  });
+
   it('début de saison, sur des parties réelles et les variantes', () => {
     [...BASE, ...SNAPS].forEach((g, i) => {
       const db = g.useDb ? DB : null;
@@ -116,9 +131,8 @@ describe('Création d’une partie : règles (sens)', { timeout: 120_000 }, () =
   it('18 clubs par division, notre club dans la sienne, 25 joueurs libres, académie selon le centre de formation', () => {
     for (let i = 0; i < 6; i++) {
       setRandom(srng(i));
-      // sans la base : avec elle, l'original met 19 clubs dans notre division s'il trouve 18 vrais clubs (bogue connu,
-      // reproduit fidèlement par le portage ; voir la feuille de route)
-      const g = newGame({ ...DEFAULT_SETUP, p: i % 3 }, null);
+      // avec la base (plus de 18 vrais clubs par championnat), notre club inventé ou un vrai club repris
+      const g = newGame({ ...DEFAULT_SETUP, p: i % 3, rc: ['', '', 'Vrai club 1', 'Vrai club 0', '', 'Vrai club 2'][i] }, i % 2 || i === 2 ? DB : null);
       setRandom(Math.random);
       g.L.forEach(l => { expect(l).toHaveLength(18); expect(new Set(l).size).toBe(18); });
       expect(g.L[g.div]).toContain('ME');
