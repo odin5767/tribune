@@ -89,10 +89,14 @@ pas encore branché au jeu :
   (`aiFill`, `aiRoll`), montées et descentes (`worldMoves`).
 - `src/season/seasonEnd.ts` : fin de saison de notre club (`seasonEnd` : bilan, objectif, trophées, montée,
   descente, repêchage, DNCG ; `ourRoll` : intersaison de notre effectif et de l'académie).
-  Pas encore porté : `n2Season` (il a besoin de `worldFast`, donc des barrages et du mercato IA).
+  `n2Season` : notre saison en National 2, jouée d'un coup.
+- `src/season/fastmatch.ts` : modèle rapide des matchs IA (`pois`, `play`, `aiM`), tirs au but (`pens`), calendrier (`rr`)
+- `src/season/playoffs.ts` : play-offs et barrages simulés (`duel`, `playoffs`), saison du monde sans nous (`worldFast`).
+  Pas encore porté : les barrages joués journée par journée pendant notre saison (`playPO`), qui passent par `ourMatch`.
 - `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
   joueurs (`transferOut`). Pas encore porté : `refreshMarket` (base de vrais joueurs importée par CSV).
 - `src/world/ourclub.ts` : vie du club (`log`, `own`, `genKid`, `leaveClub`, `setRec`, `celebrate`, `clubName`, `esc`)
+  et force de notre club (`xi`, `xiAvg`, `str`)
 - `src/engine/match.ts` : moteur de match (`engine`, `oppSide`, `pseudoXI`) et ses tables (`EMOD`, `EMU`…).
   `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.
 - Fonctions pures : pas de `G` global, l'état utile est passé en paramètre (ex. `forced` dans `bestXI`).

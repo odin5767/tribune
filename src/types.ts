@@ -155,6 +155,8 @@ export interface GameState {
   obj?: number;
   /** Résultats des barrages et playoffs de la saison (lignes du bilan) */
   poRes: string[];
+  /** Classements finals de la saison (identifiants, du 1er au 18e) par division */
+  final?: string[][];
   po?: unknown;
   /** Coupe d'Europe gagnée pour la saison suivante (LDC, LE, LC) */
   euNext?: string | null;

@@ -1,9 +1,12 @@
 // Vie de notre club : journal, arrivée d'un joueur, académie, départs, records, trophées.
 // Portage fidèle de core.js (esc, fmtDs, log, clubName, own, genKid, celebrate, leaveClub, setRec, acadCap).
-import type { GameState, Kid, Line, Player } from '../types.ts';
+import type { GameState, Kid, Line, Player, XISlot } from '../types.ts';
 import { NATP } from '../data/football.ts';
 import { cl, pick, R, random, uid } from '../util/random.ts';
 import { pname } from './players.ts';
+import { avgE, bestXI } from './lineup.ts';
+import { formB } from '../economy/finances.ts';
+import { lv } from '../economy/stadium.ts';
 
 /** Échappe un texte avant de l'insérer dans du HTML */
 export const esc = (s: unknown): string =>
@@ -66,3 +69,12 @@ export function setRec(g: GameState, k: string, v: number, txt: string): void {
   g.rec = g.rec || {};
   if (!g.rec[k] || v > g.rec[k].v) g.rec[k] = { v, txt };
 }
+
+// ---- Force de notre club (core.js : xi, xiAvg, str) ----
+/** Notre onze : système de l'entraîneur, forme et moral comptés, joueur imposé par le président */
+export const xi = (g: GameState): XISlot[] => bestXI(g.sq, g.coach.f!, true, g.forced ?? null);
+/** Note moyenne de notre onze */
+export const xiAvg = (g: GameState): number => avgE(xi(g));
+/** Force de notre club en match : onze, tactique de l'entraîneur, entraînement, moral, forme récente, vidéo */
+export const str = (g: GameState): number =>
+  xiAvg(g) + (g.coach.tac - 50) * .1 + g.train * 1.2 + g.morale * .6 + formB(g) + .6 * lv(g, 'vid');

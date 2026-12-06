@@ -17,7 +17,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] `season/` (intersaison du monde) : vieillissement, effectifs et budgets des clubs IA, montées et descentes,
     classements ; `world/clubs.ts` : création des clubs IA
   - [x] `season/` (notre club) : `seasonEnd`, `ourRoll` ; `world/ourclub.ts` (journal, académie, départs, records)
-  - [ ] `n2Season` (saison en National 2) : après les barrages et le mercato IA (`worldFast`)
+  - [x] `n2Season` (saison en National 2), `worldFast`, play-offs et barrages simulés, matchs rapides IA
+  - [ ] Calendrier de notre saison : `advance`, `ourMatch`, coupes, Europe, barrages journée par journée (`playPO`)
   - [x] Corrigé : les intérêts de la dette étaient appliqués deux fois dans `ourRoll` (+10,25 % par an au lieu de 5 %).
     Banc inchangé (moyennes dans le bruit) ; dette du club endetté après 15 saisons : 4,3-6,1 M€ avant, 2,0-2,7 M€ après
   - [x] `world/transfers.ts` : mercato des clubs IA (`aiWindow`), acheteurs, ventes de nos joueurs

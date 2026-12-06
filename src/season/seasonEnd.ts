@@ -1,12 +1,14 @@
 // Fin de saison de notre club : bilan, objectif, trophées, montée ou descente, intersaison de l'effectif, DNCG.
 // Portage fidèle de season.js (seasonEnd, ourRoll), même ordre de tirages au hasard et mêmes textes.
 import type { GameState, Player } from '../types.ts';
-import { DIV } from '../data/football.ts';
-import { EUP } from '../data/economy.ts';
-import { cl, pick, random, RI } from '../util/random.ts';
-import { dncgReview, money } from '../economy/finances.ts';
-import { licOK, lv, sq2 } from '../economy/stadium.ts';
-import { acadCap, celebrate, clubName, esc, genKid, leaveClub, own, setRec } from '../world/ourclub.ts';
+import { DIV, LVL } from '../data/football.ts';
+import { CH, EUP } from '../data/economy.ts';
+import { cl, pick, R, random, RI } from '../util/random.ts';
+import { dncgReview, money, wageBill } from '../economy/finances.ts';
+import { infUpkeep, licOK, lv, sq2 } from '../economy/stadium.ts';
+import { acadCap, celebrate, clubName, esc, genKid, leaveClub, own, setRec, xiAvg } from '../world/ourclub.ts';
+import { mkP } from '../world/players.ts';
+import { worldFast } from './playoffs.ts';
 import { ageP, aiRoll, worldMoves } from './offseason.ts';
 import { table } from './standings.ts';
 
@@ -159,4 +161,56 @@ export function seasonEnd(g: GameState): void {
   g.season++;
   g.pendingSeason = true;
   g.modal = { k: 'season', lines };
+}
+
+/**
+ * Une saison en National 2, jouée d'un coup. Clauses de relégation (60 % des salaires de plus de 150 k€ partent),
+ * effectif complété à 18 avec des joueurs du niveau amateur, statistiques simulées, bilan financier amateur,
+ * classement selon la force du onze (seul le premier remonte), saison du monde sans nous (worldFast),
+ * intersaison de notre effectif. Prépare g.modal : 'season' (remontée), 'n2' (une saison de plus) ou 'over'.
+ */
+export function n2Season(g: GameState): void {
+  const lines: string[] = [], y = 2025 + g.season;
+  g.year = y;
+  const big = g.sq.filter(p => p.w > 150e3 && !p.loan && random() < .6);
+  big.forEach(p => { leaveClub(g, p, 'relégation'); g.sq = g.sq.filter(x => x !== p); p.ct = 1; g.free.push(p); });
+  if (big.length) lines.push(`Clause de relégation activée : ${big.map(p => esc(p.n)).join(', ')} quitte${big.length > 1 ? 'nt' : ''} le club.`);
+  while (g.sq.length < 18) {
+    const pos = (['G', 'D', 'D', 'M', 'M', 'A'] as const).find(ps => g.sq.filter(p => p.pos === ps).length < ({ G: 2, D: 6, M: 6, A: 4 })[ps]) || 'M';
+    const r = LVL[0] - RI(5, 9), p = mkP(pos, r, RI(18, 24), r + RI(2, 10));
+    p.w = 25e3; p.ct = 2; p.from = 'National 2';
+    own(g, p); g.sq.push(p);
+  }
+  g.sq.forEach(p => {
+    p.mj = RI(10, 30);
+    p.g = p.pos === 'A' ? RI(3, 14) : p.pos === 'M' ? RI(0, 6) : RI(0, 2);
+    p.nt = p.mj * R(6.2, 7.2);
+  });
+  const bal = Math.round(.7e6 + g.supp * 6e3 - wageBill(g) * CH * .85 - infUpkeep(g) * .6 - .3e6);
+  g.cash += bal;
+  lines.push(`Bilan financier de la saison amateur : ${money(bal)}.`);
+  const s = xiAvg(g) + (g.coach.tac - 50) * .1 + g.train * 1.2, rk = cl(Math.round((51 - s) / 1.4 + R(-3, 3)) + 1, 1, 16);
+  lines.unshift(`Saison ${y}-${y + 1} en National 2 : <b>${rk === 1 ? '1er' : rk + 'e'}</b> du groupe.`);
+  const ts = [...g.sq].sort((a, b) => b.g! - a.g!)[0];
+  g.hist.push({ s: g.season, y, d: 'National 2', r: rk, b: ts ? `${ts.n} (${ts.g})` : '' });
+  worldFast(g);
+  ourRoll(g, lines, 'National 2');
+  g.season++;
+  if (rk === 1) {
+    // le plus faible club de Ligue 3 disparaît, nous prenons sa place
+    const w = g.L[0].map(id => g.clubs[id]).sort((a, b) => a.s - b.s)[0];
+    g.L[0] = g.L[0].filter(x => x !== w.id);
+    delete g.clubs[w.id];
+    g.L[0].push('ME');
+    g.div = 0; g.n2 = 0;
+    g.actio = cl(g.actio + 15); g.supp = cl(g.supp + 12);
+    celebrate(g, 'Remontée en Ligue 3', 'up', 'Un an au purgatoire, et le club retrouve le monde professionnel.');
+    lines.push('<b>Premier du groupe : remontée en Ligue 3 !</b>');
+    g.modal = { k: 'season', lines };
+  } else {
+    g.actio = cl(g.actio - 8);
+    lines.push(rk <= 4 ? 'Pas loin… mais seul le premier remonte.' : 'Une saison difficile chez les amateurs.');
+    if (g.actio <= 0) { g.over = 'Les actionnaires jettent l’éponge après cette saison en National 2.'; g.modal = { k: 'over', lines }; }
+    else g.modal = { k: 'n2', lines };
+  }
 }
