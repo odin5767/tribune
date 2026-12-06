@@ -1,0 +1,120 @@
+// Jonction entre l'interface (ui.js, visuals.js) et le portage TypeScript (T, assemblé par scripts/bundle.mjs).
+// L'interface appelle toujours les anciens noms, sans paramètre d'état (advance(), log(t)…) : ici, chacun appelle
+// la fonction du portage avec l'état G. Le jeu n'utilise plus core.js, engine.js, sim.js, season.js ni events.js
+// (ils restent la référence des tests d'équivalence). Ici restent : l'état de l'interface, la sauvegarde,
+// quelques aides d'affichage et la lecture du fichier CSV de vrais joueurs (copiés de core.js et season.js).
+
+// --- Aides d'affichage et état de l'interface (core.js) ---
+const $=s=>document.querySelector(s);
+const fmtD=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const LINES=Object.fromEntries(Object.entries(FS).map(([f,rows])=>[f,rows.map(r=>r.length)]));
+let DB=null;try{DB=JSON.parse(localStorage.getItem('tribune-db')||'null')}catch(e){}
+let LEV=null,live=null,srch={pos:'all',amin:16,amax:40,rmin:0,pmax:0,fin:false,nat:'',div:'all',sort:'r',dir:-1,page:0},cmp=[],cmpOpen=false,clubSheet=null,delAsk=0,expTxt='';
+const liveQ=T.liveQ;
+let G=null,tab='bureau',flt='all',mflt='all',ltab=null,sheet=null,neg=null,alertMsg='',setup={p:0,c:0,name:'FC Valcourt',city:'Valcourt',use:true,cr:{sh:0,pat:1,sym:0,jp:1},motto:''};
+let SLOT=1;try{SLOT=+localStorage.getItem('tribune-cur')||1}catch(e){}
+const slotKey=n=>'tribune-slot-'+n;
+let saveErr='';const save=()=>{try{G.saved=Date.now();localStorage.setItem(slotKey(SLOT),JSON.stringify(G));localStorage.setItem('tribune-cur',SLOT);saveErr=''}catch(e){saveErr='Sauvegarde impossible : stockage du navigateur plein. Exporte ta partie depuis l’écran Sauvegardes.'}};
+const readSlot=n=>{try{let s=localStorage.getItem(slotKey(n));if(!s&&n===1){s=localStorage.getItem('tribune-v3');}return s?migrate(JSON.parse(s)):null}catch(e){return null}};
+const load=()=>readSlot(SLOT);
+const rn=p=>ROLES[rl(p)][1];
+const roleTxt=p=>rl(p)+(p.r2?' / '+p.r2:'');
+const moy=p=>p.mj?(p.nt/p.mj).toFixed(1).replace('.',','):'—';
+
+// --- Fonctions pures du portage, sous leur ancien nom ---
+const {R,RI,cl,esc,money,CH,SEAT,EXT,rl,fit,attrs,val,intl,styleFit,fitPct,chooseForm,rr,genCoach,relLbl,kidRange,play,pens,rec,intLbl,short,migrate}=T;
+
+// --- Fonctions qui lisent ou modifient la partie : l'ancien nom appelle le portage avec G ---
+const withG=f=>(...a)=>f(G,...a);
+const spB2B=withG(T.spB2B),
+ spTotal=withG(T.spTotal),
+ spInit=withG(T.spInit),
+ eqShare=withG(T.eqShare),
+ lv=withG(T.lv),
+ costOf=withG(T.costOf),
+ licOK=withG(T.licOK),
+ rent=withG(T.rent),
+ infUpkeep=withG(T.infUpkeep),
+ infInit=withG(T.infInit),
+ projLabel=withG(T.projLabel),
+ dm=withG(T.dm),
+ sq2=withG(T.sq2),
+ log=withG(T.log),
+ S=withG(T.S),
+ win=withG(T.win),
+ clubName=withG(T.clubName),
+ own=withG(T.own),
+ xi=withG(T.xi),
+ xiIds=withG(T.xiIds),
+ xiAvg=withG(T.xiAvg),
+ formB=withG(T.formB),
+ str=withG(T.str),
+ top=withG(T.top),
+ setForm=withG(T.setForm),
+ cSty=withG(T.cSty),
+ findP=withG(T.findP),
+ npcInit=withG(T.npcInit),
+ rel=withG(T.rel),
+ nm=withG(T.nm),
+ leaveClub=withG(T.leaveClub),
+ signKid=withG(T.signKid),
+ acadCap=withG(T.acadCap),
+ table=withG(T.table),
+ cupMine=withG(T.cupMine),
+ euMine=withG(T.euMine),
+ nextOpp=withG(T.nextOpp),
+ seed=withG(T.seed),
+ poMatches=withG(T.poMatches),
+ n2Season=withG(T.n2Season),
+ playerWages=withG(T.playerWages),
+ medSal=withG(T.medSal),
+ scoutSal=withG(T.scoutSal),
+ acadCost=withG(T.acadCost),
+ wageBill=withG(T.wageBill),
+ genScout=withG(T.genScout),
+ interest=withG(T.interest),
+ askFee=withG(T.askFee),
+ demand=withG(T.demand),
+ loanOut=withG(T.loanOut),
+ loanedOut=withG(T.loanedOut),
+ genEvents=withG(T.genEvents),
+ hire=withG(T.hire);
+// composition : le joueur imposé (G.forced) ne compte que pour notre club
+const bestXI=(sq,f,me)=>T.bestXI(sq,f,me,me&&G?G.forced??null:null);
+// dossiers du président : mêmes champs qu'avant (from est lu comme une propriété)
+const E=Object.fromEntries(Object.entries(T.E).map(([k,d])=>[k,{w:d.w,t:d.t,get from(){return d.from(G)},mk:d.mk&&(()=>d.mk(G)),x:c=>d.x(G,c),ch:c=>d.ch(G,c)}]));
+// négociations : la négociation en cours reste dans la variable neg de l'interface
+const startNeg=(cid,id,disc)=>{const n=T.startNeg(G,cid,id,disc);if(n)neg=n};
+const negClub=f=>T.negClub(G,neg,f),negPlayer=f=>T.negPlayer(G,neg,f);
+T.onNeg(startNeg);
+const startSeason=()=>T.startSeason(G,DB);
+function newGame(){if(setup.raw)buildDB();G=T.newGame(setup,DB);save();render()}
+// « Continuer » : comme l'original, sauvegarde et affichage seulement si l'étape a eu lieu
+function advance(){if(G.pending.length||G.over||G.modal||!G.cal[G.ci])return;T.advance(G,DB);save();render()}
+
+// --- Base de vrais joueurs : lecture du fichier CSV (season.js) ---
+function buildDB(){const M=[setup.m0,setup.m1,setup.m2].filter(Boolean),keep=setup.raw.filter(x=>M.includes(x[2])),oth=setup.raw.filter(x=>!M.includes(x[2])&&x[5]>=48&&x[5]<=84).sort(()=>Math.random()-.5).slice(0,2500);
+ DB={map:{0:setup.m0||'',1:setup.m1||'',2:setup.m2||''},pl:[...keep,...oth].map((x,i)=>{x=[...x];x[9]=i;return x})};
+ try{localStorage.setItem('tribune-db',JSON.stringify(DB))}catch(e){alertMsg='Base trop volumineuse pour être sauvegardée : elle sera perdue si tu recharges la page.'}setup.raw=null}
+const col=(o,...ns)=>{for(const n of ns){const v=o[n];if(v!==undefined&&v!==null&&v!=='')return v}return ''};
+const mapPos=v=>{const t=(String(v).split(/[,\s/]+/).filter(Boolean)[0]||'').toUpperCase();if(/^(GK|G|GB|GOALKEEPER|GARDIEN)$/.test(t))return 'G';if(/^(CB|LB|RB|LWB|RWB|SW|D|DC|DG|DD|DEF|DEFENDER|DÉFENSEUR)$/.test(t))return 'D';if(/^(ST|CF|LW|RW|LF|RF|A|ATT|BU|AT|FORWARD|ATTACKER|ATTAQUANT)$/.test(t))return 'A';return 'M'};
+function loadPapa(){return window.Papa?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+function importCSV(file){const st=t=>{setup.st=t;const el=$('#dbst');if(el)el.textContent=t};st('Préparation de la lecture…');
+ loadPapa().then(()=>{const rows=new Map();let maxV=-1,n=0;
+  Papa.parse(file,{header:true,skipEmptyLines:true,transformHeader:h=>h.trim().toLowerCase(),
+   step:r=>{const o=r.data;n++;if(n%3000===0)st(`Lecture… ${Math.round(r.meta.cursor/file.size*100)} % (${n.toLocaleString('fr-FR')} lignes)`);
+    const nm=col(o,'short_name','name','known_as','long_name','player','joueur'),ovr=+col(o,'overall','ovr','rating','note');if(!nm||!ovr)return;
+    const v=+col(o,'fifa_version')||0,u=+col(o,'fifa_update')||0,club=String(col(o,'club_name','club','team','équipe')),id=String(col(o,'player_id','sofifa_id','id')||(nm+'|'+club));
+    if(v>maxV)maxV=v;const prev=rows.get(id);if(prev&&(prev.v>v||(prev.v===v&&prev.u>=u)))return;
+    const praw=String(col(o,'player_positions','positions','position','best_position','poste')||''),pos=mapPos(praw);
+    const ks=pos==='G'?[['goalkeeping_diving','gk diving','diving'],['goalkeeping_handling','gk handling','handling'],['goalkeeping_kicking','gk kicking','kicking'],['goalkeeping_positioning','gk positioning','positioning'],['goalkeeping_reflexes','gk reflexes','reflexes'],['goalkeeping_speed','pace','pac']]:[['pace','pac'],['shooting','sho'],['passing','pas'],['dribbling','dri'],['defending','def'],['physic','physical','phy']];
+    let a=ks.map(k=>+col(o,...k));if(a.some(x=>!x))a=null;const ag=+col(o,'age')||RI(20,30);
+    rows.set(id,{v,u,x:[String(nm).slice(0,30),club.slice(0,40),String(col(o,'league_name','league','championnat')).slice(0,40),pos,ag,Math.round(ovr),Math.round(+col(o,'potential','pot','potentiel')||(ag<24?ovr+RI(2,10):ovr)),String(col(o,'nationality_name','nationality','nation','nationalité')).slice(0,30),a,+col(o,'value_eur','value','valeur')||0,+col(o,'wage_eur','wage','salaire')||0,praw.slice(0,20)]})},
+   complete:()=>{const all=[...rows.values()].filter(r=>maxV<=0||r.v===maxV).map((r,i)=>[...r.x.slice(0,9),i,r.x[9],r.x[10],r.x[11]]);
+    if(!all.length){st('Aucun joueur reconnu. Il faut au moins des colonnes nom, club, championnat, poste, âge et note (overall).');return}
+    const by={};all.forEach(x=>{const b=by[x[2]]=by[x[2]]||[0,0];b[0]++;b[1]+=x[5]});
+    setup.leagues=Object.entries(by).filter(([l,b])=>l&&b[0]>=60).map(([l,b])=>[l,b[0],Math.round(b[1]/b[0])]).sort((a,b)=>b[2]-a[2]);
+    const g=re=>(setup.leagues.find(([l])=>re.test(l))||[''])[0];
+    setup.m2=g(/ligue 1/i);setup.m1=g(/ligue 2/i);setup.m0=g(/ligue 3|national/i);setup.raw=all;setup.use=true;setup.rc='';
+    setup.st=`${all.length.toLocaleString('fr-FR')} joueurs chargés, ${setup.leagues.length} championnats.`;render()},
+   error:()=>st('Impossible de lire ce fichier.')})}).catch(()=>st('Le lecteur CSV n’a pas pu être chargé (connexion ?).'))}

@@ -3,8 +3,9 @@
 import type { GameState, Player, Scout, ScoutReport } from '../types.ts';
 import { EUC, LVL } from '../data/football.ts';
 import { REG } from '../data/economy.ts';
-import { cl, pick, R, random, RI } from '../util/random.ts';
-import { genPlayer, wageOf } from './players.ts';
+import { cl, pick, R, random, RI, uid } from '../util/random.ts';
+import { sq2 } from '../economy/stadium.ts';
+import { genPlayer, pname, wageOf } from './players.ts';
 import { dbToP, type Db } from './market.ts';
 
 /**
@@ -46,4 +47,10 @@ export function scoutFind(g: GameState, s: Scout, db: Db | null = null): ScoutRe
   const w = 2 * (6 - s.lv) + 1, miss = s.lv <= 2 && random() < .3 ? (random() < .5 ? -w : w) : 0;
   const rl = p.r - RI(0, w - 1) + miss, pl = p.pot - RI(0, w + 1) + miss;
   return { p, cid, club, disc: rg.pm, rl, rh: rl + w - 1, pl, ph: pl + w + 1, by: s.n, lv: s.lv, reg: s.reg!, wk: 0 };
+}
+
+/** Nouveau recruteur à embaucher : niveau 1 à 5, salaire selon le niveau et la division */
+export function genScout(g: GameState): Scout {
+  const lv = RI(1, 5);
+  return { id: uid(), n: pname(), lv, sal: Math.round((20e3 + lv * 15e3) * sq2(g) / 1e3) * 1e3, reg: null, wk: 0 };
 }

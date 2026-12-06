@@ -1,12 +1,13 @@
-// Simule un monde : le jeu (src/legacy) tourne dans Node et le bot joue jusqu'à N fins de saison.
+// Simule un monde : le jeu tel qu'il est assemblé pour le navigateur (portage TypeScript + src/legacy/bridge.js)
+// tourne dans Node et le bot (scripts/bot.js) joue jusqu'à N fins de saison.
 // Utilisé par scripts/balance-node.ts, directement ou dans des fils d'exécution parallèles.
-import { loadGame } from './legacy-vm.ts';
+import { loadBuilt } from './legacy-vm.ts';
 import { srng } from '../src/util/random.ts';
 
 export interface WorldResult { seed: number; res: any[]; errors: string[]; seconds: number }
 
 export function runWorld(seed: number, SEASONS: number): WorldResult {
-  const game = loadGame();
+  const game = loadBuilt();
   game.setRandom(srng(seed));
   const { botStep, botSnap } = game.L;
   const res: any[] = [], errors: string[] = [];

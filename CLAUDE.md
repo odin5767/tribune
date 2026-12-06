@@ -28,8 +28,8 @@ supporters, actionnaires, DNCG.
 - `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
   À lancer **avant** de modifier la structure de `G` (ex. `v4-ligue3-j10` existe déjà)
 - `npm run balance -- 30` : simule 30 saisons **dans Node, sans navigateur** (≈ 0,3 s par saison) et vérifie
-  que niveaux, budgets et effectifs restent réalistes. Le jeu (src/legacy) tourne dans `node:vm` et
-  `scripts/bot.js` prend les mêmes décisions que le bot du navigateur. Chaque saison du monde est
+  que niveaux, budgets et effectifs restent réalistes. Le jeu assemblé (portage TypeScript + `bridge.js`,
+  comme dans le navigateur) tourne dans `node:vm` et `scripts/bot.js` prend les mêmes décisions que le bot du navigateur. Chaque saison du monde est
   mesurée, y compris celles où notre club est en National 2.
   - `--seed N` rejoue exactement la même simulation (la graine est affichée à chaque lancement).
   - `--jobs 8` : 8 mondes indépendants en parallèle (graines consécutives), un résumé par monde et la
@@ -39,24 +39,28 @@ supporters, actionnaires, DNCG.
 - `npm run fingerprint -- 15 1,2,3` : empreinte exacte de l'état de la partie après 15 saisons pour
   chaque graine ; sert à prouver qu'une optimisation ne change rien au jeu. L'empreinte « canonique » (clés triées)
   est suivie de l'empreinte « brute » (ordre des champs compris). Avec `--ts`, la partie est jouée par le portage
-  TypeScript (`src/season/bot.ts`) : ses empreintes canoniques doivent être celles de l'original.
+  TypeScript (`src/season/bot.ts`) ; avec `--built`, par le jeu assemblé pour le navigateur (portage + `bridge.js`).
+  Les trois modes doivent donner les mêmes empreintes canoniques (graine 1 : ef31010cf59142e6).
 - `npm run balance:browser -- 30` : l'ancien banc, qui clique dans le vrai jeu (lent ; ne mesure pas
   les saisons de National 2)
 - Node ≥ 23.6 requis (exécution directe des fichiers `.ts`)
 
-## Architecture actuelle (src/legacy)
-Code JavaScript assemblé dans un seul bloc, dans cet ordre (chaque fichier utilise les précédents) :
-- `head.html` + `extra.css` : page et styles
-- `core.js` : constantes (DIV = tableau des divisions, LVL = niveau moyen par division),
-  création de joueurs et de clubs, valeur et salaire, `bestXI`, mercato IA (`aiWindow`), `migrate()`
-- `visuals.js` : blasons, maillots, portraits, graphiques (SVG générés)
-- `engine.js` : moteur de match minute par minute (`engine(A,B,hb)`, `oppSide`), uniquement pour nos matchs
-- `sim.js` : calendrier et boucle `advance()`, `ourMatch()`, `play()` (modèle rapide des matchs IA),
-  coupes, Europe, barrages
-- `season.js` : fin de saison (`seasonEnd`), vieillissement (`ageP`), IA hors saison (`aiRoll`, `aiFill`),
-  National 2
-- `events.js` : dossiers du président (`E`, `genEvents`, `choose`)
-- `ui.js` : tous les écrans, le match en direct, gestion des clics
+## Architecture du jeu (dist/index.html)
+`scripts/build.mjs` assemble un seul fichier, dans cet ordre :
+- `head.html` + `extra.css` (src/legacy) : page et styles
+- les données `data/*.json` (constantes globales, `scripts/data.mjs`)
+- **le portage TypeScript** (`src/browser.ts` et tout ce qu'il importe), traduit par TypeScript lui-même et assemblé par
+  `scripts/bundle.mjs` (aucun outil de plus) dans la variable globale `T`
+- `src/legacy/bridge.js` : la jonction. L'interface appelle toujours les anciens noms sans état (`advance()`, `log(t)`,
+  `startNeg(cid,id)`…) ; chacun appelle la fonction du portage avec `G` (`T.advance(G, DB)`…). On y trouve aussi l'état
+  de l'interface (`G`, `neg`, `setup`, `DB`…), la sauvegarde et la lecture du fichier CSV de vrais joueurs.
+- `src/legacy/visuals.js` : blasons, maillots, portraits, graphiques (SVG générés)
+- `src/legacy/ui.js` : tous les écrans, le match en direct, gestion des clics
+
+**La logique du jeu se modifie désormais dans `src/` (TypeScript).** `core.js`, `engine.js`, `sim.js`, `season.js` et
+`events.js` ne sont plus dans le jeu : ils restent la référence des tests d'équivalence (ne pas les modifier, sauf pour
+corriger aussi l'original). Une fonction ajoutée au portage et utilisée par l'interface passe par `bridge.js` ;
+`tests/unit/bridge.test.ts` compare le jeu assemblé à l'original (appels de l'interface et parties complètes).
 
 ## Données du jeu (data/*.json)
 Les tableaux de référence sont dans `data/*.json`, **source unique** partagée par le jeu et le TypeScript :
@@ -72,9 +76,8 @@ clubs européens), `football.json` (postes, systèmes, styles, attributs, profil
 
 État unique : l'objet global `G` (sauvé en JSON dans localStorage, clés `tribune-slot-1..3`).
 
-## Portage TypeScript en cours (src/, étape 2)
-Le jeu tourne encore entièrement sur `src/legacy`. Le code TypeScript est un portage **fidèle**,
-pas encore branché au jeu :
+## Portage TypeScript (src/, étape 2)
+Le jeu tourne sur le portage TypeScript, un portage **fidèle** de l'ancien code :
 - `src/types.ts` : Player, Club, Coach, XISlot, MatchEvent, GameState (noms courts du JSON sauvegardé)
 - `src/util/random.ts` : hasard **injectable** (`setRandom`), R, RI, pick, shuffle, hsh, srng
 - `src/data/football.ts` : référentiel (divisions, postes, systèmes, styles, noms)
@@ -105,7 +108,7 @@ pas encore branché au jeu :
   mercato d'hiver, démission de l'entraîneur, révocation, nouveaux dossiers), sans sauvegarde ni affichage.
   `src/season/bot.ts` : le bot du banc en TypeScript (`botGame`, `botStep`) ; il joue des parties entières avec le portage seul,
   identiques à l'original clic par clic (`tests/unit/advance.test.ts`).
-- `src/world/scouting.ts` : rapports des recruteurs (`scoutFind`) ;
+- `src/world/scouting.ts` : recruteurs (`genScout`) et leurs rapports (`scoutFind`) ;
   `src/economy/projects.ts` : chantiers (`projLabel`, `applyProj`).
 - `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
   joueurs (`transferOut`), salaire demandé (`demand`).

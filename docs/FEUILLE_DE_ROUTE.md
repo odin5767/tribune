@@ -42,7 +42,12 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     case (empreintes identiques) ; `--jobs 8` lance 8 mondes en parallèle. 500 saisons ≈ 50 s sur 8 cœurs.
   - [ ] « Quelques secondes » pour 500 saisons : pas atteint. Le reste du temps est surtout dans `bestXI`,
     appelé 8 fois par club à chaque mercato (`chooseForm`). À revoir quand la saison sera portée en TypeScript.
-- [ ] L'ancienne version `src/legacy` reste jusqu'à ce que la nouvelle fasse exactement pareil
+- [x] Le jeu tourne sur le portage : `scripts/bundle.mjs` assemble le TypeScript (sans outil de plus) et
+  `src/legacy/bridge.js` le relie à l'interface (ui.js inchangée). Empreintes, banc et parties complètes identiques à l'original
+- [ ] L'ancienne logique (`core.js`, `engine.js`, `sim.js`, `season.js`, `events.js`) n'est plus dans le jeu mais reste
+  la référence des tests d'équivalence : à retirer quand les tests du portage n'en auront plus besoin
+- [ ] Défaut de l'original (aussi dans le portage) : entre deux saisons (bilan, National 2), l'écran Classement plante, car
+  l'ancien classement contient des clubs déjà retirés du monde (`G.clubs[id]` absent dans `tableHTML`)
 
 ## Étape 3 — Interface moderne
 - [ ] Svelte (ou Preact) : un composant par écran, l'interface n'écrit jamais directement dans l'état
