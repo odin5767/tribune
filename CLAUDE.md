@@ -22,7 +22,8 @@ supporters, actionnaires, DNCG.
 - `npm run build` : assemble `dist/index.html` (le jeu jouable, à ouvrir dans le navigateur)
 - `npm test` : vérification des types (`tsc`), tests unitaires (Vitest), puis test rapide (5 matchs
   joués en direct) et test des sauvegardes (chaque fichier de `tests/saves/` est chargé, migré et
-  joué 3 matchs) ; échoue s'il y a une erreur
+  joué 3 matchs), test de l'écran de création (`tests/creation.mjs` : réglages cliqués dans le vrai navigateur, repris
+  dans la partie) ; échoue s'il y a une erreur
 - `npm run test:unit` : seulement les tests unitaires (≈ 1 min : les tests d'économie et de saison font d'abord
   jouer des parties au bot ; outil commun `tests/unit/game.ts`) ; `npm run typecheck` : seulement les types
 - `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
@@ -51,15 +52,23 @@ supporters, actionnaires, DNCG.
 - les données `data/*.json` (constantes globales, `scripts/data.mjs`)
 - **le portage TypeScript** (`src/browser.ts` et tout ce qu'il importe), traduit par TypeScript lui-même et assemblé par
   `scripts/bundle.mjs` (aucun outil de plus) dans la variable globale `T`
+- **l'interface Svelte** (`src/ui/main.ts` et ses composants `.svelte`), compilée par `svelte/compiler` et assemblée par
+  rolldown (`scripts/svelte.mjs`) dans la variable globale `SV` (dépendances de développement : `svelte`, `rolldown`)
 - `src/legacy/bridge.js` : la jonction. L'interface appelle toujours les anciens noms sans état (`advance()`, `log(t)`,
   `startNeg(cid,id)`…) ; chacun appelle la fonction du portage avec `G` (`T.advance(G, DB)`…). On y trouve aussi l'état
   de l'interface (`G`, `neg`, `setup`, `DB`…), la sauvegarde et la lecture du fichier CSV de vrais joueurs.
 - `src/legacy/visuals.js` : blasons, maillots, portraits, graphiques (SVG générés)
-- `src/legacy/ui.js` : tous les écrans, le match en direct, gestion des clics. Un bouton qui modifie la partie appelle
+- `src/ui/` (Svelte, étape 3, écran par écran) : `App.svelte` possède `#app` ; sans partie, `Creation.svelte` (écran de
+  création) ; sinon, les anciens écrans de ui.js (`shellHTML()`, recréés entièrement à chaque `render()`, comme l'ancien
+  `innerHTML`). `render()` appelle `SV.draw` : `ui.ver` augmente (`state.svelte.js`) et l'affichage est redessiné tout de
+  suite (`flushSync`). La partie et `setup` restent des objets ordinaires : un composant relit l'état à chaque `ui.ver`.
+  Les composants reçoivent de ui.js l'objet `UI` (type `Ctx` de `src/ui/main.ts`) : état en lecture, actions `A`,
+  gestes de l'interface (emplacement, base, lancement). Ils gèrent leurs propres clics (pas de `data-…` lus par ui.js).
+- `src/legacy/ui.js` : les écrans pas encore en Svelte, le match en direct, gestion des clics. Un bouton qui modifie la partie appelle
   une **action nommée** de `src/actions.ts` (via l'objet `A` de bridge.js : `A.signerSponsor(k, id)`, `A.emprunter()`…),
   puis `act()` (bornes, sauvegarde, affichage). ui.js n'écrit directement que l'état de l'écran (onglet, fiche, tri,
   négociation affichée), la lecture du fichier CSV et le choix de l'emplacement de sauvegarde. Avant la partie, l'écran de
-  création modifie le paramétrage `setup` par ses propres actions (`A.choisirProfil(i)`…, qui reçoivent `setup` au lieu de `G`).
+  création (Svelte) modifie le paramétrage `setup` par ses propres actions (`A.choisirProfil(i)`…, qui reçoivent `setup`).
 
 **La logique du jeu se modifie désormais dans `src/` (TypeScript).** `core.js`, `engine.js`, `sim.js`, `season.js` et
 `events.js` ne sont plus dans le jeu : ils restent la référence des tests d'équivalence (ne pas les modifier, sauf pour

@@ -9,19 +9,19 @@ const NAVG=[['Président',['bureau','perso','identite','finances','sponsors','st
 const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO={perso:ic('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"/>'),histoire:ic('<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>'),identite:ic('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),sponsors:ic('<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),bureau:ic('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),finances:ic('<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>'),stade:ic('<ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/>'),saves:ic('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-6h8v6"/>'),tactique:ic('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3"/>'),club:ic('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5"/>'),acad:ic('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'),med:ic('<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>'),mercato:ic('<path d="M7 7h13l-3-3M17 17H4l3 3"/>'),recherche:ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),scout:ic('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),classement:ic('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'),clubs:ic('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'),monde:ic('<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>')};
 const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et les objectifs tenus.',Supporters:'Fait venir du monde au stade. Baisse si les billets sont chers ou les résultats mauvais.',Médias:'Influence les sponsors et la réputation du club.','Confiance du coach':'À zéro, l’entraîneur démissionne. Baisse quand tu refuses ses demandes ou imposes des joueurs.'};
-function render(){
- const app=$('#app');if(!G){app.innerHTML=setupHTML();return}
+// L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
+function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
+function shellHTML(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
  const d=DIV[G.div],wide=['club','mercato','scout','acad','classement'].includes(tab),e=G.cal[Math.min(G.ci,G.cal.length-1)];
  if(!G.spons)spInit();if(!G.inf)infInit();{const pi=G.cal.findIndex(x=>x.t==='PO');if(pi>=0&&G.ci<=pi){const l=G.cal[pi].d-9*864e5;G.cal.splice(pi,1,...[[1,4],[2,8],[3,12],[4,15]].map(([k,o])=>({t:'P',k,d:l+o*864e5})),{t:'END',d:l+18*864e5})}}if(!G.npc)npcInit();const wide2=['perso','histoire','identite','stade','sponsors','club','mercato','scout','acad','classement','recherche','clubs','saves','tactique'].includes(tab);
- app.innerHTML=`<header class="top"><div class="wrap">${myCrest(54)}<div><h1>${esc(G.club.name)}</h1>${G.club.motto?`<div class="sub" style="font-style:italic">« ${esc(G.club.motto)} »</div>`:''}<div class="sub">${d.n} · Saison ${G.year}-${G.year+1} · ${fmtD(e.d)}${win()?' · Mercato ouvert':''}</div></div>
+ return `<header class="top"><div class="wrap">${myCrest(54)}<div><h1>${esc(G.club.name)}</h1>${G.club.motto?`<div class="sub" style="font-style:italic">« ${esc(G.club.motto)} »</div>`:''}<div class="sub">${d.n} · Saison ${G.year}-${G.year+1} · ${fmtD(e.d)}${win()?' · Mercato ouvert':''}</div></div>
  <div class="cash"><div class="sub">Trésorerie</div><div class="big">${money(G.cash)}</div></div></div></header>
  <div class="wrap shell"><nav class="side" aria-label="Menu">${NAVG.map(([g,ks])=>`<div class="grp">${g}</div>`+ks.map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}">${ICO[k]||''}${TL.find(x=>x[0]===k)[1]}</button>`).join('')).join('')}</nav><div class="content">
  <div class="gauges">${gauge('Actionnaires',G.actio)}${gauge('Supporters',G.supp)}${gauge('Médias',G.media)}${gauge('Confiance du coach',G.coach.conf)}</div>
  ${saveErr?`<div class="warn">${esc(saveErr)}</div>`:''}${G.dncg?`<div class="warn">DNCG : ${G.dncg.ban?'interdiction de recruter à titre onéreux · ':''}masse salariale plafonnée à ${money(G.dncg.cap)} brut (actuelle : ${money(wageBill())}).</div>`:''}
  <div class="grid ${wide2?'wide':''}"><main>${({bureau,club,mercato,scout,acad,med,finances,stade,classement,monde,tactique,recherche,clubs,saves,sponsors,identite,perso,histoire})[tab]()}</main>${wide2?'':`<aside><div class="panel"><h2>${d.n}</h2>${tableHTML(G.div,true)}</div></aside>`}</div></div></div>
  ${liveQ.length?liveHTML():modalHTML()}${!liveQ.length&&neg&&!G.modal?negHTML():''}${!liveQ.length&&sheet&&!G.modal&&!neg?sheetHTML():''}${!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():''}${!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg?clubHTML():''}`;
- if(liveQ.length)liveStart();
 }
 function entryLabel(e){if(!e)return '';if(e.t==='L'){const o=nextOpp();return o?`${DIV[G.div].n}, J${e.r+1} : ${o.home?'reçoit':'se déplace à'} <b>${esc(o.n)}</b>${o.id===G.rival?' (derby)':''} · niveau ${Math.round(o.s)} contre ${Math.round(str())}`:''}
  if(e.t==='I')return 'Trêve internationale';if(e.t==='C')return cupMine(e)?`Coupe de France · ${CUPR[e.k]}`:`Coupe de France (${CUPR[e.k]}) : tu n’es pas concerné`;
@@ -195,26 +195,6 @@ function modalHTML(){
  return ''}
 const avgOppS=()=>{const o=G.L[G.div].filter(x=>x!=='ME').map(id=>G.clubs[id].s);return o.reduce((a,b)=>a+b,0)/o.length};
 function aboSales(x){const d=DIV[G.div];return Math.round(Math.min(G.cap*.65,d.dem*(.2+G.supp/220)*(1.45-x)*(1+formB()/8)))}
-function dataHTML(){const raw=setup.raw,src=raw||(DB&&DB.pl),mp=raw?{0:setup.m0,1:setup.m1,2:setup.m2}:(DB?DB.map:{});
- const lo=v=>`<option value="">— Clubs fictifs —</option>`+(setup.leagues||[]).map(([l,c,a])=>`<option value="${esc(l)}" ${v===l?'selected':''}>${esc(l)} (${c} joueurs, note moy. ${a})</option>`).join('');
- const M=[mp[0],mp[1],mp[2]].filter(Boolean),clubs=src?[...new Set(src.filter(x=>M.includes(x[2])).map(x=>x[1]))].sort():[];
- return `<span class="lbl">Vrais joueurs (optionnel)</span><div class="panel">
- <p class="hint" style="margin-top:0">Charge un fichier CSV de joueurs, par exemple une base EA FC / FIFA publiée sur Kaggle. Les vrais noms, clubs, championnats, notes, valeurs et salaires remplacent alors les clubs et joueurs fictifs. Le fichier reste dans ton navigateur.</p>
- <input type="file" id="csv" accept=".csv,text/csv"><p class="hint" id="dbst">${esc(setup.st||'')}</p>${alertMsg?`<div class="warn">${esc(alertMsg)}</div>`:''}
- ${DB&&!raw?`<p>Base enregistrée : <b>${DB.pl.length.toLocaleString('fr-FR')}</b> joueurs · Ligue 1 = ${esc(DB.map[2]||'fictive')} · Ligue 2 = ${esc(DB.map[1]||'fictive')} · Ligue 3 = ${esc(DB.map[0]||'fictive')}</p><button class="ghost" id="dbclear">Effacer la base</button>`:''}
- ${raw?`<div class="two"><div><label class="lbl" for="m2">Ligue 1 =</label><select id="m2">${lo(setup.m2)}</select></div><div><label class="lbl" for="m1">Ligue 2 =</label><select id="m1">${lo(setup.m1)}</select></div></div><label class="lbl" for="m0">Ligue 3 =</label><select id="m0">${lo(setup.m0)}</select>`:''}
- ${src?`<label class="lbl"><input type="checkbox" id="usedb" ${setup.use?'checked':''}> Utiliser ces données dans la partie</label>
- ${setup.use?`<label class="lbl" for="rc">Club de départ</label><select id="rc"><option value="">Mon club fictif (nom ci-dessus)</option>${clubs.map(c=>`<option ${setup.rc===c?'selected':''}>${esc(c)}</option>`).join('')}</select><p class="hint">Reprendre un vrai club te place dans sa division avec son effectif réel. Le profil choisi plus haut fixe ta situation financière de départ.</p>`:''}`:''}</div>`}
-function setupHTML(){const [c1,c2]=COLS[setup.c];document.documentElement.style.setProperty('--c1',c1);document.documentElement.style.setProperty('--c2',c2);
- return `<div class="top"><div class="wrap" style="padding-block:20px">${crestSVG({...setup.cr,c1,c2,ini:initials(setup.name||'FC')},80)}<div><h1 style="font-size:clamp(36px,7vw,72px)">Tribune d’honneur</h1><div class="sub">Tu ne fais pas la compo. Tu signes les chèques, tu choisis le coach, tu passes devant la DNCG.</div></div></div></div>
- <div class="setup">${[1,2,3].some(n=>readSlot(n))?`<span class="lbl">Continuer une partie</span><div class="cards">${[1,2,3].map(n=>{const g=readSlot(n);return g?`<div class="pc"><b>${esc(g.club.name)}</b><span class="hint">Emplacement ${n} · ${DIV[g.div].n} · ${g.year}-${g.year+1}${g.saved?' · '+new Date(g.saved).toLocaleDateString('fr-FR'):''}</span><button data-load="${n}">Reprendre</button></div>`:''}).join('')}</div>`:''}
- <span class="lbl">Profil du club (départ en Ligue 3)</span><div class="prof">${PROF.map((x,i)=>`<button data-prof="${i}" class="${setup.p===i?'on':''}"><b>${x.t}</b><span class="hint">${x.d}</span><span class="hint">Trésorerie ${money(x.cash)} · Dette ${money(x.debt)} · ${x.cap.toLocaleString('fr-FR')} places</span></button>`).join('')}</div>
- <div class="two"><div><label class="lbl" for="nm">Nom du club</label><input type="text" id="nm" maxlength="28" value="${esc(setup.name)}"></div><div><label class="lbl" for="ct">Ville</label><input type="text" id="ct" maxlength="28" value="${esc(setup.city)}"></div></div>
- ${idEditor(true)}<span class="lbl">Couleurs</span><div class="sw">${COLS.map(([a,b],i)=>`<button data-col="${i}" class="${setup.c===i?'on':''}" aria-label="Couleurs ${i+1}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('')}</div>
- <span class="lbl">Difficulté</span><div class="chips">${['Facile','Normal','Difficile'].map((l,i)=>`<button data-diff="${i}" class="${(setup.diff??1)===i?'on':''}">${l}</button>`).join('')}</div>
- <span class="lbl">Emplacement de sauvegarde</span><div class="chips">${[1,2,3].map(n=>{const g=readSlot(n);return `<button data-slot="${n}" class="${SLOT===n?'on':''}">${n}${g?' · '+esc(g.club.name):' · libre'}</button>`}).join('')}</div>${readSlot(SLOT)?'<p class="hint">Cet emplacement contient une partie : elle sera remplacée.</p>':''}
- ${dataHTML()}<div class="next" style="margin-top:26px"><button id="start" style="background:var(--c1);color:var(--c2);font-size:20px;padding:14px 28px">Prendre les commandes</button></div>
- <p class="sample">Sans base importée, tous les clubs et joueurs sont fictifs. Formats de compétition, calendrier et repères économiques calqués sur le football français 2026-2027. Partie sauvegardée dans ce navigateur.</p></div>`}
 
 function tactique(){const f=G.coach.f||'4-4-2',L=xi(),ln=LINES[f];let k=0;const ids=xiIds();
  const chip=(x,l,i,n)=>{const p=x.p,top=88-l*(78/(ln.length-1)),left=(i+1)*100/(n+1);return `<button class="pl ${x.hp||!p?'off':''}" style="top:${top}%;left:${left}%" ${p?`data-sheet="${p.id}"`:''} title="${esc(ROLES[x.sl][1])}${p?' : '+esc(p.n)+' ('+rn(p)+')':' : vide'}"><span class="sl">${x.sl}</span><span class="nt">${p?Math.round(x.e):'—'}</span><span class="nm">${p?esc(short(p.n)):'Vide'}</span><i style="width:${p?p.fit:0}%"></i></button>`};
@@ -329,11 +309,9 @@ const act=()=>{if(G.forced&&!S(G.forced))G.forced=null;clampAll();save();render(
 document.addEventListener('click',e=>{
  if(e.target.classList&&e.target.classList.contains('ov')&&(sheet||(neg&&neg.stage==='done'))){sheet=null;neg=null;render();return}
  const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset;
- if(!G&&ds.load){SLOT=+ds.load;G=load();kvSet('tribune-cur',SLOT);render();return}
- if(ds.cr){const [k,v]=ds.cr.split('|');if(G){A.choisirBlason(k,+v);act()}else{A.blasonDepart(k,+v);render()}return}
- if(G&&ds.icol){A.choisirCouleurs(+ds.icol);act();return}
- if(!G&&ds.slot){SLOT=+ds.slot;render();return}if(!G&&ds.diff){A.choisirDifficulte(+ds.diff);render();return}
- if(!G){if(b.id==='dbclear'){kvSet('tribune-db',null);DB=null;setup.st='';render()}else if(ds.prof){A.choisirProfil(+ds.prof);render()}else if(ds.col){A.couleursDepart(+ds.col);render()}else if(b.id==='start')newGame();return}
+ if(!G)return; // écran de création : src/ui/Creation.svelte
+ if(ds.cr){const [k,v]=ds.cr.split('|');A.choisirBlason(k,+v);act();return}
+ if(ds.icol){A.choisirCouleurs(+ds.icol);act();return}
  if(b.id==='lvfast'&&live){clearInterval(live.t);live.t=setInterval(()=>{live.m=Math.min(90,live.m+1);if(live.m>=90)clearInterval(live.t);liveDraw()},25);return}
  if(b.id==='lvskip'&&live){clearInterval(live.t);live.m=90;live.skip=1;liveDraw();return}
  if(b.id==='lvnext'){clearInterval(live&&live.t);live=null;liveQ.shift();render();return}
@@ -396,7 +374,7 @@ document.addEventListener('click',e=>{
  if(ds.buyst){A.racheterStade();act();return}
 });
 document.addEventListener('change',e=>{const t=e.target;
- if(!G){if(t.id==='csv'&&t.files[0])importCSV(t.files[0]);else if(/^m[012]$/.test(t.id)){A.ligueDeLaBase(+t.id[1],t.value);render()}else if(t.id==='usedb'){A.utiliserLaBase(t.checked);render()}else if(t.id==='rc')A.clubDeDepart(t.value);return}
+ if(!G)return;
  if(t.id==='ninst'&&neg){A.paiementEchelonne(t.checked);return}
  if(t.id==='motto'){A.changerDevise(t.value);act();return}
  if(t.id==='optlive'){A.matchsEnDirect(t.checked);save();return}
@@ -404,6 +382,12 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='impfile'&&t.files[0]){t.files[0].text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render()}catch(e){$('#impmsg').textContent='Fichier invalide.'}});return}
  if(t.dataset&&t.dataset.reg){if(A.envoyerRecruteur(t.dataset.reg,t.value))act()}});
 document.addEventListener('input',e=>{
- if(!G){if(e.target.id==='nm'){A.nommerClub(e.target.value);const s=document.querySelector('.top svg.crest');if(s)s.outerHTML=crestSVG({...setup.cr,c1:COLS[setup.c][0],c2:COLS[setup.c][1],ini:initials(setup.name||'FC')},80)}if(e.target.id==='ct')A.nommerVille(e.target.value);return}
+ if(!G)return;
  if(e.target.id==='pr'){A.fixerPrix(+e.target.value);$('#prv').textContent=G.price+' €';save()}});
+// Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
+const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
+ slots:()=>[1,2,3].map(n=>readSlot(n)),A,refresh:()=>render(),
+ chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
+ dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
+ shellHTML,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

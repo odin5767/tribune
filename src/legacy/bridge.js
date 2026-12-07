@@ -127,7 +127,7 @@ function buildDB(){const M=[setup.m0,setup.m1,setup.m2].filter(Boolean),keep=set
 const col=(o,...ns)=>{for(const n of ns){const v=o[n];if(v!==undefined&&v!==null&&v!=='')return v}return ''};
 const mapPos=v=>{const t=(String(v).split(/[,\s/]+/).filter(Boolean)[0]||'').toUpperCase();if(/^(GK|G|GB|GOALKEEPER|GARDIEN)$/.test(t))return 'G';if(/^(CB|LB|RB|LWB|RWB|SW|D|DC|DG|DD|DEF|DEFENDER|DÉFENSEUR)$/.test(t))return 'D';if(/^(ST|CF|LW|RW|LF|RF|A|ATT|BU|AT|FORWARD|ATTACKER|ATTAQUANT)$/.test(t))return 'A';return 'M'};
 function loadPapa(){return window.Papa?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
-function importCSV(file){const st=t=>{setup.st=t;const el=$('#dbst');if(el)el.textContent=t};st('Préparation de la lecture…');
+function importCSV(file){const st=t=>{setup.st=t;render()};st('Préparation de la lecture…');
  loadPapa().then(()=>{const rows=new Map();let maxV=-1,n=0;
   Papa.parse(file,{header:true,skipEmptyLines:true,transformHeader:h=>h.trim().toLowerCase(),
    step:r=>{const o=r.data;n++;if(n%3000===0)st(`Lecture… ${Math.round(r.meta.cursor/file.size*100)} % (${n.toLocaleString('fr-FR')} lignes)`);

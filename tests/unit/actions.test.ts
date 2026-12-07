@@ -9,7 +9,8 @@ import { loadBuilt, loadGame } from '../../scripts/legacy-vm.ts';
 // contre les gestionnaires actuels de ui.js (qui passent par les actions nommées de src/actions.ts) sur le jeu assemblé.
 // Mêmes clics simulés, même graine, sur des parties réelles → même partie, même négociation, même fiche ouverte.
 const handlers = (file: string, src: string) => {
-  const a = src.indexOf("document.addEventListener('click'"), b = src.lastIndexOf('G=load();render();');
+  // jusqu'à l'objet donné aux composants Svelte (const UI) ou, dans la copie figée, jusqu'au démarrage
+  const a = src.indexOf("document.addEventListener('click'"), u = src.indexOf('\nconst UI='), b = u > a ? u : src.lastIndexOf('G=load();render();');
   if (a < 0) throw new Error(`${file} : gestionnaires introuvables`);
   return src.slice(a, b < a ? undefined : b);
 };
@@ -114,6 +115,15 @@ describe('Boutons de l’interface (actions nommées) : identiques à l’origin
   });
 });
 
+// Le nouvel écran (src/ui/Creation.svelte) : chaque événement → l'action nommée qu'il appelle (même correspondance que le composant)
+const CREATION = (t: string, tg: any): string => {
+  const ds = tg.dataset || {};
+  if (t === 'click') return ds.prof ? `A.choisirProfil(${+ds.prof})` : ds.col ? `A.couleursDepart(${+ds.col})` : ds.diff ? `A.choisirDifficulte(${+ds.diff})`
+    : ds.cr ? `A.blasonDepart(${JSON.stringify(ds.cr.split('|')[0])},${+ds.cr.split('|')[1]})` : tg.id === 'start' ? 'newGame()' : '';
+  if (t === 'input') return tg.id === 'nm' ? `A.nommerClub(${JSON.stringify(tg.value)})` : `A.nommerVille(${JSON.stringify(tg.value)})`;
+  return /^m[012]$/.test(tg.id) ? `A.ligueDeLaBase(${+tg.id[1]},${JSON.stringify(tg.value)})` : tg.id === 'usedb' ? `A.utiliserLaBase(${!!tg.checked})` : `A.clubDeDepart(${JSON.stringify(tg.value)})`;
+};
+
 describe('Écran de création de partie (actions nommées) : identique à l’original', () => {
   const SETUP = { p: 0, c: 0, name: 'FC Valcourt', city: 'Valcourt', use: true, cr: { sh: 0, pat: 1, sym: 0, jp: 1 }, motto: '' };
   const EVS: Ev[][] = [
@@ -128,7 +138,7 @@ describe('Écran de création de partie (actions nommées) : identique à l’or
     EVS.forEach((evs, k) => {
       const run = (x: Game) => { x.setG(null); x.setRandom(srng(900 + k)); x.L.__setup(plain(SETUP));
         const out: unknown[] = [];
-        for (const [t, tg] of evs) { x.L.__ui(t, plain(tg)); out.push(x.L.__setup(), strip(x.getG())); }
+        for (const [t, tg] of evs) { if (x === OLD) x.L.__ui(t, plain(tg)); else x.L.__prep(CREATION(t, tg)); out.push(x.L.__setup(), strip(x.getG())); }
         return out; };
       const a = run(OLD), b = run(NEW);
       expect(b, `scénario ${k}`).toEqual(a);

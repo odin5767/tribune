@@ -1,18 +1,20 @@
 // Assemble le jeu jouable en un seul fichier : dist/index.html. Ordre : données (data/*.json), portage TypeScript
-// (src/browser.ts, assemblé par bundle.mjs), jonction (src/legacy/bridge.js), puis l'interface (visuals.js, ui.js).
+// (src/browser.ts, assemblé par bundle.mjs), interface Svelte (src/ui/, assemblée par svelte.mjs), jonction (src/legacy/bridge.js),
+// puis l'ancienne interface (visuals.js, ui.js).
 // L'ancienne logique (core.js, engine.js, sim.js, season.js, events.js) n'est plus dans le jeu : elle sert de référence aux tests.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { dataPrelude } from './data.mjs';
 import { bundle } from './bundle.mjs';
+import { svelteBundle } from './svelte.mjs';
 const D = new URL('../src/legacy/', import.meta.url);
 const read = f => readFileSync(new URL(f, D), 'utf8');
 // Ordre important : chaque fichier utilise les fonctions des précédents
 export const ORDER = ['bridge.js', 'visuals.js', 'ui.js'];
-export function build({ expose = false } = {}) {
+export async function build({ expose = false } = {}) {
   // Les données d'abord : core.js et la suite utilisent DIV, FS, STYL…
-  const js = dataPrelude() + bundle() + ORDER.map(f => read(f) + '\n').join('');
-  const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};window.__kv=k=>kvGet(k);\n' : '';
+  const js = dataPrelude() + bundle() + await svelteBundle() + ORDER.map(f => read(f) + '\n').join('');
+  const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};window.__kv=k=>kvGet(k);window.__setup=()=>setup;window.__render=()=>render();\n' : '';
   const html = read('head.html') + read('extra.css') + '<script>\n{\n' + js + hook + '}\n</script>\n</body>\n</html>\n';
   new Function(js); // vérification de syntaxe : lève une erreur si un fichier est cassé
   return html;
@@ -20,7 +22,7 @@ export function build({ expose = false } = {}) {
 // Lancé directement (node scripts/build.mjs) ? pathToFileURL gère Windows (\ et accents dans le chemin)
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
-  writeFileSync(new URL('../dist/index.html', import.meta.url), build());
-  writeFileSync(new URL('../dist/test.html', import.meta.url), build({ expose: true }));
+  writeFileSync(new URL('../dist/index.html', import.meta.url), await build());
+  writeFileSync(new URL('../dist/test.html', import.meta.url), await build({ expose: true }));
   console.log('OK  dist/index.html (jeu)  +  dist/test.html (version de test)');
 }

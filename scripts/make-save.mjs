@@ -10,7 +10,7 @@ import { build } from './build.mjs';
 const name = process.argv[2], WEEK = +(process.argv[3] || 10);
 if (!name) { console.log('Usage : node scripts/make-save.mjs <nom> [journée]'); process.exit(1); }
 mkdirSync('dist', { recursive: true });
-writeFileSync('dist/test.html', build({ expose: true }));
+writeFileSync('dist/test.html', await build({ expose: true }));
 
 const fresh = async p => { await p.evaluate(() => new Promise(r => { localStorage.clear(); const q = indexedDB.deleteDatabase('tribune'); q.onsuccess = q.onerror = q.onblocked = () => r(); })); await p.reload(); await p.waitForSelector('#start, #go, [data-load]'); };
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
