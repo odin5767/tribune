@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau','finances','club','mercato','stade','sponsors'];
+const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
@@ -401,5 +401,5 @@ const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},ge
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{flt:()=>flt,mflt:()=>mflt,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{flt:()=>flt,mflt:()=>mflt,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

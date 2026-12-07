@@ -51,6 +51,11 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'tactique') { const txt = main.textContent, b = main.querySelector('.stybox .r b');
+    return { diff, seen: [txt.includes('Grand tacticien') ? 'grand-tacticien' : txt.includes('Tacticien :') ? 'tacticien' : 'fidèle',
+      b.classList.contains('ok') ? 'style-ok' : b.classList.contains('ko') ? 'style-ko' : 'style-moyen', txt.includes('lui convient') && 'convient', txt.includes('s’y prête mal') && 'prête-mal',
+      txt.includes('Postes mal couverts') && 'trous', txt.includes('(vide)') && 'vide', txt.includes('Aucun remplaçant') && 'sans-remplaçant',
+      /Blessé/.test(txt) && 'remplaçant-blessé', /Suspendu/.test(txt) && 'remplaçant-suspendu', 'f-' + G.coach.f].filter(Boolean).map(x => 'tactique:' + x) }; }
   if (tab === 'sponsors') { const txt = main.textContent, S_ = G.spons;
     return { diff, seen: [txt.includes('Libre') ? 'libre' : 'tout-signé', /Image risquée(?! :)/.test(txt) && 'risque-contrat', txt.includes('Image risquée :') && 'risque-offre',
       txt.includes('Plus aucune offre') && 'sans-offre', txt.includes('Concurrence déjà sollicitée') && 'concurrence-faite', txt.includes('Faire jouer la concurrence') && 'concurrence-possible',
@@ -76,7 +81,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -231,6 +236,46 @@ const cc = await page.$('main .panel:nth-of-type(3) .next button');
 if (cc) await cc.click();
 if (cc && await page.evaluate(() => { const S_ = window.__G().spons; return !!S_.comp.manche && !S_.comp.maillot; })) seen.add('clic-concurrence'); else problems.push('Faire jouer la concurrence : mauvais emplacement');
 await check('après mise en concurrence', 'sponsors');
+// Tactique : chaque système avec chaque style (trois profils d'entraîneur tour à tour), remplaçants blessé et suspendu, onze
+// incomplet sans remplaçant ; puis les clics (un joueur du terrain, un remplaçant : leur fiche s'ouvre)
+await clearOv();
+const FOOT = JSON.parse(readFileSync('data/football.json', 'utf8'));
+await prep('window.__tq=[...G.sq];window.__tc={...G.coach}');
+let tq = 0;
+for (const f of Object.keys(FOOT.FS)) for (const s of Object.keys(FOOT.STYL)) {
+  await prep(`G.coach.f=${JSON.stringify(f)};G.coach.sty=${JSON.stringify(s)};G.coach.ps=null;G.coach.tac=${[40, 60, 80][tq++ % 3]}`);
+  await check(`tactique forcée (${f}, ${s})`, 'tactique');
+}
+for (const [nom, code] of [['remplaçants blessé et suspendu', 'G.coach={...window.__tc};const q=[...G.sq].sort((a,b)=>a.r-b.r);q[0].inj=2;q[1].sus=1'],
+  ['onze incomplet, sans remplaçant', 'G.sq=G.sq.filter(p=>p.pos!=="G").slice(0,9).map(p=>({...p,inj:0,sus:0}))']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`tactique forcée (${nom})`, 'tactique');
+}
+// seuils : tactique de l'entraîneur 57/58 et 71/72 ; adéquation au style juste au-dessus de +0,15 et juste sous −0,15
+// (attributs de tous les joueurs décalés d'un même écart, cherché par dichotomie sur la couleur de l'ancien écran)
+await prep('G.sq=window.__tq;G.coach={...window.__tc}');
+for (const t of [57, 58, 71, 72]) { await prep(`G.coach.tac=${t}`); seen.add('tactique-tac-' + t); await check(`tactique (entraîneur ${t} en tactique)`, 'tactique'); }
+for (const want of ['ok', 'ko']) {
+  const got = await page.evaluate(want => {
+    const G = window.__G(), o0 = window.__o0 = G.sq.map(p => [...(p.o || [])]);
+    const cls = d => { G.sq.forEach((p, i) => { if (p.o) p.o = o0[i].map(v => v + d); }); return (/<b class="(ok|ko|)">\d+\/100/.exec(window.__legacy.tactique()) || [])[1]; };
+    let lo = -80, hi = 80;
+    for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (want === 'ok' ? cls(m) === 'ok' : cls(m) !== 'ko') hi = m; else lo = m; }
+    const r = cls(want === 'ok' ? hi : lo); window.__render(); return r;
+  }, want);
+  seen.add('tactique-seuil-' + got); await check(`tactique (adéquation au seuil ${want})`, 'tactique');
+  await page.evaluate(() => { window.__G().sq.forEach((p, i) => { if (p.o) p.o = window.__o0[i]; }); });
+}
+await prep('G.sq=window.__tq;G.coach={...window.__tc}');
+await clearOv(); await page.click('[data-tab="tactique"]');
+for (const [nom, sel, name] of [['terrain', '.pitch .pl:not(.off)', b => b.title.split(' : ')[1].split(' (')[0]], ['remplaçant', '.tgrid .lnk', b => b.textContent]]) {
+  const h = await page.$$(sel), el = h[h.length - 1];
+  if (!el) { problems.push(`Tactique : pas de bouton ${nom}`); continue; }
+  const n = await el.evaluate(name);
+  await el.click();
+  if (await page.evaluate(n => (document.querySelector('.ov')?.textContent || '').includes(n), n)) seen.add('clic-tactique-' + nom); else problems.push(`Tactique : la fiche de ${n} ne s’ouvre pas (${nom})`);
+  await clearOv(); await page.click('[data-tab="tactique"]');
+}
+await check('après les fiches', 'tactique');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -239,6 +284,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['ouvert', 'fermé', 'libres', 'aucun-libre', 'dncg', 'étranger', 'intéressé', 'réticent', 'négocier-désactivé', 'négocier-actif'].map(x => 'mercato:' + x),
   ...['licence-ok', 'licence-ko', 'chantiers', 'complet', 'une-journée', 'travaux', 'toit', 'couverte', 'découverte', 'niveau-max', 'propriétaire', 'loyer', 'rachat-possible', 'rachat-impossible'].map(x => 'stade:' + x),
   ...['libre', 'tout-signé', 'risque-contrat', 'risque-offre', 'sans-offre', 'concurrence-faite', 'concurrence-possible', 'part-boutique', 'prime-victoire', 'prime-montée', 'une-saison', 'maillot-signé'].map(x => 'sponsors:' + x),
+  ...['grand-tacticien', 'tacticien', 'fidèle', 'style-ok', 'style-ko', 'style-moyen', 'convient', 'prête-mal', 'trous', 'vide', 'sans-remplaçant', 'remplaçant-blessé', 'remplaçant-suspendu',
+    ...Object.keys(JSON.parse(readFileSync('data/football.json', 'utf8')).FS).map(f => 'f-' + f)].map(x => 'tactique:' + x), 'clic-tactique-terrain', 'clic-tactique-remplaçant', 'tactique-tac-57', 'tactique-tac-58', 'tactique-tac-71', 'tactique-tac-72', 'tactique-seuil-ok', 'tactique-seuil-ko',
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
 for (const s of need) if (!seen.has(s)) problems.push(`situation jamais vue : ${s}`);

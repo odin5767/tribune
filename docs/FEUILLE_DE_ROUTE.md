@@ -66,7 +66,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Mercato (`src/ui/Mercato.svelte` : marché, joueurs libres, filtre, intérêt du joueur, Négocier), même test
   - [x] Stade (`src/ui/Stade.svelte` : tribunes, licence club, chantiers, équipements, propriété), même test
   - [x] Sponsors (`src/ui/Sponsors.svelte` : maillot, contrats, partenaires locaux, offres, concurrence), même test
-  - [ ] Les autres écrans, un par un (Tactique, Identité…), puis le cadre (en-tête, menu, jauges)
+  - [x] Tactique (`src/ui/Tactique.svelte` : système, style, adéquation, terrain, remplaçants), même test
+  - [ ] Les autres écrans, un par un (Identité, Recherche…), puis le cadre (en-tête, menu, jauges)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la
