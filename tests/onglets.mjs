@@ -21,7 +21,7 @@ await page.evaluate(seed => T.setRandom(T.srng(seed)), SEED);
 
 /** Affiche l'onglet et le compare à son ancienne fonction ; renvoie la première différence ('' si identiques) et ce qui était montré */
 const compare = tab => page.evaluate(tab => {
-  window.__legacy.tab(tab); window.__render();
+  window.__legacy.tab(tab); window.__render(); window.__render();
   const canon = root => {
     const out = [];
     const walk = n => {
@@ -29,7 +29,7 @@ const compare = tab => page.evaluate(tab => {
         if (c.nodeType === 3) { out.push('#' + c.textContent); continue; }
         if (c.nodeType !== 1) continue;
         const at = [...c.attributes].filter(a => !(a.name === 'class' && !a.value) && a.name !== 'checked' && a.name !== 'disabled' && !(a.name === 'value' && c.tagName === 'INPUT')
-          && !(a.name === 'data-tab' && c.matches('.alerts button'))).map(a => a.name === 'style' ? `style=${c.style.cssText}` : `${a.name}=${a.value}`).sort();
+          && !(a.name.startsWith('data-') && c.tagName === 'BUTTON') && a.name !== 'data-l').map(a => a.name === 'style' ? `style=${c.style.cssText}` : `${a.name}=${a.value}`).sort();
         // style : tel que le lit le navigateur (« color:red » et « color: red; » sont le même style)
         if (c.tagName === 'INPUT') at.push('checked:' + c.checked, 'value:' + c.value);
         if (c.tagName === 'BUTTON') at.push('disabled:' + c.disabled);
@@ -48,12 +48,18 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'club') { const q = sel => main.querySelector(sel) ? 1 : 0, txt = main.textContent;
+    return { diff, seen: [q('.warn') && 'trous', main.querySelector('svg.spark') && 'courbe', txt.includes('Prolonger') && 'prolonger', txt.includes('Prêter') && 'prêter', G.sq.some(p => p.age === 23 && !p.loan) && txt.includes('Prêter') && 'mercato-prêt-23',
+      txt.includes('Blessé ') && 'blessé', txt.includes('Suspendu') && 'suspendu', txt.includes('En vente') && 'en-vente', txt.includes('Imposé') && 'imposé',
+      txt.includes('Fin de contrat') && 'fin-contrat', txt.includes('International') && 'international', /Prêtés/.test(txt) && 'prêtés', txt.includes('Renvoyer') && 'joueur-prêté',
+      q('button.ghost[disabled]') && 'effectif-court', G.cands && 'candidats', G.coach.st.startsWith('Intérim') && 'intérim', G.coach.ps && G.coach.ps !== G.coach.sty && 'style-adapté',
+      txt.includes('Buteur') && 'buteur', txt.includes('Meilleure moyenne') && 'moyenne'].filter(Boolean).map(x => 'effectif:' + x) }; }
   if (tab === 'finances') return { diff, seen: [G.fin.length ? 'historique' : '', (G.sea?.cash || []).length > 1 ? 'courbe' : 'sans-courbe', G.abo ? 'abonnés' : '',
     G.debt > 0 ? 'dette' : 'sans-dette', main.querySelector('#repay:not([disabled])') ? 'remboursable' : '', G.capRaise ? 'capital-levé' : '', G.dncg ? 'dncg' : '', G.inf && !G.inf.own ? 'loyer' : 'propriétaire'].filter(Boolean).map(x => 'finances:' + x) };
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances'];
+const TABS = ['bureau', 'finances', 'club'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -70,7 +76,7 @@ for (let i = 0; i < 900; i++) {
   if (await page.evaluate(() => window.__G()?.season > 1 && window.__G()?.week > 3)) { stop = 'saison suivante commencée'; break; }
 }
 // Situations rares, forcées : date de coupe, soirée européenne, fin de saison, au-delà du calendrier
-for (const t of ['C', 'E', 'END', 'après']) {
+for (const t of ['C', 'E', 'P', 'END', 'après']) {
   const ok = await page.evaluate(t => { const G = window.__G(); if (!G) return false; G.modal = null;
     const i = t === 'après' ? G.cal.length : G.cal.findIndex(x => x.t === t); if (i < 0) return false;
     G.pending = []; G.ci = i; return true; }, t);
@@ -79,23 +85,25 @@ for (const t of ['C', 'E', 'END', 'après']) {
   for (const tab of TABS) await check(`situation forcée ${t}`, tab);
 }
 // Finances : situations forcées, puis les boutons et le prix du billet, cliqués dans l'onglet Svelte
+/** Ferme ce qui recouvre l'écran (match en direct, fenêtre de fin de saison, fiche, négociation) */
+const clearOv = async () => { for (let k = 0; k < 40 && await page.$('.ov'); k++) await page.evaluate(order => { for (const s of order) { const el = document.querySelector(s); if (el && !el.disabled) { el.click(); return; } } const G = window.__G(); G.modal = null; window.__render(); }, ['#lvskip:not([hidden])', '#lvnext:not([hidden])', '#ok', '#nclose', '#closeSheet', '#cmpclose', '#clubclose', '#celebok', '#tutook']); };
 const prep = code => page.evaluate(code => { const G = window.__G(); new Function('G', code)(G); window.__render(); }, code);
 for (const [nom, code] of [['sans dette, DNCG, capital levé', 'G.debt=0;G.capRaise=1;G.dncg={ban:1,cap:2e6}'], ['propriétaire, sans abonnés', 'G.inf.own=true;G.abo=null;G.debt=1.2e6;G.cash=3e6'], ['début de saison, sans courbe', 'G.sea.cash=[G.cash]'],
   ['recruteurs salariés', 'G.scouts=[{id:"sc1",n:"Recruteur",sal:180000,lv:3,reg:null,wk:0},{id:"sc2",n:"Recruteur 2",sal:95000,lv:2,reg:null,wk:0}]']]) {
   await prep(code); seen.add('forcé-' + nom); await check(`finances forcées (${nom})`, 'finances');
 }
-// Masse salariale chargée / produits autour du seuil de 80 % (rouge au-delà) : on ajuste les recettes de sponsors
+// Masse salariale chargée / produits autour du seuil de 80 % (rouge au-delà) : on ajuste le salaire de l'entraîneur
 for (const target of [79, 81, 84, 86]) {
   const got = await page.evaluate(target => {
     const G = window.__G(), ratio = () => +(/Masse salariale chargée \/ produits<\/span><span class="r[^"]*">(-?\d+) %/.exec(window.__legacy.finances()) || [])[1];
-    let lo = 0, hi = 1e9;
-    for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; G.sponsor = m; if (ratio() > target) lo = m; else hi = m; }
-    G.sponsor = hi; window.__render(); return ratio();
+    const sal = G.coach.sal; let lo = 0, hi = 1e9;
+    for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; G.coach.sal = m; if (ratio() < target) lo = m; else hi = m; }
+    G.coach.sal = hi; window.__render(); const r = ratio(); return r;
   }, target);
   seen.add('ratio-' + got); await check(`ratio ${got} %`, 'finances');
 }
 await page.evaluate(() => { window.__G().capRaise = 0; window.__render(); });
-await page.click('[data-tab="finances"]');
+await clearOv(); await page.click('[data-tab="finances"]');
 for (const [nom, act] of [['#loan', () => page.click('#loan')], ['#repay', () => page.click('#repay')], ['#capr', () => page.click('#capr')],
   ['prix', () => page.$eval('#pr', el => { el.value = '27'; el.dispatchEvent(new Event('input', { bubbles: true })); })]]) {
   const before = await page.evaluate(() => { const G = window.__G(); return { cash: G.cash, debt: G.debt, price: G.price, cap: !!G.capRaise }; });
@@ -105,10 +113,54 @@ for (const [nom, act] of [['#loan', () => page.click('#loan')], ['#repay', () =>
   if (!changed) problems.push(`bouton ${nom} sans effet : ${JSON.stringify([before, after])}`); else seen.add('clic-' + nom);
   await check(`après ${nom}`, 'finances');
 }
+// Effectif : filtres par ligne, statuts rares forcés, puis les boutons cliqués dans l'onglet Svelte
+for (const k of ['G', 'D', 'M', 'A', 'all']) { await page.evaluate(k => window.__legacy.flt(k), k); seen.add('filtre-' + k); await check(`filtre ${k}`, 'club'); }
+for (const [nom, code] of [
+  ['statuts', 'const q=G.sq;q[0].inj=3;q[1].sus=1;q[2].tl=1;q[3].ct=1;G.forced=q[4].id;q[5].loan=1;q[6].r=72'],
+  // meilleure moyenne : 5 matchs minimum (4 matchs à 9,5 ne comptent pas)
+  ['moyennes', 'const q=[...G.sq].sort((a,b)=>a.r-b.r);q[0].mj=4;q[0].nt=38;q[1].mj=5;q[1].nt=45'],
+  // mercato ouvert : prêt possible jusqu'à 23 ans pour un remplaçant
+  ['mercato ouvert, prêts', 'const hd=()=>document.querySelector("header").textContent.includes("Mercato ouvert");for(let i=0;i<G.cal.length;i++){G.ci=i;window.__render();if(hd())break}'
+    + ';const q=[...G.sq].sort((a,b)=>a.r-b.r);q[0].age=23;q[1].age=24;q[2].age=22;q[0].loan=0;q[1].loan=0'],
+  ['intérim, candidats', 'G.coach.st="Intérim (adjoint)";G.cands=null'],
+  ['effectif court', 'window.__sq=G.sq;G.sq=G.sq.slice(0,16)']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`effectif forcé (${nom})`, 'club');
+  if (nom === 'intérim, candidats') {
+    await clearOv(); await page.click('[data-tab="club"]'); await page.click('#cands'); seen.add('clic-#cands');
+    await check('candidats affichés', 'club');
+    const before = await page.evaluate(() => window.__G().coach.n);
+    await page.click('.pc button'); if (await page.evaluate(b => window.__G().coach.n !== b && !window.__G().cands, before)) seen.add('clic-engager'); else problems.push('Engager : entraîneur inchangé');
+    await check('après engagement', 'club');
+  }
+}
+// Boutons de la liste : filtre, fiche du joueur, prolonger, prêter, libérer (sur un effectif complet rechargé)
+// effectif complet (en début de saison, les fins de contrat ont pu le vider sous 16 joueurs : « Libérer » serait désactivé)
+await page.evaluate(() => { const G = window.__G(); G.sq = window.__sq; for (let k = 0; G.sq.length < 20; k++) G.sq.push({ ...G.sq[k], id: 'copie' + k, n: 'Copie ' + G.sq[k].n }); window.__render(); });
+await clearOv(); await page.click('[data-tab="club"]');
+await page.click('.chips button:nth-child(3)'); if (await page.evaluate(() => [...document.querySelectorAll('table.sq tbody tr')].length) > 0) seen.add('clic-filtre');
+await check('après filtre', 'club');
+await page.click('.chips button:nth-child(1)');
+await page.click('table.sq .lnk'); if (await page.evaluate(() => !!document.querySelector('.ov'))) seen.add('clic-fiche'); else problems.push('le nom du joueur n’ouvre pas sa fiche');
+await page.evaluate(() => { document.querySelector('#closeSheet')?.click(); });
+const btnText = t => page.evaluateHandle(t => [...document.querySelectorAll('table.sq button')].find(b => b.textContent === t && !b.disabled) || null, t);
+for (const [t, ok] of [['Prolonger', () => page.evaluate(() => !!document.querySelector('.ov'))], ['Prêter', () => page.evaluate(() => /Prêtés/.test(document.querySelector('main').textContent))],
+  ['Libérer', null]]) {
+  const cash0 = await page.evaluate(() => window.__G().cash);
+  const h = await btnText(t), el = h.asElement(); if (!el) continue;
+  const n0 = await page.evaluate(() => window.__G().sq.length);
+  await el.click();
+  // libérer : un joueur de moins et une indemnité payée (la moitié des salaires restants), pas un prêt
+  const good = ok ? await ok() : await page.evaluate(([n0, cash0]) => window.__G().sq.length === n0 - 1 && window.__G().cash < cash0, [n0, cash0]);
+  if (good) seen.add('clic-' + t); else problems.push(`bouton ${t} sans effet`);
+  await page.evaluate(() => { document.querySelector('#nclose')?.click(); document.querySelector('#closeSheet')?.click(); });
+  await check(`après ${t}`, 'club');
+}
 await browser.close();
-const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'P', 'forcé-C', 'forcé-END', 'forcé-après',
+const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
-  'clic-#loan', 'clic-#repay', 'clic-#capr', 'clic-prix'];
+  'clic-#loan', 'clic-#repay', 'clic-#capr', 'clic-prix',
+  ...['trous', 'courbe', 'prolonger', 'blessé', 'suspendu', 'en-vente', 'imposé', 'fin-contrat', 'international', 'joueur-prêté', 'effectif-court', 'candidats', 'prêter', 'mercato-prêt-23', 'intérim', 'buteur', 'moyenne'].map(x => 'effectif:' + x),
+  'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
 for (const s of need) if (!seen.has(s)) problems.push(`situation jamais vue : ${s}`);
 if (errors.length) problems.push('erreurs : ' + errors.join(' | '));
 if (n < 100) problems.push(`trop peu de comparaisons (${n})`);

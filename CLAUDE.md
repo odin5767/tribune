@@ -64,7 +64,7 @@ supporters, actionnaires, DNCG.
   création) ; sinon le cadre, dont les morceaux encore en HTML viennent de `shell()` dans ui.js (en-tête, menu, jauges,
   onglet, classement, fenêtres ; recréés entièrement à chaque `render()`, comme l'ancien `innerHTML`). Un onglet passé en
   Svelte est listé dans `SVT` (ui.js) : `shell()` laisse sa place vide et App.svelte y met le composant (`Bureau.svelte`,
-  `Finances.svelte`).
+  `Finances.svelte`, `Effectif.svelte` pour l'onglet `club`).
   Pour passer un onglet : garder l'ancienne fonction comme référence, écrire le composant, un test qui compare leurs HTML
   au fil d'une saison (l'ajouter à `TABS` dans `tests/onglets.mjs`, avec ses situations à couvrir et ses boutons), fausser
   le composant pour vérifier que le test le voit, puis retirer l'ancienne fonction quand l'écran est validé. `render()` appelle `SV.draw` : `ui.ver` augmente (`state.svelte.js`) et l'affichage est redessiné tout de
@@ -73,7 +73,9 @@ supporters, actionnaires, DNCG.
   modifié sur place garde la même identité, Svelte ne verrait pas le changement (`{@const x = G.last}` resterait figé).
   Les composants reçoivent de ui.js l'objet `UI` (type `Ctx` de `src/ui/main.ts`) : état en lecture, actions `A`,
   gestes de l'interface (emplacement, base, lancement ; objet `UIA` de ui.js : Bureau `go`, `choose`, `nextDossier`, `setLive`,
-  `goTab` ; Finances `emprunter`, `rembourser`, `augmenterCapital`, `fixerPrix`). Ils gèrent leurs propres clics : ui.js ne lit plus leurs `data-…` (gardés pour les tests).
+  `goTab` ; Finances `emprunter`, `rembourser`, `augmenterCapital`, `fixerPrix` ; Effectif `openSheet`,
+  `setFlt`, `renew`, `lend`, `release`, `proposeCoaches`, `hireCoach`, aussi appelés par les anciens gestionnaires de clics :
+  une seule version de chaque geste). Aides de l'ancien code : `ctx.F` (économie), `ctx.H` (joueurs, onze, entraîneurs). Ils gèrent leurs propres clics : ui.js ne lit plus leurs `data-…` (gardés pour les tests).
 - `src/legacy/ui.js` : les écrans pas encore en Svelte, le match en direct, gestion des clics. Un bouton qui modifie la partie appelle
   une **action nommée** de `src/actions.ts` (via l'objet `A` de bridge.js : `A.signerSponsor(k, id)`, `A.emprunter()`…),
   puis `act()` (bornes, sauvegarde, affichage). ui.js n'écrit directement que l'état de l'écran (onglet, fiche, tri,

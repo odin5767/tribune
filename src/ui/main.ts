@@ -26,6 +26,10 @@ export interface Ctx {
   // Gestes (mêmes effets que les anciens gestionnaires de clics)
   goTab(k: string): void; go(): void; choose(i: number): void; nextDossier(): void; setLive(on: boolean): void;
   emprunter(): void; rembourser(): void; augmenterCapital(): void; fixerPrix(p: number): void;
+  openSheet(id: string, cid?: string | null): void; setFlt(k: string): void; renew(id: string): void; lend(id: string): void; release(id: string): void;
+  proposeCoaches(): void; hireCoach(i: number): void;
+  /** Aides de l'ancien code pour l'Effectif (joueurs, onze, entraîneurs) et filtre affiché (flt) */
+  H: Record<string, any>;
   /** Calculs économiques de la partie (bridge.js) et taux de charges patronales */
   F: { eqShare(): number; rent(): number; medSal(): number; scoutSal(): number; acadCost(): number; wageBill(): number; infUpkeep(): number; CH: number };
   // Calculs et dessins de l'ancien code (lecture seule)
