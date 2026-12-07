@@ -5,31 +5,53 @@ import { FORMATIONS, FS, ROLES, STC, STYL, STYLES } from '../data/football.ts';
 import { atv, fit } from './players.ts';
 import { cl, pick } from '../util/random.ts';
 
-/**
- * Meilleur onze pour un système : chaque joueur disponible est essayé sur chaque case,
- * puis les meilleures paires (note − pénalité hors poste) sont retenues.
- * me = notre club : la forme physique et le moral comptent, et forced (joueur imposé) passe en priorité.
- */
-export function bestXI(sq: Player[], f: Formation | string, me = false, forced: string | null = null): XISlot[] {
-  const SL = (FS[f as Formation] || FS['4-4-2']).flat();
+/** Effectif préparé pour bestXI : joueurs disponibles, score de base et adéquation par poste (calculée une fois) */
+interface Pool { h: Player[]; base: number[]; fits: Map<Role, number>[] }
+function pool(sq: Player[], me: boolean, forced: string | null): Pool {
   const h = sq.filter(p => !p.inj && !p.sus && !p.lo);
+  const base = h.map(p => p.r - (me ? Math.max(0, 85 - (p.fit ?? 100)) / 2.5 : 0) + (me && forced === p.id ? 50 : 0));
+  return { h, base, fits: h.map(() => new Map()) };
+}
+const fitIn = (P: Pool, k: number, sl: Role): number => {
+  let f = P.fits[k].get(sl);
+  if (f === undefined) P.fits[k].set(sl, f = fit(P.h[k], sl));
+  return f;
+};
+/**
+ * Affectation : chaque joueur essayé sur chaque case (note − pénalité hors poste), puis les meilleures paires retenues.
+ * L'original trie toutes les paires (tri stable : à score égal, la paire de plus petit numéro joueur × case d'abord) et
+ * les prend dans l'ordre si la case et le joueur sont libres. Même résultat, plus vite : à chaque tour, la meilleure
+ * paire encore possible (à égalité, le plus petit numéro). Si un score n'est pas un nombre (NaN), le tri de
+ * l'original est gardé tel quel, car l'ordre n'y est plus défini que par l'algorithme de tri.
+ */
+function assign(P: Pool, f: Formation | string, me: boolean): XISlot[] {
+  const SL = (FS[f as Formation] || FS['4-4-2']).flat(), m = SL.length, n = P.h.length;
   const L: XISlot[] = SL.map(sl => ({ sl, pos: ROLES[sl][0], p: null, fit: 0, off: 0, e: 35 }));
-  const used = new Set<string>();
-  const score = (p: Player) => p.r - (me ? Math.max(0, 85 - (p.fit ?? 100)) / 2.5 : 0) + (me && forced === p.id ? 50 : 0);
-  const pr: [number, number, Player][] = [];
-  h.forEach(p => {
-    // Adéquation retenue par poste : deux cases DC donnent forcément le même résultat
-    const b = score(p), fc: Partial<Record<Role, number>> = {};
-    L.forEach((x, i) => {
-      const f = (fc[x.sl] ??= fit(p, x.sl));
-      pr.push([b - (1 - f) * 35, i, p]);
-    });
-  });
-  pr.sort((a, b) => b[0] - a[0]);
-  for (const [, i, p] of pr) {
-    if (L[i].p || used.has(p.id)) continue;
-    L[i].p = p;
-    used.add(p.id);
+  const N = n * m, sc = new Float64Array(N);
+  let nan = false;
+  for (let k = 0; k < n; k++) for (let i = 0; i < m; i++) {
+    const v = sc[k * m + i] = P.base[k] - (1 - fitIn(P, k, SL[i])) * 35;
+    if (v !== v) nan = true;
+  }
+  const used = new Uint8Array(n), full = new Uint8Array(m);
+  if (nan) {
+    const ord: number[] = Array.from({ length: N }, (_, j) => j);
+    ord.sort((a, b) => sc[b] - sc[a]);
+    for (const j of ord) {
+      const k = (j / m) | 0, i = j - k * m;
+      if (full[i] || used[k]) continue;
+      L[i].p = P.h[k]; full[i] = used[k] = 1;
+    }
+  } else {
+    for (let left = Math.min(n, m); left > 0; left--) {
+      let bj = -1, bv = -Infinity;
+      for (let k = 0; k < n; k++) {
+        if (used[k]) continue;
+        for (let i = 0, j = k * m; i < m; i++, j++) if (!full[i] && (sc[j] > bv || bj < 0)) { bv = sc[j]; bj = j; }
+      }
+      const k = (bj / m) | 0, i = bj - k * m;
+      L[i].p = P.h[k]; full[i] = used[k] = 1;
+    }
   }
   L.forEach(x => {
     const p = x.p;
@@ -41,6 +63,15 @@ export function bestXI(sq: Player[], f: Formation | string, me = false, forced: 
     x.e = p.r - x.off + (me ? (p.mor! - 60) / 15 - Math.max(0, 85 - p.fit!) / 4 : 0);
   });
   return L;
+}
+
+/**
+ * Meilleur onze pour un système : chaque joueur disponible est essayé sur chaque case,
+ * puis les meilleures paires (note − pénalité hors poste) sont retenues.
+ * me = notre club : la forme physique et le moral comptent, et forced (joueur imposé) passe en priorité.
+ */
+export function bestXI(sq: Player[], f: Formation | string, me = false, forced: string | null = null): XISlot[] {
+  return assign(pool(sq, me, forced), f, me);
 }
 
 /** Ce dont le calcul de style a besoin : une case de composition ou un joueur sur le terrain en match */
@@ -73,8 +104,9 @@ export const avgE = (L: XISlot[]): number => L.reduce((a, x) => a + x.e, 0) / 11
 export function chooseForm(sq: Player[], tac: number, sty?: StyleKey | string | null): Formation | null {
   if (tac < 58) return null;
   let b: Formation | null = null, bv = -1e9;
+  const P = pool(sq, false, null);   // l'adéquation de chaque joueur à chaque poste sert aux 8 systèmes
   FORMATIONS.forEach(f => {
-    const L = bestXI(sq, f, false), v = avgE(L) + (sty ? styleFit(L, sty, f) * 2.5 : 0);
+    const L = assign(P, f, false), v = avgE(L) + (sty ? styleFit(L, sty, f) * 2.5 : 0);
     if (v > bv) { bv = v; b = f; }
   });
   return b;

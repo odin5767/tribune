@@ -13,7 +13,13 @@ export const esc = (s: unknown): string =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 /** Date courte : « 12 sept. » */
-export const fmtDs = (t: number | string): string => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const DS = new Map<number | string, string>();   // mise en forme coûteuse, peu de dates différentes
+const DSF = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });   // = toLocaleDateString('fr-FR', …)
+export const fmtDs = (t: number | string): string => {
+  let s = DS.get(t);
+  if (s === undefined) DS.set(t, s = DSF.format(new Date(t)));
+  return s;
+};
 
 /** Ajoute une ligne datée au journal du club (« Été » hors calendrier), 80 lignes au plus */
 export function log(g: GameState, t: string): void {

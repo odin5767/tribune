@@ -41,8 +41,11 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [x] Le banc d'équilibrage tourne directement en Node, sans navigateur (`npm run balance`, graine reproductible)
   - [x] Plus rapide : `atv` ne calcule que l'attribut demandé, `bestXI` ne recalcule plus `fit` pour chaque
     case (empreintes identiques) ; `--jobs 8` lance 8 mondes en parallèle. 500 saisons ≈ 50 s sur 8 cœurs.
-  - [ ] « Quelques secondes » pour 500 saisons : pas atteint. Le reste du temps est surtout dans `bestXI`,
-    appelé 8 fois par club à chaque mercato (`chooseForm`). À revoir quand la saison sera portée en TypeScript.
+  - [x] Portage plus rapide, résultats identiques (empreintes et banc) : `bestXI` choisit la meilleure paire joueur × case
+    tour par tour au lieu de trier toutes les paires, et `chooseForm` calcule une fois l'adéquation de chaque joueur pour
+    les 8 systèmes ; dates du journal mises en mémoire. 30 saisons : 7,4 s → 2,3 s ; banc 8 × 50 saisons : 43 s → 24 s.
+  - [ ] « Quelques secondes » pour 500 saisons : pas atteint (≈ 0,15 s par saison et par monde). Le temps restant est
+    réparti (moteur de match et attributs `atv`, `rl`/`fit`, `aiFill`) : plus de gros morceau évident.
 - [x] Le jeu tourne sur le portage : `scripts/bundle.mjs` assemble le TypeScript (sans outil de plus) et
   `src/legacy/bridge.js` le relie à l'interface (ui.js inchangée). Empreintes, banc et parties complètes identiques à l'original
 - [ ] L'ancienne logique (`core.js`, `engine.js`, `sim.js`, `season.js`, `events.js`) n'est plus dans le jeu mais reste

@@ -21,6 +21,24 @@ describe('Composition : identique à l’original', () => {
     expect(b).toEqual(a);
     expect(b[0].some((x: any) => x.p?.id === forced)).toBe(true);
   });
+  it('bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN)', () => {
+    // L'ordre des égalités décide du onze : notes et postes très répétés, effectifs courts, joueurs sans note
+    for (let s = 1; s <= 120; s++) {
+      const A = save(), B = save();
+      const shape = (sq: any[]) => {
+        sq.forEach((p, k) => { p.r = 60 + (k * s) % 3; p.fit = 80 + (k % 2) * 10; p.mor = 60; if (s % 4 === 0) { p.ro = ['DC', 'MC', 'BU', 'GB'][k % 4]; p.pos = ['D', 'M', 'A', 'G'][k % 4]; p.r2 = undefined; } });
+        if (s % 5 === 0) sq.splice(8 + s % 4);          // moins de 11 joueurs disponibles
+        if (s % 7 === 0) sq.forEach((p, k) => { if (k % 3 === 0) p.r = undefined; });   // scores NaN
+        return sq;
+      };
+      const sa = shape(A.sq), sb = shape(B.sq), me = s % 2 === 0, forced = s % 3 ? null : sa[s % sa.length].id;
+      legacy.setG({ forced });
+      const a = plain(FORMATIONS.map(f => legacy.bestXI(sa, f, me)));
+      const b = plain(FORMATIONS.map(f => bestXI(sb, f, me, me ? forced : null)));
+      expect(b, `cas ${s}`).toEqual(a);
+      expect(plain([chooseForm(sb, 80, STYLES[s % 6])]), `cas ${s}`).toEqual(plain([legacy.chooseForm(sa, 80, STYLES[s % 6])]));
+    }
+  });
   it('chooseForm, chooseSty et clubStr sur 60 effectifs générés', () => {
     for (let s = 1; s <= 60; s++) {
       const tac = 40 + (s * 13) % 45, pref = STYLES[s % STYLES.length];

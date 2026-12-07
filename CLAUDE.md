@@ -27,13 +27,13 @@ supporters, actionnaires, DNCG.
   jouer des parties au bot ; outil commun `tests/unit/game.ts`) ; `npm run typecheck` : seulement les types
 - `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
   À lancer **avant** de modifier la structure de `G` (ex. `v4-ligue3-j10` existe déjà)
-- `npm run balance -- 30` : simule 30 saisons **dans Node, sans navigateur** (≈ 0,3 s par saison) et vérifie
+- `npm run balance -- 30` : simule 30 saisons **dans Node, sans navigateur** (≈ 0,15 s par saison) et vérifie
   que niveaux, budgets et effectifs restent réalistes. Le jeu assemblé (portage TypeScript + `bridge.js`,
   comme dans le navigateur) tourne dans `node:vm` et `scripts/bot.js` prend les mêmes décisions que le bot du navigateur. Chaque saison du monde est
   mesurée, y compris celles où notre club est en National 2.
   - `--seed N` rejoue exactement la même simulation (la graine est affichée à chaque lancement).
   - `--jobs 8` : 8 mondes indépendants en parallèle (graines consécutives), un résumé par monde et la
-    moyenne (8 × 30 saisons ≈ 25 s). Un monde simulé en parallèle est identique au même monde seul.
+    moyenne (8 × 50 saisons ≈ 25 s). Un monde simulé en parallèle est identique au même monde seul.
   - Une seule partie est bruitée (budget moyen de L1 : 85 à 150 M€ selon la graine) : pour comparer
     avant/après, toujours utiliser `--jobs 8` avec la même `--seed`.
 - `npm run fingerprint -- 15 1,2,3` : empreinte exacte de l'état de la partie après 15 saisons pour
