@@ -29,6 +29,7 @@ export interface Ctx {
   openSheet(id: string, cid?: string | null): void; setFlt(k: string): void; renew(id: string): void; lend(id: string): void; release(id: string): void;
   proposeCoaches(): void; hireCoach(i: number): void;
   setMflt(k: string): void; negotiate(cid: string, id: string): void;
+  lancerChantier(k: string): void; agrandirTribune(st: string): void; couvrirTribune(st: string): void; racheterStade(): void;
   /** Aides de l'ancien code pour l'Effectif (joueurs, onze, entraîneurs) et filtre affiché (flt) */
   H: Record<string, any>;
   /** Calculs économiques de la partie (bridge.js) et taux de charges patronales */

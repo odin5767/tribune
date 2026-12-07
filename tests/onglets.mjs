@@ -51,6 +51,10 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'stade') { const txt = main.textContent, q = s => !!main.querySelector(s);
+    return { diff, seen: [txt.includes('respecte le cahier') ? 'licence-ok' : 'licence-ko', G.proj.length && 'chantiers', G.proj.length >= 2 && 'complet', /(^|\D)1 journée(?!s)/.test(txt) && 'une-journée',
+      txt.includes('Travaux en cours') && 'travaux', txt.includes('Toit en cours') && 'toit', q('.stand.cov') && 'couverte', txt.includes('découverte') && 'découverte',
+      txt.includes('Niveau maximum') && 'niveau-max', G.inf.own ? 'propriétaire' : 'loyer', !G.inf.own && (G.cash >= G.cap * 800 ? 'rachat-possible' : 'rachat-impossible')].filter(Boolean).map(x => 'stade:' + x) }; }
   if (tab === 'mercato') { const txt = main.textContent;
     return { diff, seen: [txt.includes('Mercato ouvert') ? 'ouvert' : 'fermé', txt.includes('Personne à ce poste') && 'marché-vide', txt.includes('Aucun joueur libre') ? 'aucun-libre' : 'libres',
       txt.includes('Interdiction DNCG') && 'dncg', txt.includes('Titulaire (') && 'titulaire', txt.includes('Concurrence') && 'concurrence', txt.includes('(étranger)') && 'étranger',
@@ -67,7 +71,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -180,12 +184,39 @@ await clearOv();
 const neg = await page.evaluateHandle(() => [...document.querySelectorAll('table.mk td button:not(.lnk)')].find(b => !b.disabled) || null);
 if (neg.asElement()) { await neg.asElement().click(); if (await page.evaluate(() => /Négociation/.test(document.querySelector('.ov')?.textContent || ''))) seen.add('clic-négocier'); else problems.push('Négocier n’ouvre pas la négociation'); }
 await clearOv(); await check('après négociation', 'mercato');
+// Stade : situations forcées (chantiers, tribunes couvertes, licence non conforme, propriétaire, rachat possible, niveaux
+// maximum), puis les boutons cliqués dans l'onglet Svelte (sur l'état de départ remis, avec de quoi payer)
+await prep('window.__st0=JSON.parse(JSON.stringify({inf:G.inf,loges:G.loges,train:G.train,form:G.form,cap:G.cap,div:G.div}));G.modal=null');
+for (const [nom, code] of [['agrandissement et toit', 'G.cash=5e6;G.inf.st.O.cov=false;G.proj=[{k:"ext",st:"N",seats:1000,w:10,tot:26},{k:"cov",st:"O",w:1,tot:16}]'],
+  ['un chantier', 'G.proj=[{k:"pel",w:3,tot:8}]'],
+  ['tribunes couvertes, licence non conforme', 'G.proj=[];for(const k of "NOES")G.inf.st[k].cov=true;G.div=1;G.cap=3000'],
+  ['propriétaire', 'G.div=window.__st0.div;G.cap=window.__st0.cap;G.inf.own=true'], ['rachat possible', 'G.inf.own=false;G.cash=1e9'],
+  ['niveaux maximum', 'const ITEMS='+JSON.stringify(JSON.parse(readFileSync('data/stade.json','utf8')).ITEMS)+';for(const k in ITEMS){const m=ITEMS[k].lv.length-1;if(k==="loge")G.loges=m;else if(k==="train")G.train=m;else if(k==="form")G.form=m;else G.inf.lvl[k]=m}']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`stade forcé (${nom})`, 'stade');
+}
+await prep('Object.assign(G,JSON.parse(JSON.stringify(window.__st0)));G.inf.st.O.cov=false;G.inf.own=false;G.cash=1e8;G.proj=[]');
+await clearOv(); await page.click('[data-tab="stade"]');
+// équipement : le dernier de la liste, et c'est bien son chantier qui démarre (nom de la carte) ; agrandir : la tribune Est
+const ITEMS = JSON.parse(readFileSync('data/stade.json', 'utf8')).ITEMS;
+for (const [nom, sel, ok] of [['équipement', '.cards .pc button', 'G.proj.some(p=>ITEMS[p.k]&&ITEMS[p.k].t===TITRE)'], ['agrandir', '.stand.stE .sb button:first-child', 'G.proj.some(p=>p.k==="ext"&&p.st==="E")'],
+  ['couvrir', '.stand.stO .sb button:nth-child(2)', 'G.proj.length>=2&&G.proj.some(p=>p.k==="cov"&&p.st==="O")'], ['racheter', 'main .row button', 'G.inf.own']]) {
+  const cash0 = await page.evaluate(() => window.__G().cash);
+  if (nom === 'couvrir') await prep('G.proj=G.proj.slice(0,1)');
+  const h = await page.evaluateHandle(sel => [...document.querySelectorAll(sel)].reverse().find(b => !b.disabled) || null, sel);
+  if (!h.asElement()) { problems.push(`Stade : aucun bouton actif pour ${nom}`); continue; }
+  const titre = await h.asElement().evaluate(b => b.closest('.pc')?.querySelector('b')?.textContent || '');
+  await h.asElement().click();
+  if (await page.evaluate(([ok, cash0, ITEMS, titre]) => new Function('G', 'ITEMS', 'TITRE', 'return ' + ok)(window.__G(), ITEMS, titre) && window.__G().cash < cash0, [ok, cash0, ITEMS, titre])) seen.add('clic-stade-' + nom); else problems.push(`Stade : bouton ${nom} sans effet`);
+  await check(`après ${nom}`, 'stade');
+}
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
   'clic-#loan', 'clic-#repay', 'clic-#capr', 'clic-prix',
   ...['trous', 'courbe', 'prolonger', 'blessé', 'suspendu', 'en-vente', 'imposé', 'fin-contrat', 'international', 'joueur-prêté', 'effectif-court', 'candidats', 'prêter', 'mercato-prêt-23', 'intérim', 'buteur', 'moyenne'].map(x => 'effectif:' + x),
   ...['ouvert', 'fermé', 'libres', 'aucun-libre', 'dncg', 'étranger', 'intéressé', 'réticent', 'négocier-désactivé', 'négocier-actif'].map(x => 'mercato:' + x),
+  ...['licence-ok', 'licence-ko', 'chantiers', 'complet', 'une-journée', 'travaux', 'toit', 'couverte', 'découverte', 'niveau-max', 'propriétaire', 'loyer', 'rachat-possible', 'rachat-impossible'].map(x => 'stade:' + x),
+  'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
 for (const s of need) if (!seen.has(s)) problems.push(`situation jamais vue : ${s}`);
 if (errors.length) problems.push('erreurs : ' + errors.join(' | '));

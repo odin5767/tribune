@@ -5,6 +5,7 @@
   import Finances from './Finances.svelte';
   import Effectif from './Effectif.svelte';
   import Mercato from './Mercato.svelte';
+  import Stade from './Stade.svelte';
   import type { Ctx } from './main.ts';
   let { ctx }: { ctx: Ctx } = $props();
   const playing = $derived.by(() => { ui.ver; return !!ctx.G; });
@@ -20,7 +21,7 @@
     {#key ui.ver}{@html P.top}{/key}
     <div class="grid {P.wide2 ? 'wide' : ''}"><main>
       {#if P.main === null}
-        {#if tab === 'bureau'}<Bureau {ctx} />{:else if tab === 'finances'}<Finances {ctx} />{:else if tab === 'club'}<Effectif {ctx} />{:else if tab === 'mercato'}<Mercato {ctx} />{/if}
+        {#if tab === 'bureau'}<Bureau {ctx} />{:else if tab === 'finances'}<Finances {ctx} />{:else if tab === 'club'}<Effectif {ctx} />{:else if tab === 'mercato'}<Mercato {ctx} />{:else if tab === 'stade'}<Stade {ctx} />{/if}
       {:else}
         {#key ui.ver}{@html P.main}{/key}
       {/if}
