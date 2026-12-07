@@ -78,7 +78,10 @@ clubs européens), `football.json` (postes, systèmes, styles, attributs, profil
   Changer une valeur modifie l'équilibre : banc avant/après obligatoire.
 - Les dossiers du président (`E` dans events.js) ne sont pas encore en JSON : leurs choix sont des fonctions.
 
-État unique : l'objet global `G` (sauvé en JSON dans localStorage, clés `tribune-slot-1..3`).
+État unique : l'objet global `G`, sauvé en JSON dans **IndexedDB** (base `tribune`, magasin `kv`, clés `tribune-slot-1..3`,
+`tribune-cur`, `tribune-db`). bridge.js en garde une copie en mémoire (`kvGet`/`kvSet`, lecture synchrone) ; `storeInit()` la
+remplit au démarrage (puis le premier écran s'affiche) et recopie une fois les anciennes parties de localStorage.
+Les scripts de navigateur (smoke, saves, make-save, balance:browser) vident les deux stockages et attendent le premier écran.
 
 ## Portage TypeScript (src/, étape 2)
 Le jeu tourne sur le portage TypeScript, un portage **fidèle** de l'ancien code :

@@ -60,7 +60,11 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] `src/actions.ts` : 38 actions pour les boutons de ui.js (identiques aux gestionnaires d'origine, testées clic par clic)
   - [ ] Restent dans ui.js : la négociation affichée (`neg` : durée, paiement échelonné, rapport de recruteur) et l'écran
     de création de partie (`setup`), qui ne sont pas encore dans `G`
-- [ ] Sauvegardes dans IndexedDB + export/import en fichier
+- [x] Sauvegardes dans IndexedDB (plus de limite des ≈ 5 Mo de localStorage) + export/import en fichier
+  - au premier lancement, les parties de localStorage sont recopiées dans IndexedDB (marque `tribune-idb`) ;
+    sans IndexedDB (navigateur ancien ou refusé), le jeu reste sur localStorage
+  - stockage plein ou refusé : message à l’écran, qui invite à télécharger la partie
+  - écran Sauvegardes : « Télécharger la partie (.json) », import du fichier ou du code
 
 ## Étape 4 — Application installable et mise en ligne
 - [ ] PWA : installable sur téléphone, fonctionne hors ligne

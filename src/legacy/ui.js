@@ -262,7 +262,7 @@ function finChart(){const F=G.fin,mx=Math.max(1,...F.map(f=>Math.max(f.rev,f.exp
  <p class="hint"><span class="lg rv"></span> produits d’exploitation <span class="lg ex"></span> charges (hors transferts). Transferts : ${F.map(f=>`${f.y} : ${money(f.tin)} dépensés, ${money(f.tout)} encaissés`).join(' · ')}. Affluence moyenne : ${F.map(f=>`${f.y} : ${f.att.toLocaleString('fr-FR')}`).join(' · ')}.</p>`:''}</div>`}
 function saves(){return `<div class="panel"><h2>Sauvegardes</h2><p class="hint">La partie est enregistrée automatiquement dans l’emplacement actif. Le navigateur peut effacer ses données : exporte régulièrement ta partie pour la mettre à l’abri.</p>
  ${[1,2,3].map(n=>{const g=n===SLOT?G:readSlot(n);return `<div class="row"><div><b>Emplacement ${n}${n===SLOT?' (actif)':''}</b><div class="hint">${g?`${esc(g.club.name)} · ${DIV[g.div].n} · saison ${g.year}-${g.year+1}${g.saved?' · enregistré le '+new Date(g.saved).toLocaleString('fr-FR'):''}`:'Vide'}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${n!==SLOT&&g?`<button class="ghost" data-load="${n}">Charger</button>`:''}${n!==SLOT?`<button class="ghost" data-saveto="${n}">Copier la partie ici</button>`:''}${g&&n!==SLOT?`<button class="ghost" data-del="${n}">${delAsk===n?'Confirmer la suppression':'Supprimer'}</button>`:''}</div></div>`}).join('')}</div>
- <div class="panel" style="margin-top:18px"><h2>Exporter</h2><p class="hint">Copie ce code et colle-le dans un fichier texte pour garder ta partie, ou pour la reprendre sur un autre appareil.</p><div class="next" style="margin-top:0"><button id="expgo">Générer le code de sauvegarde</button>${expTxt?'<button class="ghost" id="expcopy">Copier</button>':''}</div>${expTxt?`<textarea readonly id="exptxt" rows="4">${esc(expTxt)}</textarea>`:''}</div>
+ <div class="panel" style="margin-top:18px"><h2>Exporter</h2><p class="hint">Télécharge ta partie dans un fichier pour la garder à l’abri ou la reprendre sur un autre appareil (Importer, ci-dessous). Tu peux aussi copier le code de sauvegarde.</p><div class="next" style="margin-top:0"><button id="expfile">Télécharger la partie (.json)</button><button class="ghost" id="expgo">Générer le code de sauvegarde</button>${expTxt?'<button class="ghost" id="expcopy">Copier</button>':''}</div>${expTxt?`<textarea readonly id="exptxt" rows="4">${esc(expTxt)}</textarea>`:''}</div>
  <div class="panel" style="margin-top:18px"><h2>Importer</h2><p class="hint">Colle un code de sauvegarde ou choisis un fichier. La partie importée remplace celle de l’emplacement actif (${SLOT}).</p><textarea id="imptxt" rows="4" placeholder="Code de sauvegarde"></textarea><div class="next"><button id="impgo">Importer le code</button><input type="file" id="impfile" accept=".json,.txt,text/plain,application/json"></div><p class="hint" id="impmsg"></p></div>
  <div class="panel" style="margin-top:18px"><h2>Nouvelle partie</h2><p class="hint">Revenir à l’écran de création. La partie actuelle reste dans son emplacement.</p><button class="ghost" id="newgame">Écran de création</button></div>`}
 const bonTxt=c=>c.share?`+${Math.round(c.share*100)} % sur les ventes de la boutique`:c.bon?(c.bon.t==='win'?`Prime de ${money(c.bon.v)} par victoire en championnat`:`Prime de montée de ${money(c.bon.v)}`):'—';
@@ -329,11 +329,11 @@ const act=()=>{if(G.forced&&!S(G.forced))G.forced=null;clampAll();save();render(
 document.addEventListener('click',e=>{
  if(e.target.classList&&e.target.classList.contains('ov')&&(sheet||(neg&&neg.stage==='done'))){sheet=null;neg=null;render();return}
  const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset;
- if(!G&&ds.load){SLOT=+ds.load;G=load();try{localStorage.setItem('tribune-cur',SLOT)}catch(x){}render();return}
+ if(!G&&ds.load){SLOT=+ds.load;G=load();kvSet('tribune-cur',SLOT);render();return}
  if(ds.cr){const [k,v]=ds.cr.split('|');if(G){A.choisirBlason(k,+v);act()}else{setup.cr[k]=+v;render()}return}
  if(G&&ds.icol){A.choisirCouleurs(+ds.icol);act();return}
  if(!G&&ds.slot){SLOT=+ds.slot;render();return}if(!G&&ds.diff){setup.diff=+ds.diff;render();return}
- if(!G){if(b.id==='dbclear'){try{localStorage.removeItem('tribune-db')}catch(x){}DB=null;setup.st='';render()}else if(ds.prof){setup.p=+ds.prof;render()}else if(ds.col){setup.c=+ds.col;render()}else if(b.id==='start')newGame();return}
+ if(!G){if(b.id==='dbclear'){kvSet('tribune-db',null);DB=null;setup.st='';render()}else if(ds.prof){setup.p=+ds.prof;render()}else if(ds.col){setup.c=+ds.col;render()}else if(b.id==='start')newGame();return}
  if(b.id==='lvfast'&&live){clearInterval(live.t);live.t=setInterval(()=>{live.m=Math.min(90,live.m+1);if(live.m>=90)clearInterval(live.t);liveDraw()},25);return}
  if(b.id==='lvskip'&&live){clearInterval(live.t);live.m=90;live.skip=1;liveDraw();return}
  if(b.id==='lvnext'){clearInterval(live&&live.t);live=null;liveQ.shift();render();return}
@@ -348,10 +348,11 @@ document.addEventListener('click',e=>{
  if(b.id==='pgn'){srch.page++;render();return}if(b.id==='pgp'){srch.page--;render();return}
  if(ds.cmp){const [cid,id]=ds.cmp.split('|');const i=cmp.findIndex(c=>c.id===id);if(i>=0)cmp.splice(i,1);else{cmp.push({cid,id});if(cmp.length>2)cmp.shift()}render();return}
  if(b.id==='cmpgo'){cmpOpen=true;render();return}if(b.id==='cmpclose'){cmpOpen=false;render();return}if(b.id==='cmpclr'){cmp=[];render();return}
- if(ds.load){SLOT=+ds.load;G=load();try{localStorage.setItem('tribune-cur',SLOT)}catch(x){}tab='bureau';liveQ=[];render();return}
- if(ds.saveto){const n=+ds.saveto;try{localStorage.setItem(slotKey(n),JSON.stringify(G))}catch(x){}SLOT=n;save();render();return}
- if(ds.del){const n=+ds.del;if(delAsk===n){try{localStorage.removeItem(slotKey(n))}catch(x){}delAsk=0}else delAsk=n;render();return}
+ if(ds.load){SLOT=+ds.load;G=load();kvSet('tribune-cur',SLOT);tab='bureau';liveQ=[];render();return}
+ if(ds.saveto){const n=+ds.saveto;kvSet(slotKey(n),JSON.stringify(G));SLOT=n;save();render();return}
+ if(ds.del){const n=+ds.del;if(delAsk===n){kvSet(slotKey(n),null);delAsk=0}else delAsk=n;render();return}
  if(b.id==='expgo'){expTxt=JSON.stringify(G);render();return}
+ if(b.id==='expfile'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download=`tribune-${G.club.name.replace(/[^\p{L}\p{N}-]+/gu,'-')}-${G.year}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);return}
  if(b.id==='expcopy'){navigator.clipboard.writeText(expTxt).then(()=>{b.textContent='Copié !'}).catch(()=>{const t=$('#exptxt');t.select();b.textContent='Sélectionné : Ctrl+C'});return}
  if(b.id==='impgo'){try{const g=migrate(JSON.parse($('#imptxt').value));if(!g||!g.club||!g.sq)throw 0;G=g;save();tab='bureau';render()}catch(x){$('#impmsg').textContent='Code invalide.'}return}
  if(b.id==='newgame'){G=null;tab='bureau';render();return}
@@ -366,7 +367,7 @@ document.addEventListener('click',e=>{
  if(b.id==='ok'){A.nouvelleSaison();act();return}
  if(b.id==='n2go'){A.saisonNationale2();act();return}
  if(b.id==='appeal'){A.faireAppel();act();return}
- if(b.id==='restart'){try{localStorage.removeItem(slotKey(SLOT))}catch(x){}G=null;tab='bureau';render();return}
+ if(b.id==='restart'){kvSet(slotKey(SLOT),null);G=null;tab='bureau';render();return}
  if(b.id==='cands'){A.proposerEntraineurs();render();return}
  if(ds.hire!=null){hire(+ds.hire);return}
  if(ds.neg){const [cid,id]=ds.neg.split('|');sheet=null;startNeg(cid,id);render();return}
@@ -405,4 +406,4 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('input',e=>{
  if(!G){if(e.target.id==='nm'){setup.name=e.target.value;const s=document.querySelector('.top svg.crest');if(s)s.outerHTML=crestSVG({...setup.cr,c1:COLS[setup.c][0],c2:COLS[setup.c][1],ini:initials(setup.name||'FC')},80)}if(e.target.id==='ct')setup.city=e.target.value;return}
  if(e.target.id==='pr'){A.fixerPrix(+e.target.value);$('#prv').textContent=G.price+' €';save()}});
-G=load();render();
+storeInit().then(()=>{G=load();render()});

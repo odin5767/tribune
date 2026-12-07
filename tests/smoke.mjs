@@ -2,11 +2,12 @@
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+const fresh = async p => { await p.evaluate(() => new Promise(r => { localStorage.clear(); const q = indexedDB.deleteDatabase('tribune'); q.onsuccess = q.onerror = q.onblocked = () => r(); })); await p.reload(); await p.waitForSelector('#start, #go, [data-load]'); };
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
 const errors = []; page.on('pageerror', e => errors.push(String(e)));
 await page.goto(pathToFileURL(resolve('dist/index.html')).href);
-await page.evaluate(() => localStorage.clear()); await page.reload();
+await fresh(page);
 await page.click('#start');
 const order = ['#tutook','#celebok','#lvskip:not([hidden])','#lvnext:not([hidden])','#ok','#n2go','[data-obj="0"]','[data-abo="1"]','#nclose','#closeSheet','#cmpclose','#clubclose','[data-ch]','#nd','#go'];
 let matches = 0;

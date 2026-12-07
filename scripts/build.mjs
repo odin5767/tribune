@@ -12,7 +12,7 @@ export const ORDER = ['bridge.js', 'visuals.js', 'ui.js'];
 export function build({ expose = false } = {}) {
   // Les données d'abord : core.js et la suite utilisent DIV, FS, STYL…
   const js = dataPrelude() + bundle() + ORDER.map(f => read(f) + '\n').join('');
-  const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};\n' : '';
+  const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};window.__kv=k=>kvGet(k);\n' : '';
   const html = read('head.html') + read('extra.css') + '<script>\n{\n' + js + hook + '}\n</script>\n</body>\n</html>\n';
   new Function(js); // vérification de syntaxe : lève une erreur si un fichier est cassé
   return html;

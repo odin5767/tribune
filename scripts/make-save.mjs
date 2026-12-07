@@ -12,11 +12,12 @@ if (!name) { console.log('Usage : node scripts/make-save.mjs <nom> [journée]');
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/test.html', build({ expose: true }));
 
+const fresh = async p => { await p.evaluate(() => new Promise(r => { localStorage.clear(); const q = indexedDB.deleteDatabase('tribune'); q.onsuccess = q.onerror = q.onblocked = () => r(); })); await p.reload(); await p.waitForSelector('#start, #go, [data-load]'); };
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
 const errors = []; page.on('pageerror', e => errors.push(String(e)));
 await page.goto(pathToFileURL(resolve('dist/test.html')).href);
-await page.evaluate(() => localStorage.clear()); await page.reload();
+await fresh(page);
 await page.click('#start');
 const sel = ['#tutook','#celebok','#lvnext:not([hidden])','#lvskip:not([hidden])','#ok','#n2go','[data-obj="0"]','[data-abo="1"]','#nclose','#closeSheet','#cmpclose','#clubclose','[data-ch]','#nd','#go'];
 let json = null;

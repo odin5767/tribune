@@ -8,14 +8,36 @@
 const $=s=>document.querySelector(s);
 const fmtD=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
 const LINES=Object.fromEntries(Object.entries(FS).map(([f,rows])=>[f,rows.map(r=>r.length)]));
-let DB=null;try{DB=JSON.parse(localStorage.getItem('tribune-db')||'null')}catch(e){}
+// --- Stockage : IndexedDB (pas de limite de 5 Mo comme localStorage), repli sur localStorage s'il est indisponible ---
+// Tout est lu en mémoire au démarrage (storeInit) : l'interface lit les sauvegardes sans attendre ; chaque écriture
+// part en arrière-plan. Au premier lancement, les parties de localStorage sont recopiées (elles y restent en secours).
+const KV={},KEYS=['tribune-slot-1','tribune-slot-2','tribune-slot-3','tribune-v3','tribune-cur','tribune-db'];
+let IDB=null;
+const kvGet=k=>KV[k]??null;
+const storeErr=()=>{saveErr='Sauvegarde impossible : stockage du navigateur plein ou refusé. Exporte ta partie depuis l’écran Sauvegardes.';if(typeof render==='function')render()};
+function kvSet(k,v){
+ if(v==null)delete KV[k];else KV[k]=String(v);
+ if(IDB){try{const tx=IDB.transaction('kv','readwrite'),st=tx.objectStore('kv');if(v==null)st.delete(k);else st.put(String(v),k);tx.onabort=tx.onerror=storeErr}catch(e){storeErr()}return}
+ try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,String(v))}catch(e){if(v!=null)storeErr()}}
+function storeInit(){return new Promise(done=>{
+ const fromLS=()=>{try{for(const k of KEYS){const v=localStorage.getItem(k);if(v!=null)KV[k]=v}}catch(e){}};
+ const ready=()=>{try{DB=JSON.parse(kvGet('tribune-db')||'null')}catch(e){DB=null}SLOT=+kvGet('tribune-cur')||1;done()};
+ let req;try{req=indexedDB.open('tribune',1)}catch(e){fromLS();return ready()}
+ req.onupgradeneeded=()=>req.result.createObjectStore('kv');
+ req.onerror=req.onblocked=()=>{fromLS();ready()};
+ req.onsuccess=()=>{const db=req.result,tx=db.transaction('kv','readonly'),st=tx.objectStore('kv'),ks=st.getAllKeys(),vs=st.getAll();
+  tx.oncomplete=()=>{ks.result.forEach((k,i)=>{KV[k]=vs.result[i]});IDB=db;db.onversionchange=()=>{db.close();IDB=null};
+   if(!KV['tribune-idb']){fromLS();for(const k of KEYS)if(KV[k]!=null)kvSet(k,KV[k]);kvSet('tribune-idb','1')}
+   ready()};
+  tx.onerror=()=>{fromLS();ready()}}})}
+let DB=null;
 let LEV=null,live=null,srch={pos:'all',amin:16,amax:40,rmin:0,pmax:0,fin:false,nat:'',div:'all',sort:'r',dir:-1,page:0},cmp=[],cmpOpen=false,clubSheet=null,delAsk=0,expTxt='';
 const liveQ=T.liveQ;
 let G=null,tab='bureau',flt='all',mflt='all',ltab=null,sheet=null,neg=null,alertMsg='',setup={p:0,c:0,name:'FC Valcourt',city:'Valcourt',use:true,cr:{sh:0,pat:1,sym:0,jp:1},motto:''};
-let SLOT=1;try{SLOT=+localStorage.getItem('tribune-cur')||1}catch(e){}
+let SLOT=1;
 const slotKey=n=>'tribune-slot-'+n;
-let saveErr='';const save=()=>{try{G.saved=Date.now();localStorage.setItem(slotKey(SLOT),JSON.stringify(G));localStorage.setItem('tribune-cur',SLOT);saveErr=''}catch(e){saveErr='Sauvegarde impossible : stockage du navigateur plein. Exporte ta partie depuis l’écran Sauvegardes.'}};
-const readSlot=n=>{try{let s=localStorage.getItem(slotKey(n));if(!s&&n===1){s=localStorage.getItem('tribune-v3');}return s?migrate(JSON.parse(s)):null}catch(e){return null}};
+let saveErr='';const save=()=>{saveErr='';G.saved=Date.now();kvSet(slotKey(SLOT),JSON.stringify(G));kvSet('tribune-cur',SLOT)};
+const readSlot=n=>{try{let s=kvGet(slotKey(n));if(!s&&n===1){s=kvGet('tribune-v3');}return s?migrate(JSON.parse(s)):null}catch(e){return null}};
 const load=()=>readSlot(SLOT);
 const rn=p=>ROLES[rl(p)][1];
 const roleTxt=p=>rl(p)+(p.r2?' / '+p.r2:'');
@@ -100,7 +122,7 @@ const A={choisirBlason:withG(T.choisirBlason),choisirCouleurs:withG(T.choisirCou
 // --- Base de vrais joueurs : lecture du fichier CSV (season.js) ---
 function buildDB(){const M=[setup.m0,setup.m1,setup.m2].filter(Boolean),keep=setup.raw.filter(x=>M.includes(x[2])),oth=setup.raw.filter(x=>!M.includes(x[2])&&x[5]>=48&&x[5]<=84).sort(()=>Math.random()-.5).slice(0,2500);
  DB={map:{0:setup.m0||'',1:setup.m1||'',2:setup.m2||''},pl:[...keep,...oth].map((x,i)=>{x=[...x];x[9]=i;return x})};
- try{localStorage.setItem('tribune-db',JSON.stringify(DB))}catch(e){alertMsg='Base trop volumineuse pour être sauvegardée : elle sera perdue si tu recharges la page.'}setup.raw=null}
+ kvSet('tribune-db',JSON.stringify(DB));setup.raw=null}
 const col=(o,...ns)=>{for(const n of ns){const v=o[n];if(v!==undefined&&v!==null&&v!=='')return v}return ''};
 const mapPos=v=>{const t=(String(v).split(/[,\s/]+/).filter(Boolean)[0]||'').toUpperCase();if(/^(GK|G|GB|GOALKEEPER|GARDIEN)$/.test(t))return 'G';if(/^(CB|LB|RB|LWB|RWB|SW|D|DC|DG|DD|DEF|DEFENDER|DÉFENSEUR)$/.test(t))return 'D';if(/^(ST|CF|LW|RW|LF|RF|A|ATT|BU|AT|FORWARD|ATTACKER|ATTAQUANT)$/.test(t))return 'A';return 'M'};
 function loadPapa(){return window.Papa?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
