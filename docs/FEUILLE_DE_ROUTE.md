@@ -59,9 +59,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Assemblage (`scripts/svelte.mjs` : compilateur Svelte + rolldown, ≈ 67 Ko dans le fichier du jeu), racine
     `src/ui/App.svelte` qui affiche encore les anciens écrans tels quels
   - [x] Écran de création de partie (`src/ui/Creation.svelte`), testé dans le navigateur (`tests/creation.mjs`)
-  - [x] Bureau (`src/ui/Bureau.svelte`), HTML identique à l'ancien au fil d'une saison (`tests/bureau.mjs`) ; l'ancien
-    `bureau()` reste dans ui.js comme référence du test
-  - [ ] Les autres écrans, un par un (Effectif, Mercato, Finances…), puis le cadre (en-tête, menu, jauges)
+  - [x] Bureau (`src/ui/Bureau.svelte`) et Finances (`src/ui/Finances.svelte`, graphique de trésorerie compris), HTML
+    identique aux anciens au fil d'une saison (`tests/onglets.mjs`) ; les anciens `bureau()` et `finances()` restent dans
+    ui.js comme référence du test. Seul changement voulu : l'estimation de billetterie suit le curseur du prix
+  - [ ] Les autres écrans, un par un (Effectif, Mercato, Stade…), puis le cadre (en-tête, menu, jauges)
 - [ ] Actions nommées (`signerSponsor`, `vendreJoueur`, `jouerJournee`…) : seul chemin pour modifier la partie
   - [x] `src/actions.ts` : 38 actions pour les boutons de ui.js (identiques aux gestionnaires d'origine, testées clic par clic)
   - [x] La négociation affichée (`neg` : durée, paiement échelonné, rapport de recruteur)

@@ -23,8 +23,9 @@ supporters, actionnaires, DNCG.
 - `npm test` : vérification des types (`tsc`), tests unitaires (Vitest), puis test rapide (5 matchs
   joués en direct) et test des sauvegardes (chaque fichier de `tests/saves/` est chargé, migré et
   joué 3 matchs), test de l'écran de création (`tests/creation.mjs` : réglages cliqués dans le vrai navigateur, repris
-  dans la partie), test du Bureau (`tests/bureau.mjs` : une saison jouée, graine fixée ; à chaque étape le HTML du composant
-  Svelte doit être celui de l'ancien `bureau()`) ; échoue s'il y a une erreur
+  dans la partie), test des onglets Svelte (`tests/onglets.mjs` : une saison jouée, graine fixée, plus des situations forcées et
+  les boutons cliqués ; à chaque étape le HTML de chaque onglet Svelte doit être celui de son ancienne fonction, `bureau()`,
+  `finances()`…) ; échoue s'il y a une erreur
 - `npm run test:unit` : seulement les tests unitaires (≈ 1 min : les tests d'économie et de saison font d'abord
   jouer des parties au bot ; outil commun `tests/unit/game.ts`) ; `npm run typecheck` : seulement les types
 - `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
@@ -62,15 +63,17 @@ supporters, actionnaires, DNCG.
 - `src/ui/` (Svelte, étape 3, écran par écran) : `App.svelte` possède `#app` ; sans partie, `Creation.svelte` (écran de
   création) ; sinon le cadre, dont les morceaux encore en HTML viennent de `shell()` dans ui.js (en-tête, menu, jauges,
   onglet, classement, fenêtres ; recréés entièrement à chaque `render()`, comme l'ancien `innerHTML`). Un onglet passé en
-  Svelte est listé dans `SVT` (ui.js) : `shell()` laisse sa place vide et App.svelte y met le composant (`Bureau.svelte`).
+  Svelte est listé dans `SVT` (ui.js) : `shell()` laisse sa place vide et App.svelte y met le composant (`Bureau.svelte`,
+  `Finances.svelte`).
   Pour passer un onglet : garder l'ancienne fonction comme référence, écrire le composant, un test qui compare leurs HTML
-  au fil d'une saison (modèle : `tests/bureau.mjs`), puis retirer l'ancienne fonction quand l'écran est validé. `render()` appelle `SV.draw` : `ui.ver` augmente (`state.svelte.js`) et l'affichage est redessiné tout de
+  au fil d'une saison (l'ajouter à `TABS` dans `tests/onglets.mjs`, avec ses situations à couvrir et ses boutons), fausser
+  le composant pour vérifier que le test le voit, puis retirer l'ancienne fonction quand l'écran est validé. `render()` appelle `SV.draw` : `ui.ver` augmente (`state.svelte.js`) et l'affichage est redessiné tout de
   suite (`flushSync`). La partie et `setup` restent des objets ordinaires : un composant relit l'état à chaque `ui.ver`
   (`$derived.by(() => { ui.ver; … })`) et **copie** les objets de la partie qu'il garde (`{ ...G.last }`) : un objet
   modifié sur place garde la même identité, Svelte ne verrait pas le changement (`{@const x = G.last}` resterait figé).
   Les composants reçoivent de ui.js l'objet `UI` (type `Ctx` de `src/ui/main.ts`) : état en lecture, actions `A`,
-  gestes de l'interface (emplacement, base, lancement ; Bureau : `go`, `choose`, `nextDossier`, `setLive`, `goTab`, objet
-  `UIA` de ui.js). Ils gèrent leurs propres clics : ui.js ne lit plus leurs `data-…` (gardés pour les tests).
+  gestes de l'interface (emplacement, base, lancement ; objet `UIA` de ui.js : Bureau `go`, `choose`, `nextDossier`, `setLive`,
+  `goTab` ; Finances `emprunter`, `rembourser`, `augmenterCapital`, `fixerPrix`). Ils gèrent leurs propres clics : ui.js ne lit plus leurs `data-…` (gardés pour les tests).
 - `src/legacy/ui.js` : les écrans pas encore en Svelte, le match en direct, gestion des clics. Un bouton qui modifie la partie appelle
   une **action nommée** de `src/actions.ts` (via l'objet `A` de bridge.js : `A.signerSponsor(k, id)`, `A.emprunter()`…),
   puis `act()` (bornes, sauvegarde, affichage). ui.js n'écrit directement que l'état de l'écran (onglet, fiche, tri,

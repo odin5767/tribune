@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau'];
+const SVT=['bureau','finances'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
@@ -367,9 +367,6 @@ document.addEventListener('click',e=>{
  if(ds.krel){A.libererJeune(ds.krel);act();return}
  if(ds.med){A.ameliorerMedical(ds.med);act();return}
  if(ds.spec){A.envoyerSpecialiste(ds.spec);act();return}
- if(b.id==='loan'){A.emprunter();act();return}
- if(b.id==='repay'){A.rembourser();act();return}
- if(b.id==='capr'){A.augmenterCapital();act();return}
  if(ds.up){A.lancerChantier(ds.up);act();return}
  if(ds.ext){A.agrandirTribune(ds.ext);act();return}
  if(ds.cov){A.couvrirTribune(ds.cov);act();return}
@@ -383,14 +380,15 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='impfile'&&t.files[0]){t.files[0].text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render()}catch(e){$('#impmsg').textContent='Fichier invalide.'}});return}
  if(t.dataset&&t.dataset.reg){if(A.envoyerRecruteur(t.dataset.reg,t.value))act()}});
 document.addEventListener('input',e=>{
- if(!G)return;
- if(e.target.id==='pr'){A.fixerPrix(+e.target.value);$('#prv').textContent=G.price+' €';save()}});
+ if(!G)return;});
 // Gestes des écrans Svelte : mêmes effets que les anciens gestionnaires de clics (Bureau : dossiers, Continuer, direct, alertes)
-const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDossier(i))act()},nextDossier:()=>{A.dossierSuivant();act()},setLive:on=>{A.matchsEnDirect(on);save()}};
+const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDossier(i))act()},nextDossier:()=>{A.dossierSuivant();act()},setLive:on=>{A.matchsEnDirect(on);save()},
+ // Finances : emprunt, remboursement, augmentation de capital, prix du billet (redessiné : l'estimation de billetterie suit)
+ emprunter:()=>{A.emprunter();act()},rembourser:()=>{A.rembourser();act()},augmenterCapital:()=>{A.augmenterCapital();act()},fixerPrix:p=>{A.fixerPrix(p);save();render()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
  slots:()=>[1,2,3].map(n=>readSlot(n)),A,refresh:()=>render(),
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
- shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

@@ -25,6 +25,9 @@ export interface Ctx {
   readonly liveQ: unknown[];
   // Gestes (mêmes effets que les anciens gestionnaires de clics)
   goTab(k: string): void; go(): void; choose(i: number): void; nextDossier(): void; setLive(on: boolean): void;
+  emprunter(): void; rembourser(): void; augmenterCapital(): void; fixerPrix(p: number): void;
+  /** Calculs économiques de la partie (bridge.js) et taux de charges patronales */
+  F: { eqShare(): number; rent(): number; medSal(): number; scoutSal(): number; acadCost(): number; wageBill(): number; infUpkeep(): number; CH: number };
   // Calculs et dessins de l'ancien code (lecture seule)
   table(div: number): { id: string; pts: number }[];
   nextOpp(): { id: string; n: string; s: number; home: boolean } | null;
@@ -37,7 +40,7 @@ export interface Ctx {
   E: Record<string, { from: string; t: string; x(c: unknown): string; ch(c: unknown): { l: string; h?: string }[] }>;
   crestSVG(o: Record<string, unknown>, sz: number): string; initials(name: string): string; money(x: number): string;
   PROF: { t: string; d: string; cash: number; debt: number; cap: number }[];
-  COLS: [string, string][]; DIV: { n: string }[];
+  COLS: [string, string][]; DIV: { n: string; [k: string]: any }[];
   /** Éléments du blason : [titre, clé, noms] */
   CRN: [string, string, string[]][];
 }

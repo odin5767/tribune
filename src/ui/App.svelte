@@ -2,6 +2,7 @@
   import { ui } from './state.svelte.js';
   import Creation from './Creation.svelte';
   import Bureau from './Bureau.svelte';
+  import Finances from './Finances.svelte';
   import type { Ctx } from './main.ts';
   let { ctx }: { ctx: Ctx } = $props();
   const playing = $derived.by(() => { ui.ver; return !!ctx.G; });
@@ -17,7 +18,7 @@
     {#key ui.ver}{@html P.top}{/key}
     <div class="grid {P.wide2 ? 'wide' : ''}"><main>
       {#if P.main === null}
-        {#if tab === 'bureau'}<Bureau {ctx} />{/if}
+        {#if tab === 'bureau'}<Bureau {ctx} />{:else if tab === 'finances'}<Finances {ctx} />{/if}
       {:else}
         {#key ui.ver}{@html P.main}{/key}
       {/if}
