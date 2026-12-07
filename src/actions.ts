@@ -14,7 +14,7 @@ import { dm } from './economy/stadium.ts';
 import { leaveClub, log, S, setForm, signKid } from './world/ourclub.ts';
 import { genCoach } from './world/coach.ts';
 import { genScout } from './world/scouting.ts';
-import { loanOut } from './world/negotiation.ts';
+import { loanOut, startNeg, type Neg } from './world/negotiation.ts';
 import { rel } from './events/npc.ts';
 import { E, genEvents } from './events/dossiers.ts';
 import { startSeason } from './season/newgame.ts';
@@ -149,6 +149,20 @@ export function envoyerRecruteur(g: GameState, id: string, reg: string): boolean
   return true;
 }
 export function retirerRapport(g: GameState, i: number): void { g.short.splice(i, 1); }
+
+// --- Négociation en cours (affichée par l'interface, qui la garde jusqu'à sa fermeture) ---
+/**
+ * Ouvre la négociation d'un joueur signalé par un recruteur : sa vraie note est révélée. Renvoie la négociation à
+ * afficher (l'actuelle si le joueur n'est plus trouvable, comme dans l'original).
+ */
+export function negocierRapport(g: GameState, i: number, cur: Neg | null): Neg | null {
+  const x = g.short[i], neg = startNeg(g, x.cid, x.p.id, x.disc) ?? cur;
+  if (neg && neg.stage !== 'done') neg.msg = `Vraie note révélée pendant les discussions : ${x.p.r} (estimée ${x.rl}–${x.rh}).`;
+  return neg;
+}
+export function dureeContrat(neg: Neg, ans: number): void { neg.yrs = ans; }
+/** Indemnité payée en trois fois (40 % tout de suite) ou d'un coup */
+export function paiementEchelonne(neg: Neg, oui: boolean): void { neg.inst = oui; }
 
 // --- Académie ---
 export function signerJeune(g: GameState, id: string): void {

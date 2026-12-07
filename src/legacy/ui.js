@@ -370,7 +370,7 @@ document.addEventListener('click',e=>{
  if(b.id==='cands'){A.proposerEntraineurs();render();return}
  if(ds.hire!=null){hire(+ds.hire);return}
  if(ds.neg){const [cid,id]=ds.neg.split('|');sheet=null;startNeg(cid,id);render();return}
- if(ds.nc){negClub(+ds.nc);act();return}if(ds.np){negPlayer(+ds.np);act();return}if(ds.ny){neg.yrs=+ds.ny;render();return}
+ if(ds.nc){negClub(+ds.nc);act();return}if(ds.np){negPlayer(+ds.np);act();return}if(ds.ny){A.dureeContrat(+ds.ny);render();return}
  if(b.id==='nclose'){neg=null;render();return}
  if(ds.renew){sheet=null;startNeg('ME',ds.renew);render();return}
  if(ds.lend){A.preterJoueur(ds.lend);act();return}
@@ -380,7 +380,7 @@ document.addEventListener('click',e=>{
  if(b.id==='scands'){A.proposerRecruteurs();render();return}
  if(ds.shire!=null){A.embaucherRecruteur(+ds.shire);act();return}
  if(ds.sfire){A.renvoyerRecruteur(ds.sfire);act();return}
- if(ds.ssign!=null){const x=G.short[+ds.ssign];startNeg(x.cid,x.p.id,x.disc);if(neg&&neg.stage!=='done')neg.msg=`Vraie note révélée pendant les discussions : ${x.p.r} (estimée ${x.rl}–${x.rh}).`;render();return}
+ if(ds.ssign!=null){A.negocierRapport(+ds.ssign);render();return}
  if(ds.sdel!=null){A.retirerRapport(+ds.sdel);act();return}
  if(ds.kid){A.signerJeune(ds.kid);act();return}
  if(ds.krel){A.libererJeune(ds.krel);act();return}
@@ -396,7 +396,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;
  if(!G){if(t.id==='csv'&&t.files[0])importCSV(t.files[0]);else if(/^m[012]$/.test(t.id)){setup[t.id]=t.value;setup.rc='';render()}else if(t.id==='usedb'){setup.use=t.checked;render()}else if(t.id==='rc')setup.rc=t.value;return}
- if(t.id==='ninst'&&neg){neg.inst=t.checked;return}
+ if(t.id==='ninst'&&neg){A.paiementEchelonne(t.checked);return}
  if(t.id==='motto'){A.changerDevise(t.value);act();return}
  if(t.id==='optlive'){A.matchsEnDirect(t.checked);save();return}
  if(t.id&&t.id.startsWith('f_')){const k=t.id.slice(2);srch[k]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:(k==='pmax'?+t.value:t.value);srch.page=0;render();return}

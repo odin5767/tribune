@@ -72,6 +72,11 @@ function scenarios(g: any): Ev[][] {
     [btn({ rel: p(18) }), btn({ rel: p(7) })],
     [btn({}, 'scands'), btn({ shire: '2' }), btn({}, 'scands'), btn({ shire: '0' })],
     g.scouts.length ? [['change', { id: '', value: 'sa', dataset: { reg: g.scouts[0].id } }], btn({ sfire: g.scouts[0].id })] : [],
+    // rapports de recruteur : une vedette de Ligue 1 (refus probable) et un joueur de notre division
+    [['prep', 'const r=(cid,p)=>({p,cid,club:G.clubs[cid].n,disc:.9,rl:p.r-3,rh:p.r+2,pl:p.pot-4,ph:p.pot+3,by:"X",lv:3,reg:"loc",wk:1});'
+      + 'const c1=G.L[2].find(x=>x!=="ME"),c0=G.L[G.div].find(x=>x!=="ME");'
+      + 'G.short=[r(c1,[...G.clubs[c1].sq].sort((a,b)=>b.r-a.r)[0]),r(c0,G.clubs[c0].sq[4])]'],
+      btn({ ssign: '0' }), btn({ ssign: '1' }), btn({ nc: '1' }), btn({ ssign: '0' })],
     g.short.length ? [btn({ ssign: '0' }), btn({ np: '1' }), btn({}, 'nclose'), btn({ sdel: '0' })] : [],
     g.acad.length ? [btn({ kid: g.acad[0].id }), ...(g.acad[1] ? [btn({ krel: g.acad[1].id })] : [])] : [],
     [btn({ med: 'doc' }), btn({ med: 'kine' }), btn({ spec: inj.id })],
