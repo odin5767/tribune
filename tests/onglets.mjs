@@ -51,6 +51,9 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'identite') { const on = main.querySelectorAll('button.on');
+    return { diff, seen: [G.club.motto ? 'devise' : 'sans-devise', G.spons?.c?.maillot ? 'sponsor-maillot' : 'maillot-nu', main.querySelector('.sw button.on') ? 'couleurs-liste' : 'couleurs-hors-liste',
+      ...['sh', 'pat', 'sym', 'jp'].map((k, j) => k + '-' + [...main.querySelectorAll('.chips')][j].querySelectorAll('button').length + '-' + [...[...main.querySelectorAll('.chips')][j].querySelectorAll('button')].findIndex(b => b.className === 'on')), on.length >= 4 && 'puces'].filter(Boolean).map(x => 'identite:' + x) }; }
   if (tab === 'tactique') { const txt = main.textContent, b = main.querySelector('.stybox .r b');
     return { diff, seen: [txt.includes('Grand tacticien') ? 'grand-tacticien' : txt.includes('Tacticien :') ? 'tacticien' : 'fidèle',
       b.classList.contains('ok') ? 'style-ok' : b.classList.contains('ko') ? 'style-ko' : 'style-moyen', txt.includes('lui convient') && 'convient', txt.includes('s’y prête mal') && 'prête-mal',
@@ -81,7 +84,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -276,6 +279,38 @@ for (const [nom, sel, name] of [['terrain', '.pitch .pl:not(.off)', b => b.title
   await clearOv(); await page.click('[data-tab="tactique"]');
 }
 await check('après les fiches', 'tactique');
+// Identité : chaque choix du blason et du maillot, chaque jeu de couleurs, devise, maillot avec ou sans sponsor ; puis les
+// gestes cliqués dans l'onglet Svelte (un motif, des couleurs, la devise saisie)
+await clearOv();
+const CLUB = JSON.parse(readFileSync('data/club.json', 'utf8'));
+await prep('window.__id={...G.club,cr:{...G.club.cr}};window.__mai=G.spons.c.maillot');
+for (const [key, n] of [['sh', 'SHN'], ['pat', 'PATN'], ['sym', 'SYMN'], ['jp', 'JPN']]) {
+  for (let i = 0; i < 8; i++) {
+    const ok = await page.evaluate(([key, i]) => { const G = window.__G(); G.club.cr = { ...G.club.cr, [key]: i }; window.__render(); return true; }, [key, i]);
+    if (ok) await check(`identité forcée (${key} = ${i})`, 'identite');
+  }
+}
+for (let i = 0; i < CLUB.COLS.length; i++) {
+  await prep(`G.club.c1=${JSON.stringify(CLUB.COLS[i][0])};G.club.c2=${JSON.stringify(CLUB.COLS[i][1])};G.club.motto=${i % 2 ? '"Toujours debout"' : '""'}`);
+  await check(`identité forcée (couleurs ${i})`, 'identite');
+}
+for (const [nom, code] of [['sans sponsor maillot', 'delete G.spons.c.maillot'], ['blason absent (vieille partie)', 'G.spons.c.maillot=window.__mai;delete G.club.cr'],
+  ['blason incomplet (vieille partie)', 'G.club.cr={sh:2}'],
+  ['couleurs hors liste (la première y est)', 'G.club.cr={...window.__id.cr};G.club.c1=' + JSON.stringify(CLUB.COLS[0][0]) + ';G.club.c2="#fedcba"']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`identité forcée (${nom})`, 'identite');
+}
+await prep('G.club={...window.__id,cr:{...window.__id.cr}};G.spons.c.maillot=window.__mai');
+await clearOv(); await page.click('[data-tab="identite"]');
+// le 3e motif du blason (2e rangée de puces), le 5e jeu de couleurs, puis la devise
+await (await page.evaluateHandle(() => [...document.querySelectorAll('main .chips')][1].children[2])).asElement().click();
+if (await page.evaluate(() => window.__G().club.cr.pat === 2 && [...document.querySelectorAll('main .chips')][1].children[2].className === 'on')) seen.add('clic-identité-motif'); else problems.push('Identité : le motif choisi n’est pas retenu');
+await check('après le motif', 'identite');
+await page.click('main .sw button:nth-child(5)');
+if (await page.evaluate(c => window.__G().club.c1 === c[0] && window.__G().club.c2 === c[1], CLUB.COLS[4])) seen.add('clic-identité-couleurs'); else problems.push('Identité : les couleurs choisies ne sont pas retenues');
+await check('après les couleurs', 'identite');
+await page.fill('#motto', 'Jamais sans nos couleurs'); await page.press('#motto', 'Tab');
+if (await page.evaluate(() => window.__G().club.motto === 'Jamais sans nos couleurs' && document.querySelector('header').textContent.includes('« Jamais sans nos couleurs »'))) seen.add('clic-identité-devise'); else problems.push('Identité : la devise n’est pas retenue');
+await check('après la devise', 'identite');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -286,6 +321,7 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['libre', 'tout-signé', 'risque-contrat', 'risque-offre', 'sans-offre', 'concurrence-faite', 'concurrence-possible', 'part-boutique', 'prime-victoire', 'prime-montée', 'une-saison', 'maillot-signé'].map(x => 'sponsors:' + x),
   ...['grand-tacticien', 'tacticien', 'fidèle', 'style-ok', 'style-ko', 'style-moyen', 'convient', 'prête-mal', 'trous', 'vide', 'sans-remplaçant', 'remplaçant-blessé', 'remplaçant-suspendu',
     ...Object.keys(JSON.parse(readFileSync('data/football.json', 'utf8')).FS).map(f => 'f-' + f)].map(x => 'tactique:' + x), 'clic-tactique-terrain', 'clic-tactique-remplaçant', 'tactique-tac-57', 'tactique-tac-58', 'tactique-tac-71', 'tactique-tac-72', 'tactique-seuil-ok', 'tactique-seuil-ko',
+  ...['devise', 'sans-devise', 'sponsor-maillot', 'maillot-nu', 'couleurs-liste', 'couleurs-hors-liste', 'puces'].map(x => 'identite:' + x), 'clic-identité-motif', 'clic-identité-couleurs', 'clic-identité-devise',
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
 for (const s of need) if (!seen.has(s)) problems.push(`situation jamais vue : ${s}`);

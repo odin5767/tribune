@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique'];
+const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
@@ -315,8 +315,8 @@ document.addEventListener('click',e=>{
  if(e.target.classList&&e.target.classList.contains('ov')&&(sheet||(neg&&neg.stage==='done'))){sheet=null;neg=null;render();return}
  const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset;
  if(!G)return; // écran de création : src/ui/Creation.svelte
- if(ds.cr){const [k,v]=ds.cr.split('|');A.choisirBlason(k,+v);act();return}
- if(ds.icol){A.choisirCouleurs(+ds.icol);act();return}
+ if(ds.cr){const [k,v]=ds.cr.split('|');UIA.choisirBlason(k,+v);return}
+ if(ds.icol){UIA.choisirCouleurs(+ds.icol);return}
  if(b.id==='lvfast'&&live){clearInterval(live.t);live.t=setInterval(()=>{live.m=Math.min(90,live.m+1);if(live.m>=90)clearInterval(live.t);liveDraw()},25);return}
  if(b.id==='lvskip'&&live){clearInterval(live.t);live.m=90;live.skip=1;liveDraw();return}
  if(b.id==='lvnext'){clearInterval(live&&live.t);live=null;liveQ.shift();render();return}
@@ -375,7 +375,6 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const t=e.target;
  if(!G)return;
  if(t.id==='ninst'&&neg){A.paiementEchelonne(t.checked);return}
- if(t.id==='motto'){A.changerDevise(t.value);act();return}
  if(t.id&&t.id.startsWith('f_')){const k=t.id.slice(2);srch[k]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:(k==='pmax'?+t.value:t.value);srch.page=0;render();return}
  if(t.id==='impfile'&&t.files[0]){t.files[0].text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render()}catch(e){$('#impmsg').textContent='Fichier invalide.'}});return}
  if(t.dataset&&t.dataset.reg){if(A.envoyerRecruteur(t.dataset.reg,t.value))act()}});
@@ -394,12 +393,14 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  // Stade : chantiers d'équipement, agrandir ou couvrir une tribune, racheter le stade
  lancerChantier:k=>{A.lancerChantier(k);act()},agrandirTribune:st=>{A.agrandirTribune(st);act()},couvrirTribune:st=>{A.couvrirTribune(st);act()},racheterStade:()=>{A.racheterStade();act()},
  // Sponsors : signer une offre, faire jouer la concurrence
- signerSponsor:(k,id)=>{A.signerSponsor(k,id);act()},mettreEnConcurrence:k=>{A.mettreEnConcurrence(k);act()}};
+ signerSponsor:(k,id)=>{A.signerSponsor(k,id);act()},mettreEnConcurrence:k=>{A.mettreEnConcurrence(k);act()},
+ // Identité : blason, couleurs, devise (la devise : composant Svelte seulement, au « change » du champ)
+ choisirBlason:(k,v)=>{A.choisirBlason(k,v);act()},choisirCouleurs:i=>{A.choisirCouleurs(i);act()},changerDevise:t=>{A.changerDevise(t);act()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
  slots:()=>[1,2,3].map(n=>readSlot(n)),A,refresh:()=>render(),
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{flt:()=>flt,mflt:()=>mflt,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{flt:()=>flt,mflt:()=>mflt,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

@@ -100,6 +100,7 @@ const SVELTE = (t: string, tg: any): string => {
   if (t === 'change' && tg.id === 'optlive') return `UIA.setLive(${!!tg.checked})`;
   if (t === 'click' && ['loan', 'repay', 'capr'].includes(tg.id)) return `UIA.${({ loan: 'emprunter', repay: 'rembourser', capr: 'augmenterCapital' } as any)[tg.id]}()`;   // Finances
   if (t === 'input' && tg.id === 'pr') return `UIA.fixerPrix(${+tg.value})`;
+  if (t === 'change' && tg.id === 'motto') return `UIA.changerDevise(${JSON.stringify(tg.value)})`;   // Identité
   return '';
 };
 
