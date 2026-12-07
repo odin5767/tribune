@@ -46,10 +46,13 @@ export interface Interest { s: number; why: [string, string][]; pt: PlayTime }
  * niveau trop haut pour la division, classement, Europe, médias, humeur du coach, DNCG.
  * Le hasard est propre au joueur et à la saison : l'intérêt ne change pas si on revient le voir.
  */
-export function interest(g: GameState, p: Player, cid: string): Interest {
+export function interest(g: GameState, p: Player, cid: string, garder = true): Interest {
   const rg = srng(hsh(String(p.id) + '|' + g.season + '|' + (cid === 'ME' ? 'me' : 'in'))), why: [string, string][] = [];
   let s = 55 + (rg() - .5) * 16;
-  if (p.amb == null) p.amb = Math.round(4 + rg() * 14);
+  // Ambition du joueur : tirée (de son identifiant et de la saison) la première fois, gardée par la négociation.
+  // Un simple affichage (garder = false) la calcule sans l'écrire : afficher le mercato ne doit pas changer la partie.
+  const amb = p.amb ?? Math.round(4 + rg() * 14);
+  if (garder && p.amb == null) p.amb = amb;
   const lvl = LVL[g.div], gap = p.r - lvl, pt = playTime(g, p), rk = myRank(g);
   if (cid === 'ME') {
     s = 52 + (p.mor! - 60) * .5;
@@ -60,7 +63,7 @@ export function interest(g: GameState, p: Player, cid: string): Interest {
     if (cd != null) {
       const d = g.div - cd;
       if (d > 0) { s += 10 * d; why.push(['+', `Monter d’une division`]); }
-      else if (d < 0) { s += d * (16 + p.amb); why.push(['-', `Descendre en ${DIV[g.div].n}`]); }
+      else if (d < 0) { s += d * (16 + amb); why.push(['-', `Descendre en ${DIV[g.div].n}`]); }
     }
     if (pt.k === 'tit') { s += p.age < 24 ? 12 : 8; why.push(['+', `Serait titulaire (${pt.sl})`]); }
     else if (pt.k === 'rot') { why.push(['=', `Concurrence au poste ${pt.sl}`]); }
@@ -70,7 +73,7 @@ export function interest(g: GameState, p: Player, cid: string): Interest {
     if (cid === g.rival) { s -= 25; why.push(['-', 'Joue chez le rival : passer chez vous serait une trahison']); }
     if (p.age >= 31) { s += 6; why.push(['+', 'Cherche un dernier contrat']); }
   }
-  if (gap > 6) { const k = (gap - 6) * (1.4 + p.amb / 10); s -= k; if (k > 3) why.push(['-', `Se sent au-dessus de la ${DIV[g.div].n}`]); }
+  if (gap > 6) { const k = (gap - 6) * (1.4 + amb / 10); s -= k; if (k > 3) why.push(['-', `Se sent au-dessus de la ${DIV[g.div].n}`]); }
   if (rk && rk <= 3) { s += 6; why.push(['+', 'Club en haut du classement']); } else if (rk >= 16) { s -= 7; why.push(['-', 'Club en danger au classement']); }
   if (g.eu) { s += 8; why.push(['+', 'Coupe d’Europe']); }
   s += (g.media - 50) / 6 + (g.coach.hum - 50) / 12;

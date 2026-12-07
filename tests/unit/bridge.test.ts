@@ -42,7 +42,8 @@ const CALLS = [
   'spB2B()', 'spTotal()', 'eqShare()', "lv('mus')", "costOf('ext')", 'licOK(G.div)', 'rent()', 'infUpkeep()', 'dm()', 'sq2()',
   'win()', 'clubName(G.L[G.div][1])', 'xi().map(x=>x.p&&x.p.id)', 'xiAvg()', 'formB()', 'str()', 'top(3).map(p=>p.id)', 'cSty()',
   'table(G.div).map(t=>t.id)', 'nextOpp()', 'playerWages()', 'medSal()', 'scoutSal()', 'acadCost()', 'wageBill()', 'acadCap()',
-  'loanedOut().map(x=>x.p.id)', 'genScout()', 'interest(G.sq[0],"ME")', 'demand(G.sq[3],"ME")',
+  'loanedOut().map(x=>x.p.id)', 'genScout()', // interest : version d’affichage, elle ne garde pas l’ambition tirée (p.amb), l’original si : on la fixe avant
+  '(()=>{const p=G.sq[0];if(p.amb==null)p.amb=9;return interest(p,"ME")})()', 'demand(G.sq[3],"ME")',
   'G.proj.map(projLabel)', 'G.acad.map(kidRange)', 'seed(G.L[0][0],G.L[0][1])', 'poMatches(0)', 'poMatches(3)',
   '(()=>{const e=G.cal[G.ci];return e&&[cupMine(e),!!euMine(e)]})()', // (euMine : null dans l’original, false dans le portage)
   'bestXI(G.sq,G.coach.f,true).map(x=>x.p&&x.p.id)',

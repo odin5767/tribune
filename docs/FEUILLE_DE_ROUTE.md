@@ -63,10 +63,12 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     identique aux anciens au fil d'une saison (`tests/onglets.mjs`) ; les anciens `bureau()` et `finances()` restent dans
     ui.js comme référence du test. Seul changement voulu : l'estimation de billetterie suit le curseur du prix
   - [x] Effectif (`src/ui/Effectif.svelte` : joueurs, filtres, prêtés, entraîneur et candidats), même test
-  - [ ] Les autres écrans, un par un (Mercato, Stade, Sponsors…), puis le cadre (en-tête, menu, jauges)
+  - [x] Mercato (`src/ui/Mercato.svelte` : marché, joueurs libres, filtre, intérêt du joueur, Négocier), même test
+  - [ ] Les autres écrans, un par un (Stade, Sponsors…), puis le cadre (en-tête, menu, jauges)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
-    (`rl()`, sans hasard). `migrate()` les fixe désormais au chargement ; `tests/onglets.mjs` vérifie qu'un affichage ne
+    (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la
+    version d'affichage de `interest` ne la garde plus). `migrate()` fixe le reste au chargement ; `tests/onglets.mjs` vérifie qu'un affichage ne
     change plus rien. Parties nouvelles inchangées (empreintes identiques)
 - [ ] Actions nommées (`signerSponsor`, `vendreJoueur`, `jouerJournee`…) : seul chemin pour modifier la partie
   - [x] `src/actions.ts` : 38 actions pour les boutons de ui.js (identiques aux gestionnaires d'origine, testées clic par clic)

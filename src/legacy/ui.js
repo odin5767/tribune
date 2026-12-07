@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau','finances','club'];
+const SVT=['bureau','finances','club','mercato'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
@@ -341,7 +341,7 @@ document.addEventListener('click',e=>{
  if(b.id==='newgame'){G=null;tab='bureau';render();return}
  if(b.id==='closeSheet'){sheet=null;render();return}
  if(ds.tab){tab=ds.tab;render();return}
- if(ds.flt){UIA.setFlt(ds.flt);return}if(ds.mflt){mflt=ds.mflt;render();return}if(ds.lt){ltab=+ds.lt;render();return}
+ if(ds.flt){UIA.setFlt(ds.flt);return}if(ds.mflt){UIA.setMflt(ds.mflt);return}if(ds.lt){ltab=+ds.lt;render();return}
  if(ds.obj!=null){A.annoncerObjectif(+ds.obj);act();return}
  if(ds.abo!=null){A.lancerAbonnements(+ds.abo);act();return}
  if(b.id==='ok'){A.nouvelleSaison();act();return}
@@ -350,7 +350,7 @@ document.addEventListener('click',e=>{
  if(b.id==='restart'){kvSet(slotKey(SLOT),null);G=null;tab='bureau';render();return}
  if(b.id==='cands'){UIA.proposeCoaches();return}
  if(ds.hire!=null){UIA.hireCoach(+ds.hire);return}
- if(ds.neg){const [cid,id]=ds.neg.split('|');sheet=null;startNeg(cid,id);render();return}
+ if(ds.neg){const [cid,id]=ds.neg.split('|');UIA.negotiate(cid,id);return}
  if(ds.nc){negClub(+ds.nc);act();return}if(ds.np){negPlayer(+ds.np);act();return}if(ds.ny){A.dureeContrat(+ds.ny);render();return}
  if(b.id==='nclose'){neg=null;render();return}
  if(ds.renew){UIA.renew(ds.renew);return}
@@ -388,12 +388,14 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  // Effectif (et anciens écrans : fiche du joueur, autres listes) : fiche, filtre par ligne, prolonger, prêter, libérer, entraîneurs
  openSheet:(id,cid=null)=>{sheet={id,cid};clubSheet=null;render()},setFlt:k=>{flt=k;render()},
  renew:id=>{sheet=null;startNeg('ME',id);render()},lend:id=>{A.preterJoueur(id);act()},release:id=>{A.libererJoueur(id);sheet=null;act()},
- proposeCoaches:()=>{A.proposerEntraineurs();render()},hireCoach:i=>hire(i)};
+ proposeCoaches:()=>{A.proposerEntraineurs();render()},hireCoach:i=>hire(i),
+ // Mercato (et fiche d'un joueur d'un autre club) : filtre par ligne, ouvrir une négociation
+ setMflt:k=>{mflt=k;render()},negotiate:(cid,id)=>{sheet=null;startNeg(cid,id);render()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
  slots:()=>[1,2,3].map(n=>readSlot(n)),A,refresh:()=>render(),
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{flt:()=>flt,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{flt:()=>flt,mflt:()=>mflt,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

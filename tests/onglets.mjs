@@ -51,6 +51,11 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'mercato') { const txt = main.textContent;
+    return { diff, seen: [txt.includes('Mercato ouvert') ? 'ouvert' : 'fermé', txt.includes('Personne à ce poste') && 'marché-vide', txt.includes('Aucun joueur libre') ? 'aucun-libre' : 'libres',
+      txt.includes('Interdiction DNCG') && 'dncg', txt.includes('Titulaire (') && 'titulaire', txt.includes('Concurrence') && 'concurrence', txt.includes('(étranger)') && 'étranger',
+      /Très intéressé|Intéressé/.test(txt) && 'intéressé', /Réticent|Pas intéressé/.test(txt) && 'réticent', main.querySelector('td button[disabled]') && 'négocier-désactivé',
+      main.querySelector('td button:not([disabled]):not(.lnk)') && 'négocier-actif'].filter(Boolean).map(x => 'mercato:' + x) }; }
   if (tab === 'club') { const q = sel => main.querySelector(sel) ? 1 : 0, txt = main.textContent;
     return { diff, seen: [q('.warn') && 'trous', main.querySelector('svg.spark') && 'courbe', txt.includes('Prolonger') && 'prolonger', txt.includes('Prêter') && 'prêter', G.sq.some(p => p.age === 23 && !p.loan) && txt.includes('Prêter') && 'mercato-prêt-23',
       txt.includes('Blessé ') && 'blessé', txt.includes('Suspendu') && 'suspendu', txt.includes('En vente') && 'en-vente', txt.includes('Imposé') && 'imposé',
@@ -62,7 +67,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club'];
+const TABS = ['bureau', 'finances', 'club', 'mercato'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -159,12 +164,29 @@ for (const [t, ok] of [['Prolonger', () => page.evaluate(() => !!document.queryS
   await page.evaluate(() => { document.querySelector('#nclose')?.click(); document.querySelector('#closeSheet')?.click(); });
   await check(`après ${t}`, 'club');
 }
+// Mercato : filtres, situations forcées (fenêtre ouverte, DNCG, effectif plein, sans joueurs libres), puis les clics
+for (const k of ['G', 'D', 'M', 'A', 'all']) { await page.evaluate(k => window.__legacy.mflt(k), k); seen.add('mfiltre-' + k); await check(`filtre mercato ${k}`, 'mercato'); }
+const openWin = 'const hd=()=>document.querySelector("header").textContent.includes("Mercato ouvert");for(let i=0;i<G.cal.length;i++){G.ci=i;window.__render();if(hd())break}';
+for (const [nom, code] of [['mercato ouvert', openWin], ['interdiction DNCG', 'G.dncg={ban:1,cap:3e6}'], ['effectif à 31', 'window.__sq2=[...G.sq];while(G.sq.length<31)G.sq.push({...G.sq[0],id:"plein"+G.sq.length})'], ['effectif plein', 'while(G.sq.length<32)G.sq.push({...G.sq[0],id:"plein"+G.sq.length})'],
+  ['sans joueurs libres', 'G.sq=window.__sq2;G.dncg=null;window.__free=G.free;G.free=[]']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`mercato forcé (${nom})`, 'mercato');
+}
+await prep('G.free=window.__free;' + openWin);
+await clearOv(); await page.click('[data-tab="mercato"]');
+await page.click('.chips button:nth-child(4)'); seen.add('clic-mfiltre'); await check('après filtre mercato', 'mercato');
+await page.click('.chips button:nth-child(1)');
+await page.click('table.mk .lnk'); if (await page.evaluate(() => !!document.querySelector('.ov'))) seen.add('clic-fiche-mercato'); else problems.push('Mercato : le nom du joueur n’ouvre pas sa fiche');
+await clearOv();
+const neg = await page.evaluateHandle(() => [...document.querySelectorAll('table.mk td button:not(.lnk)')].find(b => !b.disabled) || null);
+if (neg.asElement()) { await neg.asElement().click(); if (await page.evaluate(() => /Négociation/.test(document.querySelector('.ov')?.textContent || ''))) seen.add('clic-négocier'); else problems.push('Négocier n’ouvre pas la négociation'); }
+await clearOv(); await check('après négociation', 'mercato');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
   'clic-#loan', 'clic-#repay', 'clic-#capr', 'clic-prix',
   ...['trous', 'courbe', 'prolonger', 'blessé', 'suspendu', 'en-vente', 'imposé', 'fin-contrat', 'international', 'joueur-prêté', 'effectif-court', 'candidats', 'prêter', 'mercato-prêt-23', 'intérim', 'buteur', 'moyenne'].map(x => 'effectif:' + x),
-  'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
+  ...['ouvert', 'fermé', 'libres', 'aucun-libre', 'dncg', 'étranger', 'intéressé', 'réticent', 'négocier-désactivé', 'négocier-actif'].map(x => 'mercato:' + x),
+  'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
 for (const s of need) if (!seen.has(s)) problems.push(`situation jamais vue : ${s}`);
 if (errors.length) problems.push('erreurs : ' + errors.join(' | '));
 if (n < 100) problems.push(`trop peu de comparaisons (${n})`);

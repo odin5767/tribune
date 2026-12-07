@@ -51,7 +51,7 @@ function migrate(g){if(!g)return null;g.v=g.v||3;if(g.v<4){g.opt=g.opt||{live:tr
  /* sauvegardes d'avant les styles de jeu : style de l'entraîneur choisi au chargement (avant : au premier affichage, par cSty) */
  if(g.coach&&!g.coach.sty){const o=G;G=g;setForm();G=o}
  /* sauvegardes d'avant les postes détaillés : poste de chaque joueur fixé au chargement (avant : au premier affichage) */
- for(const p of [...(g.sq||[]),...Object.values(g.clubs||{}).flatMap(c=>c.sq||[]),...(g.free||[])])if(p&&p.pos)rl(p);return g}
+ for(const p of [...(g.sq||[]),...Object.values(g.clubs||{}).flatMap(c=>c.sq||[]),...(g.free||[]),...(g.abroad||[])])if(p&&p.pos)rl(p);return g}
 const readSlot=n=>{try{let s=localStorage.getItem(slotKey(n));if(!s&&n===1){s=localStorage.getItem('tribune-v3');}return s?migrate(JSON.parse(s)):null}catch(e){return null}};
 const load=()=>readSlot(SLOT);
 const dm=()=>DIV[G.div].dm,sq2=()=>Math.sqrt(dm());

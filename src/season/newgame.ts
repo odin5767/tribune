@@ -197,6 +197,6 @@ export function migrate(g: GameState | null): GameState | null {
   // Sauvegardes d'avant les postes détaillés : poste de chaque joueur fixé au chargement (rl, sans hasard : tiré de son
   // identifiant et de ses attributs) au lieu de l'être au premier affichage. Sans effet sur un joueur qui a déjà son poste.
   // Pas les jeunes de l'académie : leur poste est fixé à leur signature.
-  for (const p of [...(g.sq || []), ...Object.values(g.clubs || {}).flatMap(c => c.sq || []), ...(g.free || [])]) if (p && p.pos) rl(p as Player);
+  for (const p of [...(g.sq || []), ...Object.values(g.clubs || {}).flatMap(c => c.sq || []), ...(g.free || []), ...((g as any).abroad || [])]) if (p && p.pos) rl(p as Player);
   return g;
 }
