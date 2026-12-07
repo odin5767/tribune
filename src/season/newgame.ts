@@ -2,13 +2,13 @@
 // Portage fidèle de core.js (buildWorld, buildCal, newGame, startSeason, migrate), même ordre de tirages au hasard.
 // L'original lit le paramétrage (setup) et la base de vrais joueurs (DB) dans des variables globales :
 // ici, ils sont passés en paramètre. La lecture du fichier CSV (buildDB) reste dans l'interface.
-import type { CalEntry, Club, DivIndex, GameState, Line } from '../types.ts';
+import type { CalEntry, Club, DivIndex, GameState, Line, Player } from '../types.ts';
 import { DIV, LVL, STYLES } from '../data/football.ts';
 import { COLS, CUPAT, EUAT, EUKO, EUP, PROF } from '../data/economy.ts';
 import { pick, RI, random, shuffle, uid } from '../util/random.ts';
 import { money } from '../economy/finances.ts';
 import { spInit, spSeason } from '../economy/sponsors.ts';
-import { genPlayer, genSquad, mkP } from '../world/players.ts';
+import { genPlayer, genSquad, mkP, rl } from '../world/players.ts';
 import { chooseForm, clubStr } from '../world/lineup.ts';
 import { genClub } from '../world/clubs.ts';
 import { genKid, log, own, setForm } from '../world/ourclub.ts';
@@ -191,5 +191,12 @@ export function migrate(g: GameState | null): GameState | null {
     g.sea = g.sea || { rev: 0, exp: 0, tin: 0, tout: 0, att: [], cash: [g.cash] };
     g.diff = g.diff ?? 1; g.tuto = g.tuto || 2; g.v = 4;
   }
+  // Sauvegardes d'avant les styles de jeu : l'entraîneur reçoit son style au chargement, une seule fois. Avant, il le
+  // recevait au premier affichage de l'Effectif ou de la Tactique (cSty) : un affichage tirait au hasard et modifiait la partie.
+  if (g.coach && !g.coach.sty) setForm(g);
+  // Sauvegardes d'avant les postes détaillés : poste de chaque joueur fixé au chargement (rl, sans hasard : tiré de son
+  // identifiant et de ses attributs) au lieu de l'être au premier affichage. Sans effet sur un joueur qui a déjà son poste.
+  // Pas les jeunes de l'académie : leur poste est fixé à leur signature.
+  for (const p of [...(g.sq || []), ...Object.values(g.clubs || {}).flatMap(c => c.sq || []), ...(g.free || [])]) if (p && p.pos) rl(p as Player);
   return g;
 }

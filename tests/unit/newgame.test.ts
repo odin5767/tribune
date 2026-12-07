@@ -5,6 +5,7 @@ import type { GameState } from '../../src/types.ts';
 import { buildCal, buildWorld, DEFAULT_SETUP, migrate, newGame, startSeason, type Setup } from '../../src/season/newgame.ts';
 import type { Db, DbRow } from '../../src/world/market.ts';
 import { val } from '../../src/world/players.ts';
+import { cSty } from '../../src/world/ourclub.ts';
 import { gameHarness } from './game.ts';
 
 // Crochets : photo de la partie avant chaque début de saison ; paramétrage (setup) et base (DB) de l'ancien code
@@ -125,9 +126,33 @@ describe('Création d’une partie et début de saison : identiques à l’origi
     const olds = [null, { cash: 5 }, { v: 3, cash: 7, tuto: 3 }, { v: 3, cash: 1, opt: { live: false }, fin: [1], sea: { rev: 1 }, diff: 0 }, { v: 4, cash: 2 }];
     expect(plain(olds.map(o => migrate(plain(o) as unknown as GameState)))).toEqual(plain(olds.map(o => L.migrate(plain(o)))));
   });
+  it('migrate : sauvegarde d’avant les styles de jeu et les postes détaillés (entraîneur sans sty, joueurs sans ro), comme l’original', () => {
+    BASE.slice(0, 8).forEach((b, k) => {
+      const old = plain(b); delete old.coach.sty; delete old.coach.ps; old.coach.f = '4-4-2';
+      const all = [...old.sq, ...Object.values(old.clubs as Record<string, any>).flatMap((c: any) => c.sq), ...old.free];
+      all.forEach((p: any, i: number) => { if (i % 3 === k % 3) { delete p.ro; delete p.r2; } });
+      game.setRandom(srng(500 + k)); const a = L.migrate(plain(old));
+      setRandom(srng(500 + k)); const c = migrate(plain(old)); setRandom(Math.random);
+      expect(plain(c), `partie ${k}`).toEqual(plain(a));
+    });
+  });
 });
 
 describe('Création d’une partie : règles (sens)', { timeout: 120_000 }, () => {
+  it('une vieille sauvegarde reçoit le style de son entraîneur au chargement ; ensuite, l’afficher ne tire plus au hasard', () => {
+    const old = plain(BASE[0]); delete old.coach.sty; delete old.coach.ps; old.sq.forEach((p: any) => { delete p.ro; delete p.r2; });
+    const g = migrate(old)!;
+    expect(g.coach.sty).toBeTruthy();
+    expect(g.coach.ps).toBeTruthy();
+    expect(g.sq.every(p => p.ro)).toBe(true);
+    let draws = 0; setRandom(() => { draws++; return .5; });
+    const before = JSON.stringify(g); cSty(g); cSty(g);
+    setRandom(Math.random);
+    expect(draws).toBe(0);
+    expect(JSON.stringify(g)).toBe(before);
+    // une sauvegarde récente : migrate ne change rien
+    const recent = plain(BASE[1]); expect(plain(migrate(plain(recent)))).toEqual(recent);
+  });
   it('18 clubs par division, notre club dans la sienne, 25 joueurs libres, académie selon le centre de formation', () => {
     for (let i = 0; i < 6; i++) {
       setRandom(srng(i));

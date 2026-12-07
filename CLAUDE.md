@@ -71,6 +71,8 @@ supporters, actionnaires, DNCG.
   suite (`flushSync`). La partie et `setup` restent des objets ordinaires : un composant relit l'état à chaque `ui.ver`
   (`$derived.by(() => { ui.ver; … })`) et **copie** les objets de la partie qu'il garde (`{ ...G.last }`) : un objet
   modifié sur place garde la même identité, Svelte ne verrait pas le changement (`{@const x = G.last}` resterait figé).
+  **Un affichage ne modifie jamais la partie** (vérifié par `tests/onglets.mjs`) : ce qui manque à une vieille sauvegarde
+  se complète dans `migrate()`, pas au premier affichage.
   Les composants reçoivent de ui.js l'objet `UI` (type `Ctx` de `src/ui/main.ts`) : état en lecture, actions `A`,
   gestes de l'interface (emplacement, base, lancement ; objet `UIA` de ui.js : Bureau `go`, `choose`, `nextDossier`, `setLive`,
   `goTab` ; Finances `emprunter`, `rembourser`, `augmenterCapital`, `fixerPrix` ; Effectif `openSheet`,

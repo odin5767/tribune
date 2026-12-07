@@ -47,7 +47,11 @@ let G=null,tab='bureau',flt='all',mflt='all',ltab=null,sheet=null,neg=null,alert
 let SLOT=1;try{SLOT=+localStorage.getItem('tribune-cur')||1}catch(e){}
 const slotKey=n=>'tribune-slot-'+n;
 let saveErr='';const save=()=>{try{G.saved=Date.now();localStorage.setItem(slotKey(SLOT),JSON.stringify(G));localStorage.setItem('tribune-cur',SLOT);saveErr=''}catch(e){saveErr='Sauvegarde impossible : stockage du navigateur plein. Exporte ta partie depuis l’écran Sauvegardes.'}};
-function migrate(g){if(!g)return null;g.v=g.v||3;if(g.v<4){g.opt=g.opt||{live:true};g.fin=g.fin||[];g.sea=g.sea||{rev:0,exp:0,tin:0,tout:0,att:[],cash:[g.cash]};g.diff=g.diff??1;g.tuto=g.tuto||2;g.v=4}return g}
+function migrate(g){if(!g)return null;g.v=g.v||3;if(g.v<4){g.opt=g.opt||{live:true};g.fin=g.fin||[];g.sea=g.sea||{rev:0,exp:0,tin:0,tout:0,att:[],cash:[g.cash]};g.diff=g.diff??1;g.tuto=g.tuto||2;g.v=4}
+ /* sauvegardes d'avant les styles de jeu : style de l'entraîneur choisi au chargement (avant : au premier affichage, par cSty) */
+ if(g.coach&&!g.coach.sty){const o=G;G=g;setForm();G=o}
+ /* sauvegardes d'avant les postes détaillés : poste de chaque joueur fixé au chargement (avant : au premier affichage) */
+ for(const p of [...(g.sq||[]),...Object.values(g.clubs||{}).flatMap(c=>c.sq||[]),...(g.free||[])])if(p&&p.pos)rl(p);return g}
 const readSlot=n=>{try{let s=localStorage.getItem(slotKey(n));if(!s&&n===1){s=localStorage.getItem('tribune-v3');}return s?migrate(JSON.parse(s)):null}catch(e){return null}};
 const load=()=>readSlot(SLOT);
 const dm=()=>DIV[G.div].dm,sq2=()=>Math.sqrt(dm());

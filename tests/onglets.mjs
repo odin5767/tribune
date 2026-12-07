@@ -16,12 +16,15 @@ await page.goto(pathToFileURL(resolve('dist/test.html')).href);
 await page.evaluate(raw => new Promise(r => { localStorage.clear(); localStorage.setItem('tribune-slot-1', raw); localStorage.setItem('tribune-cur', '1'); const q = indexedDB.deleteDatabase('tribune'); q.onsuccess = q.onerror = q.onblocked = () => r(); }), raw);
 await page.reload(); await page.waitForSelector('#go');
 // hasard fixé : la même saison à chaque lancement
-const SEED = +(process.env.SEED || 7);
+// (beaucoup de graines finissent par le renvoi du président avant la fin de saison : le test ne fait que « Continuer »)
+const SEED = +(process.env.SEED || 2);
 await page.evaluate(seed => T.setRandom(T.srng(seed)), SEED);
 
 /** Affiche l'onglet et le compare à son ancienne fonction ; renvoie la première différence ('' si identiques) et ce qui était montré */
 const compare = tab => page.evaluate(tab => {
-  window.__legacy.tab(tab); window.__render(); window.__render();
+  // afficher un onglet ne doit rien changer à la partie (ni hasard ni modification)
+  window.__render(); const g0 = JSON.stringify(window.__G()); window.__legacy.tab(tab); window.__render();
+  if (JSON.stringify(window.__G()) !== g0) return { diff: 'afficher l’onglet a modifié la partie', seen: [] };
   const canon = root => {
     const out = [];
     const walk = n => {
@@ -89,6 +92,7 @@ for (const t of ['C', 'E', 'P', 'END', 'après']) {
 const clearOv = async () => { for (let k = 0; k < 40 && await page.$('.ov'); k++) await page.evaluate(order => { for (const s of order) { const el = document.querySelector(s); if (el && !el.disabled) { el.click(); return; } } const G = window.__G(); G.modal = null; window.__render(); }, ['#lvskip:not([hidden])', '#lvnext:not([hidden])', '#ok', '#nclose', '#closeSheet', '#cmpclose', '#clubclose', '#celebok', '#tutook']); };
 const prep = code => page.evaluate(code => { const G = window.__G(); new Function('G', code)(G); window.__render(); }, code);
 for (const [nom, code] of [['sans dette, DNCG, capital levé', 'G.debt=0;G.capRaise=1;G.dncg={ban:1,cap:2e6}'], ['propriétaire, sans abonnés', 'G.inf.own=true;G.abo=null;G.debt=1.2e6;G.cash=3e6'], ['début de saison, sans courbe', 'G.sea.cash=[G.cash]'],
+  ['historique des saisons', 'G.fin=[{y:2026,d:"Ligue 3",r:5,rev:4.2e6,exp:3.9e6,tin:2e5,tout:6e5,att:4210},{y:2027,d:"Ligue 2",r:14,rev:1.6e7,exp:1.7e7,tin:1.1e6,tout:3e5,att:9120}]'],
   ['recruteurs salariés', 'G.scouts=[{id:"sc1",n:"Recruteur",sal:180000,lv:3,reg:null,wk:0},{id:"sc2",n:"Recruteur 2",sal:95000,lv:2,reg:null,wk:0}]']]) {
   await prep(code); seen.add('forcé-' + nom); await check(`finances forcées (${nom})`, 'finances');
 }

@@ -64,8 +64,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     ui.js comme référence du test. Seul changement voulu : l'estimation de billetterie suit le curseur du prix
   - [x] Effectif (`src/ui/Effectif.svelte` : joueurs, filtres, prêtés, entraîneur et candidats), même test
   - [ ] Les autres écrans, un par un (Mercato, Stade, Sponsors…), puis le cadre (en-tête, menu, jauges)
-  - [ ] Défaut ancien à corriger (original et portage) : afficher l'Effectif d'un entraîneur sans style (`coach.sty` vide)
-    appelle `cSty()`, qui tire au hasard et modifie la partie (style, système). Un affichage ne devrait rien changer
+  - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
+    sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
+    (`rl()`, sans hasard). `migrate()` les fixe désormais au chargement ; `tests/onglets.mjs` vérifie qu'un affichage ne
+    change plus rien. Parties nouvelles inchangées (empreintes identiques)
 - [ ] Actions nommées (`signerSponsor`, `vendreJoueur`, `jouerJournee`…) : seul chemin pour modifier la partie
   - [x] `src/actions.ts` : 38 actions pour les boutons de ui.js (identiques aux gestionnaires d'origine, testées clic par clic)
   - [x] La négociation affichée (`neg` : durée, paiement échelonné, rapport de recruteur)
