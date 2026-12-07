@@ -51,6 +51,11 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'sponsors') { const txt = main.textContent, S_ = G.spons;
+    return { diff, seen: [txt.includes('Libre') ? 'libre' : 'tout-signé', /Image risquée(?! :)/.test(txt) && 'risque-contrat', txt.includes('Image risquée :') && 'risque-offre',
+      txt.includes('Plus aucune offre') && 'sans-offre', txt.includes('Concurrence déjà sollicitée') && 'concurrence-faite', txt.includes('Faire jouer la concurrence') && 'concurrence-possible',
+      txt.includes('sur les ventes de la boutique') && 'part-boutique', txt.includes('par victoire') && 'prime-victoire', txt.includes('Prime de montée') && 'prime-montée',
+      /(^|\D)1 saison(?!s)/.test(txt) && 'une-saison', S_.c.maillot && 'maillot-signé'].filter(Boolean).map(x => 'sponsors:' + x) }; }
   if (tab === 'stade') { const txt = main.textContent, q = s => !!main.querySelector(s);
     return { diff, seen: [txt.includes('respecte le cahier') ? 'licence-ok' : 'licence-ko', G.proj.length && 'chantiers', G.proj.length >= 2 && 'complet', /(^|\D)1 journée(?!s)/.test(txt) && 'une-journée',
       txt.includes('Travaux en cours') && 'travaux', txt.includes('Toit en cours') && 'toit', q('.stand.cov') && 'couverte', txt.includes('découverte') && 'découverte',
@@ -71,7 +76,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -209,6 +214,23 @@ for (const [nom, sel, ok] of [['équipement', '.cards .pc button', 'G.proj.some(
   if (await page.evaluate(([ok, cash0, ITEMS, titre]) => new Function('G', 'ITEMS', 'TITRE', 'return ' + ok)(window.__G(), ITEMS, titre) && window.__G().cash < cash0, [ok, cash0, ITEMS, titre])) seen.add('clic-stade-' + nom); else problems.push(`Stade : bouton ${nom} sans effet`);
   await check(`après ${nom}`, 'stade');
 }
+// Sponsors : situations forcées (offres variées, sans offre, concurrence déjà sollicitée, tous les contrats signés), puis les
+// boutons cliqués dans l'onglet Svelte : signer la 2e offre du 2e emplacement libre, faire jouer la concurrence
+const OFF = 'const O=(p,a,y,x)=>({id:p+a,b:"Marque "+p+a,a:a*1e3,y,...x});';
+for (const [nom, code] of [
+  ['offres variées', OFF + 'G.spons.c={};G.spons.comp={dos:1};G.spons.off={maillot:[O("m",900,1,{risky:1,bon:{t:"win",v:5e3}}),O("m",700,3,{share:.05})],dos:[O("d",300,2,{bon:{t:"up",v:1e5}})],manche:[],short:[O("s",80,1,{})],equip:[O("e",400,4,{share:.08})],naming:[]}'],
+  ['contrats variés', OFF + 'G.spons.c={maillot:O("m",900,1,{risky:1,bon:{t:"win",v:5e3}}),dos:O("d",300,3,{share:.05}),manche:O("c",100,2,{bon:{t:"up",v:1e5}}),short:O("s",80,1,{}),equip:O("e",400,4,{}),naming:O("n",600,5,{risky:1})};G.spons.comp={}']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`sponsors forcés (${nom})`, 'sponsors');
+}
+await prep(OFF + 'G.spons.c={};G.spons.comp={};G.spons.off={maillot:[O("m",900,1,{})],dos:[O("d",300,2,{}),O("d",350,3,{share:.05})],manche:[O("c",100,2,{})],short:[],equip:[],naming:[]}');
+await clearOv(); await page.click('[data-tab="sponsors"]');
+const sg = await page.$('main .panel:nth-of-type(3) .pc:nth-child(2) button'); if (sg) await sg.click();
+if (sg && await page.evaluate(() => { const S_ = window.__G().spons; return S_.c.dos?.id === 'd350' && !S_.c.maillot && S_.off.dos.length === 0; })) seen.add('clic-signer'); else problems.push('Signer : mauvais contrat signé');
+await check('après signature', 'sponsors');
+const cc = await page.$('main .panel:nth-of-type(3) .next button');
+if (cc) await cc.click();
+if (cc && await page.evaluate(() => { const S_ = window.__G().spons; return !!S_.comp.manche && !S_.comp.maillot; })) seen.add('clic-concurrence'); else problems.push('Faire jouer la concurrence : mauvais emplacement');
+await check('après mise en concurrence', 'sponsors');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -216,7 +238,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['trous', 'courbe', 'prolonger', 'blessé', 'suspendu', 'en-vente', 'imposé', 'fin-contrat', 'international', 'joueur-prêté', 'effectif-court', 'candidats', 'prêter', 'mercato-prêt-23', 'intérim', 'buteur', 'moyenne'].map(x => 'effectif:' + x),
   ...['ouvert', 'fermé', 'libres', 'aucun-libre', 'dncg', 'étranger', 'intéressé', 'réticent', 'négocier-désactivé', 'négocier-actif'].map(x => 'mercato:' + x),
   ...['licence-ok', 'licence-ko', 'chantiers', 'complet', 'une-journée', 'travaux', 'toit', 'couverte', 'découverte', 'niveau-max', 'propriétaire', 'loyer', 'rachat-possible', 'rachat-impossible'].map(x => 'stade:' + x),
-  'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
+  ...['libre', 'tout-signé', 'risque-contrat', 'risque-offre', 'sans-offre', 'concurrence-faite', 'concurrence-possible', 'part-boutique', 'prime-victoire', 'prime-montée', 'une-saison', 'maillot-signé'].map(x => 'sponsors:' + x),
+  'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
 for (const s of need) if (!seen.has(s)) problems.push(`situation jamais vue : ${s}`);
 if (errors.length) problems.push('erreurs : ' + errors.join(' | '));
