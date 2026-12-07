@@ -6,7 +6,7 @@
   "description": "Jeu de gestion façon Football Manager, du point de vue d'un président de club.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "tsc --noEmit && vitest run && node scripts/build.mjs && node tests/smoke.mjs && node tests/saves.mjs && node tests/creation.mjs",
+    "test": "tsc --noEmit && vitest run && node scripts/build.mjs && node tests/smoke.mjs && node tests/saves.mjs && node tests/creation.mjs && node tests/bureau.mjs",
     "test:unit": "vitest run",
     "typecheck": "tsc --noEmit",
     "balance": "node scripts/balance-node.ts",

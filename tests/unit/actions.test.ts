@@ -52,6 +52,8 @@ function scenarios(g: any): Ev[][] {
     offers.flatMap(([k, o]) => [btn({ spc: k }), btn({ sp: `${k}|${o[o.length - 1].id}` })]),
     [btn({ ch: '0' }), btn({}, 'nd'), btn({ ch: '1' }), btn({ ch: '2' })],
     [btn({ obj: '2' }), btn({ abo: '1' })],
+    // Continuer (deux journées), puis répondre au dossier éventuel
+    [btn({}, 'go'), btn({ ch: '0' }), btn({}, 'nd'), btn({}, 'go')],
     [btn({ obj: '0' }), btn({ abo: '0' }), btn({}, 'ok')],
     [btn({ obj: '1' }), btn({ abo: '2' })],
     // appel de la DNCG : situation de fin de saison, actionnaires et trésorerie variés
@@ -89,11 +91,22 @@ function scenarios(g: any): Ev[][] {
   ].filter(s => s.length) as Ev[][];
 }
 
+/** Les boutons passés en Svelte : le composant appelle un geste de ui.js (UIA) au lieu du gestionnaire de clics */
+const SVELTE = (t: string, tg: any): string => {
+  if (typeof tg !== 'object') return '';
+  if (t === 'click' && tg.dataset?.ch != null) return `UIA.choose(${+tg.dataset.ch})`;   // Bureau : choix d'un dossier
+  if (t === 'click' && tg.id === 'nd') return 'UIA.nextDossier()';
+  if (t === 'click' && tg.id === 'go') return 'UIA.go()';
+  if (t === 'change' && tg.id === 'optlive') return `UIA.setLive(${!!tg.checked})`;
+  return '';
+};
+
 function play(x: Game, g: any, seed: number, evs: Ev[]) {
   x.setG(plain(g)); x.setRandom(srng(seed)); x.L.__ui_reset();
   const out: unknown[] = [];
   for (const [t, tg] of evs) {
-    try { if (t === 'prep') x.L.__prep(tg); else x.L.__ui(t, typeof tg === 'string' ? x.L.__prep(tg) : plain(tg)); } catch (e) { out.push('ERREUR ' + (e as Error).message); if (process.env.DBG) console.log(x === NEW ? 'NEW' : 'OLD', tg, (e as Error).stack?.slice(0, 300)); }
+    const sv = x === NEW && t !== 'prep' ? SVELTE(t, tg) : '';
+    try { if (t === 'prep') x.L.__prep(tg); else if (sv) x.L.__prep(sv); else x.L.__ui(t, typeof tg === 'string' ? x.L.__prep(tg) : plain(tg)); } catch (e) { out.push('ERREUR ' + (e as Error).message); if (process.env.DBG) console.log(x === NEW ? 'NEW' : 'OLD', tg, (e as Error).stack?.slice(0, 300)); }
     out.push(x.L.__ui_state(), strip(x.getG()));
   }
   return out;

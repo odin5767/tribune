@@ -1,14 +1,29 @@
 <script lang="ts">
   import { ui } from './state.svelte.js';
   import Creation from './Creation.svelte';
+  import Bureau from './Bureau.svelte';
   import type { Ctx } from './main.ts';
   let { ctx }: { ctx: Ctx } = $props();
   const playing = $derived.by(() => { ui.ver; return !!ctx.G; });
+  // Le cadre (anciens morceaux de ui.js) et l'onglet ouvert, relus à chaque render()
+  const P = $derived.by(() => { ui.ver; return playing ? ctx.shell() : null; });
+  const tab = $derived.by(() => { ui.ver; return ctx.tab(); });
 </script>
 
-{#if playing}
-  <!-- Anciens écrans : recréés entièrement à chaque render(), comme l'ancien innerHTML -->
-  {#key ui.ver}{@html ctx.shellHTML()}{/key}
+{#if P}
+  <!-- Morceaux encore en HTML : recréés entièrement à chaque render(), comme l'ancien innerHTML -->
+  {#key ui.ver}{@html P.head}{/key}
+  <div class="wrap shell"><nav class="side" aria-label="Menu">{#key ui.ver}{@html P.nav}{/key}</nav><div class="content">
+    {#key ui.ver}{@html P.top}{/key}
+    <div class="grid {P.wide2 ? 'wide' : ''}"><main>
+      {#if P.main === null}
+        {#if tab === 'bureau'}<Bureau {ctx} />{/if}
+      {:else}
+        {#key ui.ver}{@html P.main}{/key}
+      {/if}
+    </main>{#if P.aside !== null}<aside>{#key ui.ver}{@html P.aside}{/key}</aside>{/if}</div>
+  </div></div>
+  {#key ui.ver}{@html P.over}{/key}
 {:else}
   <Creation {ctx} />
 {/if}

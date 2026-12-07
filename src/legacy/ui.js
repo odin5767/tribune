@@ -11,17 +11,22 @@ const ICO={perso:ic('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/>
 const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et les objectifs tenus.',Supporters:'Fait venir du monde au stade. Baisse si les billets sont chers ou les résultats mauvais.',Médias:'Influence les sponsors et la réputation du club.','Confiance du coach':'À zéro, l’entraîneur démissionne. Baisse quand tu refuses ses demandes ou imposes des joueurs.'};
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
-function shellHTML(){
+// Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
+const SVT=['bureau'];
+// Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
+function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
  const d=DIV[G.div],wide=['club','mercato','scout','acad','classement'].includes(tab),e=G.cal[Math.min(G.ci,G.cal.length-1)];
  if(!G.spons)spInit();if(!G.inf)infInit();{const pi=G.cal.findIndex(x=>x.t==='PO');if(pi>=0&&G.ci<=pi){const l=G.cal[pi].d-9*864e5;G.cal.splice(pi,1,...[[1,4],[2,8],[3,12],[4,15]].map(([k,o])=>({t:'P',k,d:l+o*864e5})),{t:'END',d:l+18*864e5})}}if(!G.npc)npcInit();const wide2=['perso','histoire','identite','stade','sponsors','club','mercato','scout','acad','classement','recherche','clubs','saves','tactique'].includes(tab);
- return `<header class="top"><div class="wrap">${myCrest(54)}<div><h1>${esc(G.club.name)}</h1>${G.club.motto?`<div class="sub" style="font-style:italic">« ${esc(G.club.motto)} »</div>`:''}<div class="sub">${d.n} · Saison ${G.year}-${G.year+1} · ${fmtD(e.d)}${win()?' · Mercato ouvert':''}</div></div>
- <div class="cash"><div class="sub">Trésorerie</div><div class="big">${money(G.cash)}</div></div></div></header>
- <div class="wrap shell"><nav class="side" aria-label="Menu">${NAVG.map(([g,ks])=>`<div class="grp">${g}</div>`+ks.map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}">${ICO[k]||''}${TL.find(x=>x[0]===k)[1]}</button>`).join('')).join('')}</nav><div class="content">
- <div class="gauges">${gauge('Actionnaires',G.actio)}${gauge('Supporters',G.supp)}${gauge('Médias',G.media)}${gauge('Confiance du coach',G.coach.conf)}</div>
- ${saveErr?`<div class="warn">${esc(saveErr)}</div>`:''}${G.dncg?`<div class="warn">DNCG : ${G.dncg.ban?'interdiction de recruter à titre onéreux · ':''}masse salariale plafonnée à ${money(G.dncg.cap)} brut (actuelle : ${money(wageBill())}).</div>`:''}
- <div class="grid ${wide2?'wide':''}"><main>${({bureau,club,mercato,scout,acad,med,finances,stade,classement,monde,tactique,recherche,clubs,saves,sponsors,identite,perso,histoire})[tab]()}</main>${wide2?'':`<aside><div class="panel"><h2>${d.n}</h2>${tableHTML(G.div,true)}</div></aside>`}</div></div></div>
- ${liveQ.length?liveHTML():modalHTML()}${!liveQ.length&&neg&&!G.modal?negHTML():''}${!liveQ.length&&sheet&&!G.modal&&!neg?sheetHTML():''}${!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():''}${!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg?clubHTML():''}`;
+ const head=`<header class="top"><div class="wrap">${myCrest(54)}<div><h1>${esc(G.club.name)}</h1>${G.club.motto?`<div class="sub" style="font-style:italic">« ${esc(G.club.motto)} »</div>`:''}<div class="sub">${d.n} · Saison ${G.year}-${G.year+1} · ${fmtD(e.d)}${win()?' · Mercato ouvert':''}</div></div>
+ <div class="cash"><div class="sub">Trésorerie</div><div class="big">${money(G.cash)}</div></div></div></header>`;
+ const nav=`${NAVG.map(([g,ks])=>`<div class="grp">${g}</div>`+ks.map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}">${ICO[k]||''}${TL.find(x=>x[0]===k)[1]}</button>`).join('')).join('')}`;
+ const top=`<div class="gauges">${gauge('Actionnaires',G.actio)}${gauge('Supporters',G.supp)}${gauge('Médias',G.media)}${gauge('Confiance du coach',G.coach.conf)}</div>
+ ${saveErr?`<div class="warn">${esc(saveErr)}</div>`:''}${G.dncg?`<div class="warn">DNCG : ${G.dncg.ban?'interdiction de recruter à titre onéreux · ':''}masse salariale plafonnée à ${money(G.dncg.cap)} brut (actuelle : ${money(wageBill())}).</div>`:''}`;
+ const main=SVT.includes(tab)?null:({club,mercato,scout,acad,med,finances,stade,classement,monde,tactique,recherche,clubs,saves,sponsors,identite,perso,histoire})[tab]();
+ const aside=wide2?null:`<div class="panel"><h2>${d.n}</h2>${tableHTML(G.div,true)}</div>`;
+ const over=`${liveQ.length?liveHTML():modalHTML()}${!liveQ.length&&neg&&!G.modal?negHTML():''}${!liveQ.length&&sheet&&!G.modal&&!neg?sheetHTML():''}${!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():''}${!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg?clubHTML():''}`;
+ return {head,nav,top,wide2,main,aside,over};
 }
 function entryLabel(e){if(!e)return '';if(e.t==='L'){const o=nextOpp();return o?`${DIV[G.div].n}, J${e.r+1} : ${o.home?'reçoit':'se déplace à'} <b>${esc(o.n)}</b>${o.id===G.rival?' (derby)':''} · niveau ${Math.round(o.s)} contre ${Math.round(str())}`:''}
  if(e.t==='I')return 'Trêve internationale';if(e.t==='C')return cupMine(e)?`Coupe de France · ${CUPR[e.k]}`:`Coupe de France (${CUPR[e.k]}) : tu n’es pas concerné`;
@@ -337,9 +342,6 @@ document.addEventListener('click',e=>{
  if(b.id==='closeSheet'){sheet=null;render();return}
  if(ds.tab){tab=ds.tab;render();return}
  if(ds.flt){flt=ds.flt;render();return}if(ds.mflt){mflt=ds.mflt;render();return}if(ds.lt){ltab=+ds.lt;render();return}
- if(ds.ch!=null){if(A.repondreDossier(+ds.ch))act();return}
- if(b.id==='nd'){A.dossierSuivant();act();return}
- if(b.id==='go'){advance();return}
  if(ds.obj!=null){A.annoncerObjectif(+ds.obj);act();return}
  if(ds.abo!=null){A.lancerAbonnements(+ds.abo);act();return}
  if(b.id==='ok'){A.nouvelleSaison();act();return}
@@ -377,17 +379,18 @@ document.addEventListener('change',e=>{const t=e.target;
  if(!G)return;
  if(t.id==='ninst'&&neg){A.paiementEchelonne(t.checked);return}
  if(t.id==='motto'){A.changerDevise(t.value);act();return}
- if(t.id==='optlive'){A.matchsEnDirect(t.checked);save();return}
  if(t.id&&t.id.startsWith('f_')){const k=t.id.slice(2);srch[k]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:(k==='pmax'?+t.value:t.value);srch.page=0;render();return}
  if(t.id==='impfile'&&t.files[0]){t.files[0].text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render()}catch(e){$('#impmsg').textContent='Fichier invalide.'}});return}
  if(t.dataset&&t.dataset.reg){if(A.envoyerRecruteur(t.dataset.reg,t.value))act()}});
 document.addEventListener('input',e=>{
  if(!G)return;
  if(e.target.id==='pr'){A.fixerPrix(+e.target.value);$('#prv').textContent=G.price+' €';save()}});
+// Gestes des écrans Svelte : mêmes effets que les anciens gestionnaires de clics (Bureau : dossiers, Continuer, direct, alertes)
+const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDossier(i))act()},nextDossier:()=>{A.dossierSuivant();act()},setLive:on=>{A.matchsEnDirect(on);save()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
  slots:()=>[1,2,3].map(n=>readSlot(n)),A,refresh:()=>render(),
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
- shellHTML,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

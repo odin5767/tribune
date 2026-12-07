@@ -17,8 +17,24 @@ export interface Ctx {
   /** Redessine après une action */
   refresh(): void;
   chooseSlot(n: number): void; loadSlot(n: number): void; dbClear(): void; importCSV(f: File): void; start(): void;
-  /** HTML des anciens écrans (partie en cours) */
-  shellHTML(): string;
+  /** Le cadre des anciens écrans, en morceaux de HTML ; main est null pour un onglet passé en Svelte */
+  shell(): { head: string; nav: string; top: string; wide2: boolean; main: string | null; aside: string | null; over: string };
+  /** Onglet ouvert */
+  tab(): string;
+  /** Matchs à montrer en direct (file d'attente) */
+  readonly liveQ: unknown[];
+  // Gestes (mêmes effets que les anciens gestionnaires de clics)
+  goTab(k: string): void; go(): void; choose(i: number): void; nextDossier(): void; setLive(on: boolean): void;
+  // Calculs et dessins de l'ancien code (lecture seule)
+  table(div: number): { id: string; pts: number }[];
+  nextOpp(): { id: string; n: string; s: number; home: boolean } | null;
+  alerts(): [string, string, string][];
+  /** Libellé d'une date du calendrier (HTML : peut contenir <b>) */
+  entryLabel(e: unknown): string;
+  myCrest(sz: number): string; crestOf(id: string, sz: number): string;
+  fmtD(d: number): string; str(): number;
+  /** Les dossiers du président (texte x en HTML) */
+  E: Record<string, { from: string; t: string; x(c: unknown): string; ch(c: unknown): { l: string; h?: string }[] }>;
   crestSVG(o: Record<string, unknown>, sz: number): string; initials(name: string): string; money(x: number): string;
   PROF: { t: string; d: string; cash: number; debt: number; cap: number }[];
   COLS: [string, string][]; DIV: { n: string }[];
