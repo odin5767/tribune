@@ -210,6 +210,8 @@ export interface GameState {
   npc?: Record<string, Npc>;
   /** Candidats au poste d'entraîneur après un limogeage */
   cands?: Coach[] | null;
+  /** Recruteurs proposés à l'embauche */
+  scands?: Scout[] | null;
   /** Année de la subvention de la mairie, de la hausse du loyer, de l'apport de l'actionnaire */
   subY?: number; loyY?: number; injY?: number;
   // ---- Économie (src/economy) ----
@@ -259,7 +261,7 @@ export interface PoState { T: string[][]; w: Record<string, string>; leg: Record
 /** Enfant de l'académie (devient joueur en signant son premier contrat) */
 export interface Kid { id: string; n: string; pos: Line; age: number; pot: number; r: number; off: number; nat: string; ro?: Role }
 /** Ancien joueur marquant du club */
-export interface Legend { n: string; pos: Line; tm: number; tg: number; y1: number; y2: number; why: string }
+export interface Legend { n: string; pos: Line; tm: number; tg: number; y1: number; y2: number; why: string; /** hommage déjà rendu */ hon?: number }
 
 /** Contrat ou offre de sponsor */
 export interface SponsorDeal {

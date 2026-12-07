@@ -1,0 +1,108 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { plain } from '../legacy.ts';
+import { srng } from '../../src/util/random.ts';
+import { ITEMS } from '../../src/data/economy.ts';
+import { loadBuilt, loadGame } from '../../scripts/legacy-vm.ts';
+
+// Les boutons de l'interface : les gestionnaires d'origine (copie figée tests/ref/ui-handlers.js) sur l'ancien code,
+// contre les gestionnaires actuels de ui.js (qui passent par les actions nommées de src/actions.ts) sur le jeu assemblé.
+// Mêmes clics simulés, même graine, sur des parties réelles → même partie, même négociation, même fiche ouverte.
+const handlers = (file: string, src: string) => {
+  const a = src.indexOf("document.addEventListener('click'"), b = src.lastIndexOf('G=load();render();');
+  if (a < 0) throw new Error(`${file} : gestionnaires introuvables`);
+  return src.slice(a, b < a ? undefined : b);
+};
+const FAKE = 'var __on={};var document={addEventListener:(t,f)=>{__on[t]=f},querySelector:()=>({}),querySelectorAll:()=>[]};\n';
+const TAIL = '\nglobalThis.__ui=(t,tg)=>{tg.classList={contains:()=>false};tg.dataset=tg.dataset||{};tg.closest=()=>tg;__on[t]({target:tg})};'
+  + 'globalThis.__ui_state=()=>JSON.parse(JSON.stringify({neg,sheet}));globalThis.__ui_reset=()=>{neg=null;sheet=null};globalThis.__prep=s=>eval(s);';
+const REF = handlers('tests/ref/ui-handlers.js', readFileSync(new URL('../ref/ui-handlers.js', import.meta.url), 'utf8'));
+const CUR = handlers('src/legacy/ui.js', readFileSync(new URL('../../src/legacy/ui.js', import.meta.url), 'utf8'));
+const OLD = loadGame(['__ui', '__ui_state', '__ui_reset', '__prep'], FAKE + REF + TAIL), NEW = loadBuilt(['__ui', '__ui_state', '__ui_reset', '__prep'], FAKE + CUR + TAIL);
+type Game = typeof OLD;
+/** Un événement de l'interface ; 'prep' prépare la partie (code exécuté avec G) pour atteindre une situation rare */
+type Ev = [type: 'click' | 'change' | 'input', target: Record<string, unknown> | string] | [type: 'prep', code: string];
+
+const firstDiff = (x: any, y: any, p = ''): string => { if (x && y && typeof x === 'object' && typeof y === 'object') { for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { const d = firstDiff(x[k], y[k], p + '.' + k); if (d) return d; } return ''; } return Object.is(x, y) ? '' : p + ' : ' + JSON.stringify(x)?.slice(0, 150) + ' <> ' + JSON.stringify(y)?.slice(0, 150); };
+const strip = (g: any) => { const h = plain(g); if (h) delete h.saved; return h; };
+
+function photos(seed: number, n: number, every: number): any[] {
+  OLD.setRandom(srng(seed)); OLD.setG(null);
+  const out: any[] = [];
+  for (let i = 0; i < n; i++) {
+    if (OLD.L.botStep() === 'over') OLD.setG(null);
+    if (i % every === every - 1 && OLD.getG() && OLD.getG().sq.length >= 12) out.push(strip(OLD.getG()));
+  }
+  return out;
+}
+const PHOTOS = [...photos(301, 1200, 40), ...photos(302, 1200, 40)];
+
+const btn = (dataset: Record<string, string>, id = ''): Ev => ['click', { id, dataset }];
+/** Les clics essayés sur une partie : chaque bouton qui modifie la partie, avec des cibles tirées de la partie elle-même */
+function scenarios(g: any): Ev[][] {
+  const p = (k: number) => g.sq[k % g.sq.length].id, inj = g.sq.find((x: any) => x.inj) || g.sq[0];
+  const offers = Object.entries(g.spons?.off || {}).filter(([, o]: any) => o.length) as [string, any[]][];
+  const opp = g.L[g.div].find((x: string) => x !== 'ME'), op = g.clubs[opp]?.sq[2];
+  return [
+    [btn({ cr: 'sh|2' }), btn({ cr: 'pat|0' }), btn({ icol: '3' }), btn({}, 'tutook'), btn({}, 'celebok')],
+    g.legends?.length ? [btn({ hon: '0' })] : [],
+    offers.flatMap(([k, o]) => [btn({ spc: k }), btn({ sp: `${k}|${o[o.length - 1].id}` })]),
+    [btn({ ch: '0' }), btn({}, 'nd'), btn({ ch: '1' }), btn({ ch: '2' })],
+    [btn({ obj: '2' }), btn({ abo: '1' })],
+    [btn({ obj: '0' }), btn({ abo: '0' }), btn({}, 'ok')],
+    [btn({ obj: '1' }), btn({ abo: '2' })],
+    // appel de la DNCG : situation de fin de saison, actionnaires et trésorerie variés
+    [['prep', 'G.modal={k:"season",lines:[]};G.dncg={ban:1,cap:1e6};G.actio=10+(G.season*17)%80;G.cash=(G.season%2?1:-1)*3e5'], btn({}, 'appeal'), btn({}, 'appeal')],
+    // révocation pendant un dossier : actionnaires à zéro
+    g.pending.length ? [['prep', 'G.actio=-2;G.pending[0].out=null'], btn({ ch: '0' })] : [],
+    // recruteurs : embauche, prospection, rappel, renvoi
+    [btn({}, 'scands'), btn({ shire: '1' }), btn({}, 'scands'), btn({ shire: '0' }),
+      ['change', '({id:"",value:"sa",dataset:{reg:G.scouts[0].id}})'], ['change', '({id:"",value:"",dataset:{reg:G.scouts[1].id}})'],
+      ['change', '({id:"",value:"af",dataset:{reg:G.scouts[1].id}})'], btn({ sfire: '__' }), ['click', '({id:"",dataset:{sfire:G.scouts[0].id}})']],
+    // équipements déjà au niveau maximal de la liste des durées de chantier
+    g.inf ? [['prep', 'G.inf.lvl.ecr=1;G.inf.lvl.sec=1;G.inf.lvl.int=1'], btn({ up: 'ecr' }), btn({ up: 'sec' }), btn({ up: 'int' })] : [],
+    // stade : rachat, capacité variée
+    g.inf ? [['prep', 'G.inf.own=false;G.cap=8000+(G.season*3100)%20000'], btn({ buyst: '1' })] : [],
+    g.modal?.k === 'n2' ? [btn({}, 'n2go')] : [],
+    g.modal?.lines ? [btn({}, 'appeal')] : [],
+    [btn({}, 'cands'), btn({ hire: '1' })],
+    op ? [btn({ neg: `${opp}|${op.id}` }), btn({ nc: '1.2' }), btn({ ny: '2' }), ['change', { id: 'ninst', checked: false }], btn({ np: '1.15' }), btn({ np: '1.15' }), btn({}, 'nclose')] : [],
+    [btn({ renew: p(1) }), btn({ np: '1' }), btn({}, 'nclose')],
+    [btn({ lend: p(20) }), btn({ tl: p(5) }), btn({ tl: p(5) }), btn({ force: p(14) }), btn({ force: '0' }), btn({ force: p(3) })],
+    [btn({ rel: p(18) }), btn({ rel: p(7) })],
+    [btn({}, 'scands'), btn({ shire: '2' }), btn({}, 'scands'), btn({ shire: '0' })],
+    g.scouts.length ? [['change', { id: '', value: 'sa', dataset: { reg: g.scouts[0].id } }], btn({ sfire: g.scouts[0].id })] : [],
+    g.short.length ? [btn({ ssign: '0' }), btn({ np: '1' }), btn({}, 'nclose'), btn({ sdel: '0' })] : [],
+    g.acad.length ? [btn({ kid: g.acad[0].id }), ...(g.acad[1] ? [btn({ krel: g.acad[1].id })] : [])] : [],
+    [btn({ med: 'doc' }), btn({ med: 'kine' }), btn({ spec: inj.id })],
+    [btn({}, 'loan'), btn({}, 'repay'), btn({}, 'loan'), btn({}, 'capr'), btn({}, 'repay')],
+    [...Object.keys(ITEMS).slice(0, 4).map(k => btn({ up: k })), ...(g.inf ? Object.keys(g.inf.st).slice(0, 2).flatMap(s => [btn({ ext: s }), btn({ cov: s })]) : []), btn({ buyst: '1' })],
+    [['change', { id: 'motto', value: 'Toujours debout, même sous la pluie de Valcourt' }], ['change', { id: 'optlive', checked: false }], ['input', { id: 'pr', value: '23' }]],
+  ].filter(s => s.length) as Ev[][];
+}
+
+function play(x: Game, g: any, seed: number, evs: Ev[]) {
+  x.setG(plain(g)); x.setRandom(srng(seed)); x.L.__ui_reset();
+  const out: unknown[] = [];
+  for (const [t, tg] of evs) {
+    try { if (t === 'prep') x.L.__prep(tg); else x.L.__ui(t, typeof tg === 'string' ? x.L.__prep(tg) : plain(tg)); } catch (e) { out.push('ERREUR ' + (e as Error).message); if (process.env.DBG) console.log(x === NEW ? 'NEW' : 'OLD', tg, (e as Error).stack?.slice(0, 300)); }
+    out.push(x.L.__ui_state(), strip(x.getG()));
+  }
+  return out;
+}
+
+describe('Boutons de l’interface (actions nommées) : identiques à l’original', { timeout: 600_000 }, () => {
+  it(`assez de situations réelles (${PHOTOS.length})`, () => expect(PHOTOS.length).toBeGreaterThanOrEqual(40));
+
+  it('chaque bouton, sur des parties réelles', () => {
+    let n = 0;
+    PHOTOS.forEach((g, i) => scenarios(g).forEach((evs, k) => {
+      if ((i + k) % 2) return;
+      const a = play(OLD, g, 700 + i * 31 + k, evs), b = play(NEW, g, 700 + i * 31 + k, evs);
+      if (process.env.DBG && JSON.stringify(a) !== JSON.stringify(b)) { a.forEach((v, j) => { { const d = firstDiff(v, b[j]); if (d) console.log('DIFF', j, d); } }); }
+      expect(b, `${i} : ${JSON.stringify(evs.map(e => typeof e[1] === "string" ? e[1].slice(0, 40) : [e[1].id, e[1].dataset]))}`).toEqual(a);
+      n += evs.length;
+    }));
+    expect(n).toBeGreaterThan(1000);
+  });
+});

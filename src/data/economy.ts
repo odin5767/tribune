@@ -13,7 +13,7 @@ export const RISKY: string[] = sponsors.RISKY;
 export const EQ: string[] = sponsors.EQ;
 
 /** Équipement du stade ou du club : coût de chaque niveau (null = calculé à part, comme les loges) */
-export interface Item { g: string; t: string; c: number[] | null; lv?: string[]; [k: string]: unknown }
+export interface Item { g: string; t: string; c: number[] | null; lv?: string[]; /** durée du chantier (semaines) par niveau */ w: number[]; [k: string]: unknown }
 export const ITEMS = stade.ITEMS as unknown as Record<string, Item>;
 /** Licence club par division : capacité, éclairage et pelouse minimum */
 export const LIC = stade.LIC as { cap: number; ecl: number; pel: number }[];

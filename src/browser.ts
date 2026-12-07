@@ -26,3 +26,4 @@ export * from './season/newgame.ts';
 export * from './season/advance.ts';
 export * from './events/npc.ts';
 export * from './events/dossiers.ts';
+export * from './actions.ts';

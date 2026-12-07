@@ -9,7 +9,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 
 ## Étape 2 — Passage à TypeScript + Vite (même jeu, meilleure structure)
 - [x] Créer `src/` en TypeScript : `types.ts` (Player, Club, GameState, MatchEvent…)
-- [ ] Déplacer la logique pure (sans affichage) : `engine/`, `world/`, `economy/`, `season/`, `events/`
+- [x] Déplacer la logique pure (sans affichage) : `engine/`, `world/`, `economy/`, `season/`, `events/`, et les boutons de
+  l'interface (`src/actions.ts`, voir étape 3)
   - [x] `world/players.ts` (postes, attributs, valeur, salaire) et `world/lineup.ts` (composition, styles)
   - [x] `engine/` : moteur de match (`engine`, `oppSide`)
   - [x] `economy/` : stade, sponsors, salaires, billetterie, bilan d'une journée, DNCG
@@ -53,6 +54,9 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 ## Étape 3 — Interface moderne
 - [ ] Svelte (ou Preact) : un composant par écran, l'interface n'écrit jamais directement dans l'état
 - [ ] Actions nommées (`signerSponsor`, `vendreJoueur`, `jouerJournee`…) : seul chemin pour modifier la partie
+  - [x] `src/actions.ts` : 38 actions pour les boutons de ui.js (identiques aux gestionnaires d'origine, testées clic par clic)
+  - [ ] Restent dans ui.js : la négociation affichée (`neg` : durée, paiement échelonné, rapport de recruteur) et l'écran
+    de création de partie (`setup`), qui ne sont pas encore dans `G`
 - [ ] Sauvegardes dans IndexedDB + export/import en fichier
 
 ## Étape 4 — Application installable et mise en ligne
