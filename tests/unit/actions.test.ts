@@ -15,10 +15,12 @@ const handlers = (file: string, src: string) => {
 };
 const FAKE = 'var __on={};var document={addEventListener:(t,f)=>{__on[t]=f},querySelector:()=>({}),querySelectorAll:()=>[]};\n';
 const TAIL = '\nglobalThis.__ui=(t,tg)=>{tg.classList={contains:()=>false};tg.dataset=tg.dataset||{};tg.closest=()=>tg;__on[t]({target:tg})};'
-  + 'globalThis.__ui_state=()=>JSON.parse(JSON.stringify({neg,sheet}));globalThis.__ui_reset=()=>{neg=null;sheet=null};globalThis.__prep=s=>eval(s);';
+  + 'globalThis.__ui_state=()=>JSON.parse(JSON.stringify({neg,sheet}));globalThis.__ui_reset=()=>{neg=null;sheet=null};globalThis.__prep=s=>eval(s);'
+  + 'globalThis.__setup=s=>{if(s)setup=s;return JSON.parse(JSON.stringify(setup))};';
 const REF = handlers('tests/ref/ui-handlers.js', readFileSync(new URL('../ref/ui-handlers.js', import.meta.url), 'utf8'));
 const CUR = handlers('src/legacy/ui.js', readFileSync(new URL('../../src/legacy/ui.js', import.meta.url), 'utf8'));
-const OLD = loadGame(['__ui', '__ui_state', '__ui_reset', '__prep'], FAKE + REF + TAIL), NEW = loadBuilt(['__ui', '__ui_state', '__ui_reset', '__prep'], FAKE + CUR + TAIL);
+const SPY = ['__ui', '__ui_state', '__ui_reset', '__prep', '__setup'];
+const OLD = loadGame(SPY, FAKE + REF + TAIL), NEW = loadBuilt(SPY, FAKE + CUR + TAIL);
 type Game = typeof OLD;
 /** Un événement de l'interface ; 'prep' prépare la partie (code exécuté avec G) pour atteindre une situation rare */
 type Ev = [type: 'click' | 'change' | 'input', target: Record<string, unknown> | string] | [type: 'prep', code: string];
@@ -109,5 +111,28 @@ describe('Boutons de l’interface (actions nommées) : identiques à l’origin
       n += evs.length;
     }));
     expect(n).toBeGreaterThan(1000);
+  });
+});
+
+describe('Écran de création de partie (actions nommées) : identique à l’original', () => {
+  const SETUP = { p: 0, c: 0, name: 'FC Valcourt', city: 'Valcourt', use: true, cr: { sh: 0, pat: 1, sym: 0, jp: 1 }, motto: '' };
+  const EVS: Ev[][] = [
+    [btn({ prof: '2' }), btn({ col: '5' }), btn({ diff: '0' }), btn({ cr: 'sh|3' }), btn({ cr: 'jp|0' }),
+      ['input', { id: 'nm', value: 'Stade Olympique de Brévannes' }], ['input', { id: 'ct', value: ' Brévannes ' }], btn({}, 'start')],
+    [btn({ prof: '1' }), btn({ diff: '2' }), ['change', { id: 'm2', value: 'Ligue A' }], ['change', { id: 'rc', value: 'Club X' }],
+      ['change', { id: 'm0', value: 'Ligue C' }], ['change', { id: 'usedb', checked: false }], ['change', { id: 'rc', value: 'Club Y' }],
+      ['input', { id: 'nm', value: '   ' }], ['input', { id: 'ct', value: '' }], btn({ col: '1' }), btn({}, 'start')],
+    [['change', { id: 'm1', value: 'Ligue B' }], ['change', { id: 'usedb', checked: true }], btn({ cr: 'pat|2' }), btn({ cr: 'sym|4' }), btn({ prof: '0' }), btn({}, 'start')],
+  ];
+  it('chaque réglage, puis « Lancer la partie »', () => {
+    EVS.forEach((evs, k) => {
+      const run = (x: Game) => { x.setG(null); x.setRandom(srng(900 + k)); x.L.__setup(plain(SETUP));
+        const out: unknown[] = [];
+        for (const [t, tg] of evs) { x.L.__ui(t, plain(tg)); out.push(x.L.__setup(), strip(x.getG())); }
+        return out; };
+      const a = run(OLD), b = run(NEW);
+      expect(b, `scénario ${k}`).toEqual(a);
+      expect((a.at(-1) as any)?.club?.name, 'la partie est créée').toBeTruthy();
+    });
   });
 });

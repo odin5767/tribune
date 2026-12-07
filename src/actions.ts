@@ -17,7 +17,7 @@ import { genScout } from './world/scouting.ts';
 import { loanOut, startNeg, type Neg } from './world/negotiation.ts';
 import { rel } from './events/npc.ts';
 import { E, genEvents } from './events/dossiers.ts';
-import { startSeason } from './season/newgame.ts';
+import { startSeason, type Setup } from './season/newgame.ts';
 import { n2Season } from './season/seasonEnd.ts';
 import type { Db } from './world/market.ts';
 
@@ -225,3 +225,20 @@ export function racheterStade(g: GameState): void {
   log(g, `Le club rachète son stade à la mairie pour ${money(c)}.`);
   g.news.unshift(`${g.club.name} devient propriétaire de son stade`);
 }
+
+// --- Création de partie (avant que la partie existe : on modifie le paramétrage, Setup) ---
+/** Profil de départ (PROF) */
+export function choisirProfil(s: Setup, i: number): void { s.p = i; }
+/** Couleurs (COLS) */
+export function couleursDepart(s: Setup, i: number): void { s.c = i; }
+/** Difficulté : 0 facile, 1 normale, 2 difficile */
+export function choisirDifficulte(s: Setup, i: number): void { s.diff = i; }
+/** Blason : forme (sh), motif (pat), symbole (sym), motif du maillot (jp) */
+export function blasonDepart(s: Setup, k: string, v: number): void { s.cr[k] = v; }
+export function nommerClub(s: Setup, t: string): void { s.name = t; }
+export function nommerVille(s: Setup, t: string): void { s.city = t; }
+/** Championnat de la base pour une division (0 = Ligue 3) : le club de départ choisi n'est plus valable */
+export function ligueDeLaBase(s: Setup, d: 0 | 1 | 2, ligue: string): void { s[`m${d}`] = ligue; s.rc = ''; }
+export function utiliserLaBase(s: Setup, oui: boolean): void { s.use = oui; }
+/** Reprendre un vrai club de la base ('' : notre club fictif) */
+export function clubDeDepart(s: Setup, club: string): void { s.rc = club; }

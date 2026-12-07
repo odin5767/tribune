@@ -58,8 +58,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [ ] Svelte (ou Preact) : un composant par écran, l'interface n'écrit jamais directement dans l'état
 - [ ] Actions nommées (`signerSponsor`, `vendreJoueur`, `jouerJournee`…) : seul chemin pour modifier la partie
   - [x] `src/actions.ts` : 38 actions pour les boutons de ui.js (identiques aux gestionnaires d'origine, testées clic par clic)
-  - [ ] Restent dans ui.js : la négociation affichée (`neg` : durée, paiement échelonné, rapport de recruteur) et l'écran
-    de création de partie (`setup`), qui ne sont pas encore dans `G`
+  - [x] La négociation affichée (`neg` : durée, paiement échelonné, rapport de recruteur)
+  - [x] L'écran de création de partie : 9 actions sur le paramétrage `setup` (profil, couleurs, difficulté, blason, nom,
+    ville, championnats et club de la base). Restent dans l'interface : lecture du fichier CSV, choix de l'emplacement,
+    effacement de la base (stockage et affichage seulement)
 - [x] Sauvegardes dans IndexedDB (plus de limite des ≈ 5 Mo de localStorage) + export/import en fichier
   - au premier lancement, les parties de localStorage sont recopiées dans IndexedDB (marque `tribune-idb`) ;
     sans IndexedDB (navigateur ancien ou refusé), le jeu reste sur localStorage

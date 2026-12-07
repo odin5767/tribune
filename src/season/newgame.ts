@@ -27,6 +27,8 @@ export interface Setup {
   /** Difficulté (1 = normale) */ diff?: number;
   /** Utiliser la base de vrais joueurs, et y prendre ce club (rc) */
   use?: boolean; rc?: string;
+  /** Championnats de la base choisis pour Ligue 3, Ligue 2 et Ligue 1 (fichier CSV en cours d'import) */
+  m0?: string; m1?: string; m2?: string;
 }
 /** Paramétrage par défaut de l'original */
 export const DEFAULT_SETUP: Setup = { p: 0, c: 0, name: 'FC Valcourt', city: 'Valcourt', use: true, cr: { sh: 0, pat: 1, sym: 0, jp: 1 }, motto: '' };

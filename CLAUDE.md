@@ -58,7 +58,8 @@ supporters, actionnaires, DNCG.
 - `src/legacy/ui.js` : tous les écrans, le match en direct, gestion des clics. Un bouton qui modifie la partie appelle
   une **action nommée** de `src/actions.ts` (via l'objet `A` de bridge.js : `A.signerSponsor(k, id)`, `A.emprunter()`…),
   puis `act()` (bornes, sauvegarde, affichage). ui.js n'écrit directement que l'état de l'écran (onglet, fiche, tri,
-  négociation affichée) et l'écran de création de partie.
+  négociation affichée), la lecture du fichier CSV et le choix de l'emplacement de sauvegarde. Avant la partie, l'écran de
+  création modifie le paramétrage `setup` par ses propres actions (`A.choisirProfil(i)`…, qui reçoivent `setup` au lieu de `G`).
 
 **La logique du jeu se modifie désormais dans `src/` (TypeScript).** `core.js`, `engine.js`, `sim.js`, `season.js` et
 `events.js` ne sont plus dans le jeu : ils restent la référence des tests d'équivalence (ne pas les modifier, sauf pour
@@ -116,7 +117,8 @@ Le jeu tourne sur le portage TypeScript, un portage **fidèle** de l'ancien code
   `src/season/bot.ts` : le bot du banc en TypeScript (`botGame`, `botStep`) ; il joue des parties entières avec le portage seul,
   identiques à l'original clic par clic (`tests/unit/advance.test.ts`).
 - `src/actions.ts` : les 38 actions nommées des boutons (identité, sponsors, dossiers, objectif, abonnements, appel DNCG,
-  entraîneurs, effectif, recruteurs, académie, staff médical, emprunts, capital, chantiers, stade).
+  entraîneurs, effectif, recruteurs, académie, staff médical, emprunts, capital, chantiers, stade), plus celles de la
+  négociation affichée et les 9 de l'écran de création de partie (sur `Setup`).
 - `src/world/scouting.ts` : recruteurs (`genScout`) et leurs rapports (`scoutFind`) ;
   `src/economy/projects.ts` : chantiers (`projLabel`, `applyProj`).
 - `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
