@@ -36,6 +36,7 @@ export interface Ctx {
   toggleCmp(cid: string, id: string): void; openCmp(): void; clearCmp(): void;
   proposerRecruteurs(): void; embaucherRecruteur(i: number): void; renvoyerRecruteur(id: string): void; envoyerRecruteur(id: string, reg: string): void;
   negocierRapport(i: number): void; retirerRapport(i: number): void;
+  signerJeune(id: string): void; libererJeune(id: string): void;
   /** Aides de l'ancien code pour l'Effectif (joueurs, onze, entraîneurs) et filtre affiché (flt) */
   H: Record<string, any>;
   /** Calculs économiques de la partie (bridge.js) et taux de charges patronales */

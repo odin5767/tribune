@@ -54,6 +54,9 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'acad') { const txt = main.textContent;
+    return { diff, seen: [G.acad.length ? 'jeunes' : 'vide', ...[...txt.matchAll(/U(\d+) · /g)].map(m => 'U' + m[1]), txt.includes('Dernière année') && 'dernière-année', 'centre-' + G.form,
+      G.acad.length >= 6 + G.form * 3 && 'pleine', ...['GB', 'DEF', 'MIL', 'ATT'].filter(p => [...main.querySelectorAll('tbody td:first-child')].some(td => td.textContent === p))].filter(Boolean).map(x => 'académie:' + x) }; }
   if (tab === 'scout') { const txt = main.textContent, q = s => main.querySelector(s);
     return { diff, seen: [G.scouts.length ? 'recruteurs-' + G.scouts.length : 'aucun-recruteur', txt.includes('sans mission') && 'sans-mission', /dans 1 journée(?!s)/.test(txt) && 'une-journée', /dans [2-9] journées/.test(txt) && 'journées',
       ...G.scouts.filter(x => x.reg).map(x => 'zone-' + x.reg), G.scands && 'candidats', q('#scands[disabled]') && 'chercher-désactivé', q('.cards button[disabled]') && 'engager-désactivé',
@@ -97,7 +100,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -450,6 +453,33 @@ await page.click('main tbody tr:nth-child(2) button:not(.ghost)');
 if (await page.evaluate(n => /Négociation/.test(document.querySelector('.ov')?.textContent || '') && document.querySelector('.ov').textContent.includes(n), who)) seen.add('clic-recrutement-négocier'); else problems.push('Recrutement : Négocier n’ouvre pas la bonne négociation');
 await clearOv(); await check('après négociation', 'scout');
 await prep('Object.assign(G,window.__sc0)');
+// Académie : vide, chaque âge de 10 à 16 ans, chaque poste, notes égales (ordre gardé), talents extrêmes, centre de niveau 0 à 3,
+// académie pleine ; puis les gestes dans l'onglet Svelte (contrat pro du 2e U17, libérer un jeune)
+await clearOv();
+const KID = 'const K=(i,age,pos,r,pot,off)=>({id:"j"+i,n:"Jeune "+i,pos,age,r,pot,off,nat:"France"});';
+await prep('window.__ac0={acad:G.acad,form:G.form}');
+for (const [nom, code] of [
+  ['académie vide', 'G.acad=[]'],
+  ['tous les âges', KID + 'G.acad=[10,11,12,13,14,15,16].flatMap((a,i)=>[K(2*i,a,"GDMA"[i%4],20+a*2,60+i,i%2?0:1),K(2*i+1,a,"GDMA"[(i+1)%4],30+a,70-i,.5)])'],
+  ['notes égales, talents extrêmes', KID + 'G.acad=[K(1,16,"M",40,92,0),K(2,16,"A",40,35,1),K(3,16,"D",55,80,.5),K(4,12,"G",12,50,.3)]'],
+  ['centre niveau 0', 'G.form=0'], ['centre niveau 1', 'G.form=1'], ['centre niveau 2', 'G.form=2'], ['centre niveau 3', 'G.form=3'],
+  ['académie pleine', KID + 'G.acad=Array.from({length:6+G.form*3},(_,i)=>K(i,10+i%7,"GDMA"[i%4],25+i,55+i,.4))']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`académie forcée (${nom})`, 'acad');
+}
+await prep(KID + 'G.form=window.__ac0.form;G.acad=[K(1,16,"M",48,70,.5),K(2,16,"A",44,75,.5),K(3,14,"D",30,66,.5),K(4,11,"G",20,60,.5)]');
+await clearOv(); await page.click('[data-tab="acad"]');
+// le 2e U17 (j2) : contrat pro, il rejoint l'effectif
+const nsq = await page.evaluate(() => window.__G().sq.length);
+const pro = await page.$('main tbody tr:has(b:text-is("Jeune 2")) button:not(.ghost)'); if (pro) await pro.click();
+// il rejoint l'effectif, et c'est sauvegardé
+if (pro && await page.evaluate(n => { const G = window.__G(), sv = JSON.parse(window.__kv('tribune-slot-' + (+window.__kv('tribune-cur') || 1)));
+  return G.sq.length === n + 1 && G.sq.some(p => p.n === 'Jeune 2') && !G.acad.some(k => k.id === 'j2') && G.acad.some(k => k.id === 'j1') && sv.sq.some(p => p.n === 'Jeune 2'); }, nsq)) seen.add('clic-académie-contrat'); else problems.push('Académie : contrat pro au mauvais jeune');
+await check('après contrat pro', 'acad');
+// libérer le jeune de 14 ans (j3)
+await page.click('main tbody tr:has(b:text-is("Jeune 3")) button.ghost');
+if (await page.evaluate(n => { const G = window.__G(); return G.acad.length === 2 && !G.acad.some(k => k.id === 'j3') && G.sq.length === n + 1 && !G.sq.some(p => p.n === 'Jeune 3'); }, nsq)) seen.add('clic-académie-libérer'); else problems.push('Académie : mauvais jeune libéré');
+await check('après libérer', 'acad');
+await prep('G.acad=window.__ac0.acad;G.form=window.__ac0.form');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -467,6 +497,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['aucun-recruteur', 'recruteurs-2', 'recruteurs-3', 'sans-mission', 'une-journée', 'journées', 'zone-loc', 'zone-af', 'zone-sa', 'zone-ee', 'zone-be', 'candidats', 'chercher-désactivé',
     'engager-désactivé', 'rapports', 'aucun-rapport', 'négocier-désactivé', 'négocier-actif', 'fermé', 'expire-1'].map(x => 'recrutement:' + x),
   ...['chercher', 'engager', 'zone', 'renvoyer', 'écarter', 'négocier'].map(x => 'clic-recrutement-' + x),
+  ...['jeunes', 'vide', 'U11', 'U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'dernière-année', 'centre-0', 'centre-1', 'centre-2', 'centre-3', 'pleine', 'GB', 'DEF', 'MIL', 'ATT'].map(x => 'académie:' + x),
+  'clic-académie-contrat', 'clic-académie-libérer',
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
