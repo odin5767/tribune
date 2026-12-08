@@ -34,6 +34,8 @@ export interface Ctx {
   choisirBlason(k: string, v: number): void; choisirCouleurs(i: number): void; changerDevise(t: string): void;
   setSrch(k: string, v: string | number | boolean): void; sortBy(k: string): void; pageBy(d: number): void;
   toggleCmp(cid: string, id: string): void; openCmp(): void; clearCmp(): void;
+  proposerRecruteurs(): void; embaucherRecruteur(i: number): void; renvoyerRecruteur(id: string): void; envoyerRecruteur(id: string, reg: string): void;
+  negocierRapport(i: number): void; retirerRapport(i: number): void;
   /** Aides de l'ancien code pour l'Effectif (joueurs, onze, entraîneurs) et filtre affiché (flt) */
   H: Record<string, any>;
   /** Calculs économiques de la partie (bridge.js) et taux de charges patronales */

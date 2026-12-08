@@ -93,6 +93,8 @@ function scenarios(g: any): Ev[][] {
 
 /** Les boutons passés en Svelte : le composant appelle un geste de ui.js (UIA) au lieu du gestionnaire de clics */
 const SVELTE = (t: string, tg: any): string => {
+  // zone d'un recruteur : l'événement est parfois une expression évaluée dans la page
+  if (t === 'change' && typeof tg === 'string' && tg.includes('reg:')) return `(t=>UIA.envoyerRecruteur(t.dataset.reg,t.value))(${tg})`;
   if (typeof tg !== 'object') return '';
   if (t === 'click' && tg.dataset?.ch != null) return `UIA.choose(${+tg.dataset.ch})`;   // Bureau : choix d'un dossier
   if (t === 'click' && tg.id === 'nd') return 'UIA.nextDossier()';
@@ -100,6 +102,8 @@ const SVELTE = (t: string, tg: any): string => {
   if (t === 'change' && tg.id === 'optlive') return `UIA.setLive(${!!tg.checked})`;
   if (t === 'click' && ['loan', 'repay', 'capr'].includes(tg.id)) return `UIA.${({ loan: 'emprunter', repay: 'rembourser', capr: 'augmenterCapital' } as any)[tg.id]}()`;   // Finances
   if (t === 'input' && tg.id === 'pr') return `UIA.fixerPrix(${+tg.value})`;
+  if (t === 'click' && tg.id === 'scands') return 'UIA.proposerRecruteurs()';   // Recrutement
+  if (t === 'change' && tg.dataset?.reg != null) return `UIA.envoyerRecruteur(${JSON.stringify(tg.dataset.reg)},${JSON.stringify(tg.value)})`;
   if (t === 'change' && tg.id === 'motto') return `UIA.changerDevise(${JSON.stringify(tg.value)})`;   // Identité
   return '';
 };

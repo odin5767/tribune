@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche'];
+const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
@@ -355,11 +355,10 @@ document.addEventListener('click',e=>{
  if(ds.rel){UIA.release(ds.rel);return}
  if(ds.force!=null){A.imposerJoueur(ds.force);act();return}
  if(ds.tl){A.listeTransferts(ds.tl);act();return}
- if(b.id==='scands'){A.proposerRecruteurs();render();return}
- if(ds.shire!=null){A.embaucherRecruteur(+ds.shire);act();return}
- if(ds.sfire){A.renvoyerRecruteur(ds.sfire);act();return}
- if(ds.ssign!=null){A.negocierRapport(+ds.ssign);render();return}
- if(ds.sdel!=null){A.retirerRapport(+ds.sdel);act();return}
+ if(ds.shire!=null){UIA.embaucherRecruteur(+ds.shire);return}
+ if(ds.sfire){UIA.renvoyerRecruteur(ds.sfire);return}
+ if(ds.ssign!=null){UIA.negocierRapport(+ds.ssign);return}
+ if(ds.sdel!=null){UIA.retirerRapport(+ds.sdel);return}
  if(ds.kid){A.signerJeune(ds.kid);act();return}
  if(ds.krel){A.libererJeune(ds.krel);act();return}
  if(ds.med){A.ameliorerMedical(ds.med);act();return}
@@ -372,8 +371,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const t=e.target;
  if(!G)return;
  if(t.id==='ninst'&&neg){A.paiementEchelonne(t.checked);return}
- if(t.id==='impfile'&&t.files[0]){t.files[0].text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render()}catch(e){$('#impmsg').textContent='Fichier invalide.'}});return}
- if(t.dataset&&t.dataset.reg){if(A.envoyerRecruteur(t.dataset.reg,t.value))act()}});
+ if(t.id==='impfile'&&t.files[0]){t.files[0].text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render()}catch(e){$('#impmsg').textContent='Fichier invalide.'}});return}});
 document.addEventListener('input',e=>{
  if(!G)return;});
 // Gestes des écrans Svelte : mêmes effets que les anciens gestionnaires de clics (Bureau : dossiers, Continuer, direct, alertes)
@@ -394,6 +392,9 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  choisirBlason:(k,v)=>{A.choisirBlason(k,v);act()},choisirCouleurs:i=>{A.choisirCouleurs(i);act()},changerDevise:t=>{A.changerDevise(t);act()},
  // Recherche (composant Svelte seulement : ui.js n'écoute plus ses champs ni ses boutons) : filtres (au « change »), tri par colonne, pages, comparaison de deux joueurs
  setSrch:(k,v)=>{srch[k]=v;srch.page=0;render()},sortBy:k=>{if(srch.sort===k)srch.dir*=-1;else{srch.sort=k;srch.dir=-1}srch.page=0;render()},pageBy:d=>{srch.page+=d;render()},
+ // Recrutement (« Chercher un recruteur » et zone de mission : composant Svelte seulement) : recruteurs, candidats, rapports
+ proposerRecruteurs:()=>{A.proposerRecruteurs();render()},embaucherRecruteur:i=>{A.embaucherRecruteur(i);act()},renvoyerRecruteur:id=>{A.renvoyerRecruteur(id);act()},
+ envoyerRecruteur:(id,reg)=>{if(A.envoyerRecruteur(id,reg))act()},negocierRapport:i=>{A.negocierRapport(i);render()},retirerRapport:i=>{A.retirerRapport(i);act()},
  toggleCmp:(cid,id)=>{const i=cmp.findIndex(c=>c.id===id);if(i>=0)cmp.splice(i,1);else{cmp.push({cid,id});if(cmp.length>2)cmp.shift()}render()},openCmp:()=>{cmpOpen=true;render()},clearCmp:()=>{cmp=[];render()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
@@ -401,5 +402,5 @@ const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},ge
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

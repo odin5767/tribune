@@ -54,6 +54,11 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'scout') { const txt = main.textContent, q = s => main.querySelector(s);
+    return { diff, seen: [G.scouts.length ? 'recruteurs-' + G.scouts.length : 'aucun-recruteur', txt.includes('sans mission') && 'sans-mission', /dans 1 journée(?!s)/.test(txt) && 'une-journée', /dans [2-9] journées/.test(txt) && 'journées',
+      ...G.scouts.filter(x => x.reg).map(x => 'zone-' + x.reg), G.scands && 'candidats', q('#scands[disabled]') && 'chercher-désactivé', q('.cards button[disabled]') && 'engager-désactivé',
+      G.short.length ? 'rapports' : 'aucun-rapport', q('tbody button[disabled]:not(.ghost)') && 'négocier-désactivé', q('tbody button:not([disabled]):not(.ghost)') && 'négocier-actif',
+      txt.includes('Mercato fermé') && 'fermé', G.short.some(x => x.wk === 19) && 'expire-1'].filter(Boolean).map(x => 'recrutement:' + x) }; }
   if (tab === 'recherche') { const txt = main.textContent, f = window.__legacy.srch({}), rows = [...main.querySelectorAll('tbody tr')];
     return { diff, seen: [txt.includes('Mercato fermé') ? 'fermé' : 'ouvert', rows.length ? 'joueurs' : 'aucun', rows.length === 40 && 'page-pleine', main.querySelector('#pgn') && 'page-suivante', main.querySelector('#pgp') && 'page-précédente',
       'tri-' + f.sort + (f.dir < 0 ? '-desc' : '-asc'), 'poste-' + f.pos, f.div !== 'all' && 'div-' + f.div, f.fin && 'fin-contrat', f.nat && 'nationalité', f.pmax && 'valeur-max', (f.amin > 16 || f.amax < 40) && 'âge', f.rmin && 'note-min',
@@ -92,7 +97,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -402,6 +407,49 @@ const ng = await page.evaluateHandle(() => [...document.querySelectorAll('main t
 if (ng.asElement()) { const who = await ng.asElement().evaluate(b => b.closest('tr').querySelector('.lnk').textContent); await ng.asElement().click();
   if (await page.evaluate(n => /Négociation/.test(document.querySelector('.ov')?.textContent || '') && document.querySelector('.ov').textContent.includes(n), who)) seen.add('clic-recherche-négocier'); else problems.push('Recherche : Négocier n’ouvre pas la bonne négociation'); }
 await clearOv(); await check('après négociation', 'recherche');
+// Recrutement : sans recruteur, recruteurs avec ou sans mission (chaque zone, 1 ou plusieurs journées avant le rapport),
+// candidats (cellule complète ou non), rapports (joueur parti, mercato ouvert ou fermé) ; puis les gestes dans l'onglet Svelte
+await clearOv();
+const SC = 'const sc=(i,lv,reg,wk)=>({id:"rc"+i,n:"Recruteur "+i,sal:6e4+i*1e4,lv,reg,wk});'
+  + 'const rp=(cid,p,wk,reg)=>({p,cid,club:G.clubs[cid].n,disc:.85,rl:p.r-3,rh:p.r+2,pl:p.pot-4,ph:p.pot+3,by:"Recruteur 1",lv:2,reg,wk});'
+  + 'const c0=G.L[G.div].find(x=>x!=="ME"),c1=G.L[2].find(x=>x!=="ME");';
+await prep('window.__sc0={scouts:G.scouts,scands:G.scands,short:G.short}');
+for (const [nom, code] of [
+  ['sans recruteur ni rapport', 'G.scouts=[];G.scands=null;G.short=[]'],
+  ['candidats, cellule vide', 'G.scands=[{id:"k1",n:"Candidat Un",sal:5e4,lv:1},{id:"k2",n:"Candidat Deux",sal:9e4,lv:3},{id:"k3",n:"Candidat Trois",sal:2e5,lv:5}]'],
+  ['recruteurs et rapports', SC + 'G.scands=null;G.scouts=[sc(1,1,null,0),sc(2,3,"af",1)];G.short=[rp(c0,G.clubs[c0].sq[2],0,"loc"),rp(c1,G.clubs[c1].sq[0],19,"af")]'],
+  ['cellule complète', SC + 'G.scouts=[sc(1,1,"sa",2),sc(2,3,"ee",0),sc(3,5,"be",3)]'],
+  ['cellule complète, candidats', 'G.scands=[{id:"k1",n:"Candidat Un",sal:5e4,lv:1}]'],
+  ['rapport d’un joueur parti', SC + 'G.scands=null;const p={...G.clubs[c0].sq[3],id:"parti"};G.short=[rp(c0,p,5,"sa"),...G.short]'],
+  ['mercato fermé', 'const hd=()=>document.querySelector("header").textContent.includes("Mercato ouvert");for(let i=0;i<G.cal.length;i++){G.ci=i;window.__render();if(!hd())break}'],
+  ['mercato ouvert', openWin]]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`recrutement forcé (${nom})`, 'scout');
+}
+await prep(SC + 'G.scands=null;G.scouts=[sc(1,2,null,0),sc(2,4,"loc",1)];G.short=[rp(c0,G.clubs[c0].sq[2],0,"loc"),rp(c0,G.clubs[c0].sq[5],3,"loc"),rp(c1,G.clubs[c1].sq[1],7,"af")];G.cash=1e8');
+await clearOv(); await page.click('[data-tab="scout"]');
+await page.click('#scands');
+if (await page.evaluate(() => (window.__G().scands || []).length === 3 && document.querySelectorAll('main .cards .pc').length === 3)) seen.add('clic-recrutement-chercher'); else problems.push('Recrutement : pas de candidats');
+await check('après chercher', 'scout');
+const cn = await page.evaluate(() => window.__G().scands[1].n);
+await page.click('main .cards .pc:nth-child(2) button');
+if (await page.evaluate(n => { const G = window.__G(); return G.scouts.length === 3 && G.scouts[2].n === n && !G.scands; }, cn)) seen.add('clic-recrutement-engager'); else problems.push('Recrutement : mauvais candidat engagé');
+await check('après engager', 'scout');
+await page.selectOption('main .row:nth-of-type(1) select', 'sa');
+// la zone est retenue et sauvegardée (emplacement en cours)
+if (await page.evaluate(() => window.__G().scouts[0].reg === 'sa' && JSON.parse(window.__kv('tribune-slot-' + (+window.__kv('tribune-cur') || 1))).scouts[0].reg === 'sa')) seen.add('clic-recrutement-zone'); else problems.push('Recrutement : zone non retenue');
+await check('après la zone', 'scout');
+await page.click('main .row:nth-of-type(2) button.ghost');
+if (await page.evaluate(() => { const G = window.__G(); return G.scouts.length === 2 && !G.scouts.some(s => s.id === 'rc2'); })) seen.add('clic-recrutement-renvoyer'); else problems.push('Recrutement : mauvais recruteur renvoyé');
+await check('après renvoyer', 'scout');
+const gone = await page.evaluate(() => window.__G().short[1].p.id);
+await page.click('main tbody tr:nth-child(2) button.ghost');
+if (await page.evaluate(id => { const G = window.__G(); return G.short.length === 2 && !G.short.some(x => x.p.id === id); }, gone)) seen.add('clic-recrutement-écarter'); else problems.push('Recrutement : mauvais rapport écarté');
+await check('après écarter', 'scout');
+const who = await page.evaluate(() => window.__G().short[1].p.n);
+await page.click('main tbody tr:nth-child(2) button:not(.ghost)');
+if (await page.evaluate(n => /Négociation/.test(document.querySelector('.ov')?.textContent || '') && document.querySelector('.ov').textContent.includes(n), who)) seen.add('clic-recrutement-négocier'); else problems.push('Recrutement : Négocier n’ouvre pas la bonne négociation');
+await clearOv(); await check('après négociation', 'scout');
+await prep('Object.assign(G,window.__sc0)');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -416,6 +464,9 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['fermé', 'ouvert', 'joueurs', 'aucun', 'page-pleine', 'page-suivante', 'page-précédente', ...['r', 'age', 'pe', 'val', 'w', 'ct'].flatMap(k => ['tri-' + k + '-desc', 'tri-' + k + '-asc']),
     ...['all', 'G', 'D', 'M', 'A', ...Object.keys(JSON.parse(readFileSync('data/football.json', 'utf8')).ROLES)].map(k => 'poste-' + k), ...['2', '1', '0', '-1', '-2'].map(d => 'div-' + d),
     'fin-contrat', 'nationalité', 'valeur-max', 'âge', 'note-min', 'comparer-1', 'comparer-2', 'libre', 'étranger', 'comparé', 'négocier-désactivé', 'négocier-actif'].map(x => 'recherche:' + x),
+  ...['aucun-recruteur', 'recruteurs-2', 'recruteurs-3', 'sans-mission', 'une-journée', 'journées', 'zone-loc', 'zone-af', 'zone-sa', 'zone-ee', 'zone-be', 'candidats', 'chercher-désactivé',
+    'engager-désactivé', 'rapports', 'aucun-rapport', 'négocier-désactivé', 'négocier-actif', 'fermé', 'expire-1'].map(x => 'recrutement:' + x),
+  ...['chercher', 'engager', 'zone', 'renvoyer', 'écarter', 'négocier'].map(x => 'clic-recrutement-' + x),
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
