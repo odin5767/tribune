@@ -54,6 +54,10 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'histoire') { const txt = main.textContent;
+    return { diff, seen: [G.club.motto ? 'devise' : 'sans-devise', (G.troph || []).length ? 'trophées' : 'sans-trophée', txt.includes('—') && 'record-vide', Object.keys(G.rec || {}).length && 'records',
+      (G.legends || []).length ? 'légendes' : 'sans-légende', txt.includes('Hommage rendu') && 'hommage-rendu', txt.includes('Lui rendre hommage') && 'hommage-possible', txt.includes('Au club') && 'au-club',
+      main.querySelectorAll('.tgrid .row').length >= 20 && 'classements-pleins', G.hist.length ? 'saisons' : 'première-saison', txt.includes('Buteur :') && 'buteur'].filter(Boolean).map(x => 'histoire:' + x) }; }
   if (tab === 'perso') { const tags = [...main.querySelectorAll('.npc .tag')].map(t => t.className), mem = [...main.querySelectorAll('.mem li')];
     return { diff, seen: [tags.some(c => c.includes('t-xi')) && 'allié', tags.some(c => c.includes('t-inj')) && 'ennemi', tags.some(c => c === 'tag ') && 'neutre', mem.length && 'souvenirs',
       main.textContent.includes('Pas encore d’histoire') && 'sans-souvenir', mem.some(l => l.className === 'hi') && 'souvenir-positif', mem.some(l => l.className === 'lo') && 'souvenir-négatif'].filter(Boolean).map(x => 'personnages:' + x) }; }
@@ -115,7 +119,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde', 'perso'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde', 'perso', 'histoire'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -598,6 +602,28 @@ seen.add('forcé-personnages-souvenirs'); await check('personnages forcés (souv
 for (let i = 0; i < 6; i++) { await prep(`G.npc.ultra.n="Kop "+${i};G.npc.maire.n="Maire "+${i}`); await check(`personnages forcés (noms ${i})`, 'perso'); }
 await prep('G.rival=null'); seen.add('forcé-personnages-sans-rival'); await check('personnages forcés (sans rival)', 'perso');
 await prep('G.npc=window.__np0;G.rival=window.__np0r');
+// Histoire : club vierge (sans devise, trophée, record, légende, but ni match, ni saison), puis une longue histoire : records,
+// légendes (hommage rendu ou non), anciens joueurs à égalité (clés numériques comprises : l'ordre des clés départage),
+// plus de 10 buteurs ; puis l'hommage cliqué dans l'onglet Svelte
+await clearOv();
+await prep('window.__hi0=JSON.parse(JSON.stringify({motto:G.club.motto,troph:G.troph,rec:G.rec,legends:G.legends,alltime:G.alltime,hist:G.hist,sq:G.sq.map(p=>[p.tm,p.tg,p.y1])}))');
+const HI = 'const L=(id,n,pos,tm,tg,hon)=>({id,n,pos,y1:2026,y2:2031,tm,tg,hon});';
+for (const [nom, code] of [
+  ['club vierge', 'G.club.motto="";G.troph=[];G.rec={};G.legends=[];G.alltime={};G.hist=[];G.sq.forEach(p=>{p.tm=0;p.tg=0})'],
+  ['longue histoire', HI + 'G.club.motto="Toujours <debout>";G.troph=[{ic:"league",t:"Champion de France",y:"2030"}];G.rec={best:{txt:"1er en Ligue 2 (2029)"},win:{txt:"6-0 contre FC A"},att:{txt:"12 400 spectateurs"},tout:{txt:"Vente & co : 4 M€"}}'
+    + ';G.legends=[L("l1","Jean Légende","A",140,62,1),L("l2","Paul Fidèle","D",210,3,0),L("l3","Marc Buteur","M",90,31,0)]'
+    + ';G.alltime={"12":{n:"Ancien Douze",pos:"A",tm:50,tg:20,y1:2026,y2:2028},"7":{n:"Ancien Sept",pos:"M",tm:50,tg:20,y1:2026,y2:2029},b:{n:"Ancien B",pos:"D",tm:0,tg:0,y1:2027,y2:2027}}'
+    + ';G.sq.forEach((p,i)=>{p.tg=i<12?20-i:0;p.tm=50-i;p.y1=i%2?2026:undefined});G.hist=[{y:2026,d:"Ligue 3",r:3,b:"Jean Légende"},{y:2027,d:"Ligue 2",r:1},{y:2028,d:"Ligue 1",r:12,b:"Marc Buteur"}]']]) {
+  await prep(code); seen.add('forcé-histoire-' + nom); await check(`histoire forcée (${nom})`, 'histoire');
+}
+await clearOv(); await page.click('[data-tab="histoire"]');
+// hommage à la 3e légende (Marc Buteur) : rendu, supporters en hausse, sauvegardé
+const sup0 = await page.evaluate(() => window.__G().supp);
+const hb = await page.$$('main .cards .pc button'); if (hb[1]) await hb[1].click();
+if (hb[1] && await page.evaluate(s0 => { const G = window.__G(), sv = JSON.parse(window.__kv('tribune-slot-' + (+window.__kv('tribune-cur') || 1)));
+  return G.legends[2].hon && !G.legends[1].hon && G.supp > s0 && sv.legends?.[2]?.hon; }, sup0)) seen.add('clic-histoire-hommage'); else problems.push('Histoire : hommage à la mauvaise légende');
+await check('après l’hommage', 'histoire');
+await prep('const o=window.__hi0;Object.assign(G,{troph:o.troph,rec:o.rec,legends:o.legends,alltime:o.alltime,hist:o.hist});G.club.motto=o.motto;G.sq.forEach((p,i)=>{const s=o.sq[i];if(s){p.tm=s[0];p.tg=s[1];p.y1=s[2]}})');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -624,6 +650,7 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   'clubs:rival', 'clubs:sans-rival', 'clubs:trois-divisions', 'forcé-niveaux égaux', 'clic-clubs-fiche',
   ...['nouvelles', 'sans-nouvelle', 'plus-de-25', 'div-0', 'div-1', 'div-2'].map(x => 'actualité:' + x), 'forcé-budgets égaux',
   ...['allié', 'ennemi', 'neutre', 'souvenirs', 'sans-souvenir', 'souvenir-positif', 'souvenir-négatif'].map(x => 'personnages:' + x), 'forcé-personnages-seuils bas', 'forcé-personnages-sans-rival',
+  ...['devise', 'sans-devise', 'trophées', 'sans-trophée', 'record-vide', 'records', 'légendes', 'sans-légende', 'hommage-rendu', 'hommage-possible', 'au-club', 'classements-pleins', 'saisons', 'première-saison', 'buteur'].map(x => 'histoire:' + x), 'clic-histoire-hommage',
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];

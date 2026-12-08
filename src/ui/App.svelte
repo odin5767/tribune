@@ -13,6 +13,7 @@
   import Clubs from './Clubs.svelte';
   import Actualite from './Actualite.svelte';
   import Personnages from './Personnages.svelte';
+  import Histoire from './Histoire.svelte';
   import Stade from './Stade.svelte';
   import Sponsors from './Sponsors.svelte';
   import Tactique from './Tactique.svelte';
@@ -32,7 +33,7 @@
     {#key ui.ver}{@html P.top}{/key}
     <div class="grid {P.wide2 ? 'wide' : ''}"><main>
       {#if P.main === null}
-        {#if tab === 'bureau'}<Bureau {ctx} />{:else if tab === 'finances'}<Finances {ctx} />{:else if tab === 'club'}<Effectif {ctx} />{:else if tab === 'mercato'}<Mercato {ctx} />{:else if tab === 'stade'}<Stade {ctx} />{:else if tab === 'sponsors'}<Sponsors {ctx} />{:else if tab === 'tactique'}<Tactique {ctx} />{:else if tab === 'identite'}<Identite {ctx} />{:else if tab === 'recherche'}<Recherche {ctx} />{:else if tab === 'scout'}<Recrutement {ctx} />{:else if tab === 'acad'}<Academie {ctx} />{:else if tab === 'med'}<Infirmerie {ctx} />{:else if tab === 'classement'}<Competitions {ctx} />{:else if tab === 'clubs'}<Clubs {ctx} />{:else if tab === 'monde'}<Actualite {ctx} />{:else if tab === 'perso'}<Personnages {ctx} />{/if}
+        {#if tab === 'bureau'}<Bureau {ctx} />{:else if tab === 'finances'}<Finances {ctx} />{:else if tab === 'club'}<Effectif {ctx} />{:else if tab === 'mercato'}<Mercato {ctx} />{:else if tab === 'stade'}<Stade {ctx} />{:else if tab === 'sponsors'}<Sponsors {ctx} />{:else if tab === 'tactique'}<Tactique {ctx} />{:else if tab === 'identite'}<Identite {ctx} />{:else if tab === 'recherche'}<Recherche {ctx} />{:else if tab === 'scout'}<Recrutement {ctx} />{:else if tab === 'acad'}<Academie {ctx} />{:else if tab === 'med'}<Infirmerie {ctx} />{:else if tab === 'classement'}<Competitions {ctx} />{:else if tab === 'clubs'}<Clubs {ctx} />{:else if tab === 'monde'}<Actualite {ctx} />{:else if tab === 'perso'}<Personnages {ctx} />{:else if tab === 'histoire'}<Histoire {ctx} />{/if}
       {:else}
         {#key ui.ver}{@html P.main}{/key}
       {/if}

@@ -76,7 +76,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Clubs (`src/ui/Clubs.svelte` : clubs des trois divisions, fiche d'un club), même test
   - [x] Actualité (`src/ui/Actualite.svelte` : nouvelles des transferts, plus gros budgets), même test
   - [x] Personnages (`src/ui/Personnages.svelte` : relations et souvenirs des personnages), même test
-  - [ ] Les autres écrans, un par un (Histoire, Sauvegardes), puis le cadre, puis le cadre (en-tête, menu, jauges)
+  - [x] Histoire (`src/ui/Histoire.svelte` : trophées, records, Panthéon et hommage, meilleurs buteurs, saisons), même test
+  - [ ] Le dernier écran (Sauvegardes), puis le cadre, puis le cadre (en-tête, menu, jauges)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la
