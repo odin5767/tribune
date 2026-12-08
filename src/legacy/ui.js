@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med'];
+const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
@@ -338,7 +338,7 @@ document.addEventListener('click',e=>{
  if(b.id==='newgame'){G=null;tab='bureau';render();return}
  if(b.id==='closeSheet'){sheet=null;render();return}
  if(ds.tab){tab=ds.tab;render();return}
- if(ds.flt){UIA.setFlt(ds.flt);return}if(ds.mflt){UIA.setMflt(ds.mflt);return}if(ds.lt){ltab=+ds.lt;render();return}
+ if(ds.flt){UIA.setFlt(ds.flt);return}if(ds.mflt){UIA.setMflt(ds.mflt);return}if(ds.lt){UIA.setLtab(+ds.lt);return}
  if(ds.obj!=null){A.annoncerObjectif(+ds.obj);act();return}
  if(ds.abo!=null){A.lancerAbonnements(+ds.abo);act();return}
  if(b.id==='ok'){A.nouvelleSaison();act();return}
@@ -399,6 +399,8 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  signerJeune:id=>{A.signerJeune(id);act()},libererJeune:id=>{A.libererJeune(id);act()},
  // Infirmerie : niveau du médecin ou des kinés, spécialiste pour un blessé
  ameliorerMedical:k=>{A.ameliorerMedical(k);act()},envoyerSpecialiste:id=>{A.envoyerSpecialiste(id);act()},
+ // Compétitions : division du classement affiché
+ setLtab:d=>{ltab=d;render()},
  toggleCmp:(cid,id)=>{const i=cmp.findIndex(c=>c.id===id);if(i>=0)cmp.splice(i,1);else{cmp.push({cid,id});if(cmp.length>2)cmp.shift()}render()},openCmp:()=>{cmpOpen=true;render()},clearCmp:()=>{cmp=[];render()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
@@ -406,5 +408,5 @@ const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},ge
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

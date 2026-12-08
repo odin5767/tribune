@@ -54,6 +54,11 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'classement') { const txt = main.textContent, rk = (G.sea && G.sea.rk) || [], lt = window.__legacy.ltabV() ?? G.div, T = [...main.querySelectorAll('main .panel:nth-child(2) tbody tr')];
+    return { diff, seen: ['div-' + lt, 'rang-' + (rk.length > 1 ? 'n' : rk.length), G.po && G.po.res.length && 'play-offs', txt.includes('Entrée en lice') && 'coupe-vide', / qualifié/.test(txt) && 'coupe-qualifié', / éliminé(?! ou)/.test(txt) && 'coupe-éliminé',
+      G.eu && (G.eu.alive ? 'europe-en-course' : 'europe-terminée'), (G.troph || []).length && 'trophées', G.titles === 1 && 'titre-1', G.titles > 1 && 'titres', G.cups === 1 && 'coupe-1', G.cups > 1 && 'coupes',
+      txt.includes('Buteur :') && 'buteur', G.hist.some(h => !h.b) && 'saison-sans-buteur', !G.hist.length && 'première-saison', T.some(r => r.textContent.includes('Rival')) && 'rival',
+      T.some(r => r.children[7].textContent === '—') && 'niveau-tiret', G.gone && T.some(r => Object.values(G.gone).some(c => r.textContent.includes(c.n))) && 'club-sorti'].filter(Boolean).map(x => 'compétitions:' + x) }; }
   if (tab === 'med') { const txt = main.textContent, inj = G.sq.filter(p => p.inj);
     return { diff, seen: [inj.length ? 'blessés' : 'aucun-blessé', inj.some(p => !p.spec && p.inj > 1) && 'spécialiste-possible', inj.some(p => p.spec) && 'vu-spécialiste', inj.some(p => p.inj === 1) && 'une-semaine',
       inj.some(p => !p.it) && 'blessure-sans-nom', txt.includes('Forme ') && 'fatigués', txt.includes('Tout le monde est frais') && 'frais', / 1 match sous/.test(txt) && 'fragile-un-match', /\d matchs sous/.test(txt) && 'fragile-matchs',
@@ -104,7 +109,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -520,6 +525,35 @@ await (await page.$$('main .panel:nth-child(2) .lnk'))[2].click();
 if (await page.evaluate(n => (document.querySelector('.ov')?.textContent || '').includes(n), bn)) seen.add('clic-infirmerie-fiche'); else problems.push('Infirmerie : la fiche ne s’ouvre pas');
 await clearOv();
 await prep('G.med=window.__md0.med;G.injN=window.__md0.injN;G.sq=window.__md0.sq');
+// Compétitions : chaque division affichée, rang (aucun, un seul, plusieurs), play-offs, Coupe de France (vide dans chaque
+// division, qualifié, éliminé), Europe (en course ou non), palmarès (trophées, titres et coupes au singulier et au pluriel,
+// saisons avec ou sans buteur), rival, club sorti du monde ; puis le choix de la division cliqué dans l'onglet Svelte
+await clearOv();
+await prep('window.__cp0=JSON.parse(JSON.stringify({sea:G.sea,po:G.po,cup:G.cup,eu:G.eu,troph:G.troph,titles:G.titles,cups:G.cups,hist:G.hist,rival:G.rival,gone:G.gone,div:G.div,clubs:Object.keys(G.clubs)}))');
+for (const d of [0, 1, 2, null]) { await page.evaluate(d => window.__legacy.ltab(d), d); seen.add('compétitions-ltab-' + d); await check(`compétitions (division ${d})`, 'classement'); }
+for (const [nom, code] of [
+  ['vierge', 'G.sea.rk=[];G.po=null;G.cup.hist=[];G.eu=null;G.troph=[];G.titles=0;G.cups=0;G.hist=[];G.rival=null'],
+  ['play-offs sans résultat', 'G.po={res:[]}'], ['coupe vide en Ligue 2', 'G.div=1'], ['coupe vide en Ligue 1', 'G.div=0'],
+  ['un seul rang', 'G.div=window.__cp0.div;G.sea.rk=[7]'],
+  ['saison chargée', 'G.sea.rk=[9,4,1,3,12];G.po={res:["Play-offs : FC A 2-1 FC B","Barrage : FC C 0-0 FC D (t.a.b.)"]};G.cup.hist=[{k:0,opp:"FC A",us:3,th:1,won:1},{k:3,opp:"FC B",us:0,th:2,won:0}]'
+    + ';G.eu={comp:"LE",pts:7,alive:1,hist:[{k:"",opp:"Ajax",us:2,th:2},{k:"8es",opp:"Porto",us:1,th:0}]};G.troph=[{ic:"league",t:"Champion de France",y:"2027"},{ic:"cup",t:"Coupe de France",y:"2028"}]'
+    + ';G.titles=1;G.cups=1;G.hist=[{y:2026,d:"Ligue 3",r:2,b:"Jean Test"},{y:2027,d:"Ligue 2",r:11}];G.rival=Object.keys(G.clubs).find(k=>G.clubs[k].div===G.div)'],
+  ['Europe terminée, palmarès au pluriel', 'G.eu={comp:"LDC",pts:3,alive:0,hist:[]};G.titles=2;G.cups=3'],
+  ['Ligue Conférence', 'G.eu={comp:"LC",pts:0,alive:1,hist:[]}'],
+  // un club de notre division sorti du monde (gardé dans G.gone), un autre sans trace (niveau « — »)
+  ['club sorti du monde', 'const ids=G.L[G.div].filter(x=>x!=="ME");G.gone={[ids[0]]:{n:G.clubs[ids[0]].n,s:61.4}};window.__gc=[ids[0],G.clubs[ids[0]],ids[1],G.clubs[ids[1]]];delete G.clubs[ids[0]];delete G.clubs[ids[1]]']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`compétitions forcées (${nom})`, 'classement');
+}
+await prep('const c=window.__gc;G.clubs[c[0]]=c[1];G.clubs[c[2]]=c[3];const o=window.__cp0;Object.assign(G,{sea:o.sea,po:o.po,cup:o.cup,eu:o.eu,troph:o.troph,titles:o.titles,cups:o.cups,hist:o.hist,rival:o.rival,gone:o.gone,div:o.div})');
+await page.evaluate(() => window.__legacy.ltab(null));
+await clearOv(); await page.click('[data-tab="classement"]');
+for (const d of [0, 2]) {
+  await page.click(`main .chips button:nth-child(${d + 1})`);
+  const ok = await page.evaluate(d => { const h = document.querySelector('main .chips + h2').textContent, tr = document.querySelectorAll('main .panel:nth-child(2) tbody tr');
+    return window.__legacy.ltabV() === d && document.querySelectorAll('main .chips button')[d].className === 'on' && tr.length === 18 && h === document.querySelectorAll('main .chips button')[d].textContent; }, d);
+  if (ok) seen.add('clic-compétitions-' + d); else problems.push(`Compétitions : division ${d} non affichée`);
+  await check(`après le choix de la division ${d}`, 'classement');
+}
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -541,6 +575,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   'clic-académie-contrat', 'clic-académie-libérer',
   ...['blessés', 'aucun-blessé', 'spécialiste-possible', 'vu-spécialiste', 'une-semaine', 'blessure-sans-nom', 'fatigués', 'frais', 'fragile-un-match', 'fragile-matchs', 'niveau-max', 'niveau-1', 'sans-compteur'].map(x => 'infirmerie:' + x),
   'forcé-retours fragiles sans fatigue', 'forcé-Ligue 1, un blessé', 'clic-infirmerie-kinés', 'clic-infirmerie-spécialiste', 'clic-infirmerie-fiche',
+  ...['div-0', 'div-1', 'div-2', 'rang-0', 'rang-1', 'rang-n', 'play-offs', 'coupe-vide', 'coupe-qualifié', 'coupe-éliminé', 'europe-en-course', 'europe-terminée', 'trophées', 'titre-1', 'titres', 'coupe-1', 'coupes',
+    'buteur', 'saison-sans-buteur', 'première-saison', 'rival', 'niveau-tiret', 'club-sorti'].map(x => 'compétitions:' + x), 'clic-compétitions-0', 'clic-compétitions-2', 'forcé-play-offs sans résultat',
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
