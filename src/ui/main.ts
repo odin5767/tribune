@@ -39,6 +39,11 @@ export interface Ctx {
   signerJeune(id: string): void; libererJeune(id: string): void;
   ameliorerMedical(k: string): void; envoyerSpecialiste(id: string): void;
   setLtab(d: number): void; openClub(id: string): void; rendreHommage(i: number): void;
+  chargerEmplacement(n: number): void; copierVers(n: number): void; supprimerEmplacement(n: number): void; exporterCode(): void; telechargerPartie(): void;
+  /** Texte du bouton après la copie */
+  copierCode(): Promise<string>;
+  /** Message d'erreur ('' : partie importée) */
+  importerCode(txt: string): string; importerFichier(f: File): Promise<string>; nouvellePartie(): void;
   /** Aides de l'ancien code pour l'Effectif (joueurs, onze, entraîneurs) et filtre affiché (flt) */
   H: Record<string, any>;
   /** Calculs économiques de la partie (bridge.js) et taux de charges patronales */

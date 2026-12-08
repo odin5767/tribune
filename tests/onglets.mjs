@@ -39,6 +39,8 @@ const compare = tab => page.evaluate(tab => {
         // liste déroulante : l'option choisie (attribut « selected » de l'ancien HTML, propriété pour Svelte)
         if (c.tagName === 'OPTION') at.push('selected:' + c.selected);
         if (c.tagName === 'SELECT') at.push('value:' + c.value);
+        // zone de texte : son contenu (texte de l'ancien HTML, propriété value pour Svelte)
+        if (c.tagName === 'TEXTAREA') { at.push('value:' + c.value); out.push(`<${c.tagName} ${at.join(' ')}>`, `</${c.tagName}>`); continue; }
         out.push(`<${c.tagName} ${at.join(' ')}>`); walk(c); out.push(`</${c.tagName}>`);
       }
     };
@@ -54,6 +56,9 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'saves') { const txt = main.textContent;
+    return { diff, seen: [txt.includes('Vide') && 'vide', (txt.match(/saison \d/g) || []).length >= 2 && 'pleins', txt.includes('Confirmer la suppression') && 'confirmer', main.querySelector('#exptxt') && 'code',
+      /saison \d{4}-\d{4}(?! ·)/.test(txt) && 'sans-date'].filter(Boolean).map(x => 'sauvegardes:' + x) }; }
   if (tab === 'histoire') { const txt = main.textContent;
     return { diff, seen: [G.club.motto ? 'devise' : 'sans-devise', (G.troph || []).length ? 'trophées' : 'sans-trophée', txt.includes('—') && 'record-vide', Object.keys(G.rec || {}).length && 'records',
       (G.legends || []).length ? 'légendes' : 'sans-légende', txt.includes('Hommage rendu') && 'hommage-rendu', txt.includes('Lui rendre hommage') && 'hommage-possible', txt.includes('Au club') && 'au-club',
@@ -119,7 +124,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde', 'perso', 'histoire'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde', 'perso', 'histoire', 'saves'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -624,6 +629,63 @@ if (hb[1] && await page.evaluate(s0 => { const G = window.__G(), sv = JSON.parse
   return G.legends[2].hon && !G.legends[1].hon && G.supp > s0 && sv.legends?.[2]?.hon; }, sup0)) seen.add('clic-histoire-hommage'); else problems.push('Histoire : hommage à la mauvaise légende');
 await check('après l’hommage', 'histoire');
 await prep('const o=window.__hi0;Object.assign(G,{troph:o.troph,rec:o.rec,legends:o.legends,alltime:o.alltime,hist:o.hist});G.club.motto=o.motto;G.sq.forEach((p,i)=>{const s=o.sq[i];if(s){p.tm=s[0];p.tg=s[1];p.y1=s[2]}})');
+// Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
+// les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
+// importer (code invalide, code valide, fichier invalide) et, en dernier, l'écran de création
+await clearOv();
+const SAV = await page.evaluate(() => { const G = window.__G(); return JSON.stringify(G); });
+const slotOf = () => page.evaluate(() => window.__legacy.slot());
+const kvSlot = n => page.evaluate(n => window.__kv('tribune-slot-' + n), n);
+await page.evaluate(() => { window.__legacy.kv('tribune-slot-2', null); window.__legacy.kv('tribune-slot-3', null); window.__render(); });
+seen.add('forcé-sauvegardes-vides'); await check('sauvegardes (autres emplacements vides)', 'saves');
+await page.evaluate(sav => { const g = JSON.parse(sav); g.club.name = 'Autre <Club> & co'; g.div = 0; g.year = 2031; delete g.saved; window.__legacy.kv('tribune-slot-3', JSON.stringify(g)); window.__legacy.delAsk(3); window.__legacy.expTxt('{"code":"<test> & co"}'); window.__render(); }, SAV);
+seen.add('forcé-sauvegardes-pleines'); await check('sauvegardes (emplacement 3 plein, suppression à confirmer, code exporté)', 'saves');
+await page.evaluate(() => { window.__legacy.delAsk(0); window.__legacy.expTxt(''); window.__render(); });
+// (une erreur en cours de route, par exemple une partie mal chargée, est un échec du test, pas un plantage)
+try {
+  await clearOv(); await page.click('[data-tab="saves"]');
+  const slot0 = await slotOf();
+  const clickText = async (n, txt) => { const ok = await page.evaluate(([n, txt]) => { const b = [...[...document.querySelectorAll('main .panel:first-child .row')][n - 1].querySelectorAll('button')].find(x => x.textContent === txt); if (b) b.click(); return !!b; }, [n, txt]); return ok; };
+  // copier la partie dans l'emplacement 2 : il devient actif
+  const other = slot0 === 2 ? 1 : 2;
+  if (await clickText(other, 'Copier la partie ici') && await slotOf() === other && JSON.parse(await kvSlot(other)).club.name === JSON.parse(SAV).club.name) seen.add('clic-sauvegardes-copier'); else problems.push('Sauvegardes : copie mal faite');
+  await check('après la copie', 'saves');
+  // supprimer l'ancien emplacement (plus actif) : un premier clic demande confirmation, le second efface ; le 3 reste
+  await clickText(slot0, 'Supprimer'); const asked = await page.evaluate(() => document.querySelector('main').textContent.includes('Confirmer la suppression')) && !!(await kvSlot(slot0));
+  await check('suppression demandée', 'saves');
+  await clickText(slot0, 'Confirmer la suppression');
+  if (asked && !(await kvSlot(slot0)) && !!(await kvSlot(3))) seen.add('clic-sauvegardes-supprimer'); else problems.push('Sauvegardes : suppression en deux temps ratée');
+  await check('après la suppression', 'saves');
+  // charger l'emplacement 3 (l'autre club) : il devient actif, sa partie est chargée, retour au bureau
+  if (await clickText(3, 'Charger') && await slotOf() === 3 && await page.evaluate(() => window.__G().club.name === 'Autre <Club> & co' && !!document.querySelector('#go'))) seen.add('clic-sauvegardes-charger'); else problems.push('Sauvegardes : chargement raté');
+  await clearOv(); await page.click('[data-tab="saves"]');
+  // exporter le code, le copier
+  await page.click('#expgo');
+  if (await page.evaluate(() => { const t = document.querySelector('#exptxt'); return t && JSON.parse(t.value).club.name === window.__G().club.name; })) seen.add('clic-sauvegardes-code'); else problems.push('Sauvegardes : code exporté absent');
+  await check('après le code exporté', 'saves');
+  await page.click('#expcopy');
+  if (await page.waitForFunction(() => /Copié|Sélectionné/.test(document.querySelector('#expcopy').textContent), null, { timeout: 3000 }).then(() => true, () => false)) seen.add('clic-sauvegardes-copier-code'); else problems.push('Sauvegardes : copie du code sans effet');
+  // télécharger : un fichier .json au nom du club
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('#expfile')]);
+  if (dl && /^tribune-.+-\d{4}\.json$/.test(dl.suggestedFilename())) seen.add('clic-sauvegardes-fichier'); else problems.push('Sauvegardes : téléchargement raté ' + (dl && dl.suggestedFilename()));
+  // importer : code invalide (message), fichier invalide (message), puis un code valide (la partie remplace l'actuelle)
+  await page.fill('#imptxt', 'pas un code'); await page.click('#impgo');
+  let m1 = await page.evaluate(() => document.querySelector('#impmsg').textContent);
+  // du JSON qui n'est pas une partie : refusé aussi, la partie reste
+  await page.fill('#imptxt', '{"annee":2030}'); await page.click('#impgo');
+  if (await page.evaluate(() => document.querySelector('#impmsg')?.textContent !== 'Code invalide.' || window.__G().club.name !== 'Autre <Club> & co')) m1 = 'JSON sans partie accepté';
+  await page.setInputFiles('#impfile', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"rien":1}') });
+  const m2 = await page.waitForFunction(() => document.querySelector('#impmsg').textContent === 'Fichier invalide.', null, { timeout: 3000 }).then(() => 'Fichier invalide.', () => '');
+  if (m1 === 'Code invalide.' && m2) seen.add('clic-sauvegardes-import-invalide'); else problems.push(`Sauvegardes : messages d'import ${m1} / ${m2}`);
+  await check('après les imports invalides', 'saves');
+  const sav2 = JSON.parse(SAV); sav2.club.name = 'Club Importé'; delete sav2.saved;
+  await page.fill('#imptxt', JSON.stringify(sav2)); await page.click('#impgo');
+  if (await page.evaluate(() => window.__G().club.name === 'Club Importé' && !!document.querySelector('#go') && JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot())).club.name === 'Club Importé')) seen.add('clic-sauvegardes-import'); else problems.push('Sauvegardes : import du code raté');
+  await clearOv(); await page.click('[data-tab="saves"]');
+  // écran de création (la partie reste dans son emplacement)
+  await page.click('#newgame');
+  if (await page.evaluate(() => !window.__G() && !!document.querySelector('#start') && !!window.__kv('tribune-slot-' + window.__legacy.slot()))) seen.add('clic-sauvegardes-nouvelle'); else problems.push('Sauvegardes : écran de création non affiché');
+} catch (e) { problems.push('Sauvegardes : ' + String(e.message || e).split('\n')[0]); }
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -651,6 +713,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['nouvelles', 'sans-nouvelle', 'plus-de-25', 'div-0', 'div-1', 'div-2'].map(x => 'actualité:' + x), 'forcé-budgets égaux',
   ...['allié', 'ennemi', 'neutre', 'souvenirs', 'sans-souvenir', 'souvenir-positif', 'souvenir-négatif'].map(x => 'personnages:' + x), 'forcé-personnages-seuils bas', 'forcé-personnages-sans-rival',
   ...['devise', 'sans-devise', 'trophées', 'sans-trophée', 'record-vide', 'records', 'légendes', 'sans-légende', 'hommage-rendu', 'hommage-possible', 'au-club', 'classements-pleins', 'saisons', 'première-saison', 'buteur'].map(x => 'histoire:' + x), 'clic-histoire-hommage',
+  ...['vide', 'pleins', 'confirmer', 'code', 'sans-date'].map(x => 'sauvegardes:' + x),
+  ...['copier', 'supprimer', 'charger', 'code', 'copier-code', 'fichier', 'import-invalide', 'import', 'nouvelle'].map(x => 'clic-sauvegardes-' + x),
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];

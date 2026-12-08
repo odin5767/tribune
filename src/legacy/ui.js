@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement','clubs','monde','perso','histoire'];
+const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement','clubs','monde','perso','histoire','saves'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
@@ -328,14 +328,9 @@ document.addEventListener('click',e=>{
  if(ds.sp){const [k,id]=ds.sp.split('|');UIA.signerSponsor(k,id);return}
  if(ds.spc){UIA.mettreEnConcurrence(ds.spc);return}
  if(b.id==='cmpclose'){cmpOpen=false;render();return}
- if(ds.load){SLOT=+ds.load;G=load();kvSet('tribune-cur',SLOT);tab='bureau';liveQ=[];render();return}
- if(ds.saveto){const n=+ds.saveto;kvSet(slotKey(n),JSON.stringify(G));SLOT=n;save();render();return}
- if(ds.del){const n=+ds.del;if(delAsk===n){kvSet(slotKey(n),null);delAsk=0}else delAsk=n;render();return}
- if(b.id==='expgo'){expTxt=JSON.stringify(G);render();return}
- if(b.id==='expfile'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download=`tribune-${G.club.name.replace(/[^\p{L}\p{N}-]+/gu,'-')}-${G.year}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);return}
- if(b.id==='expcopy'){navigator.clipboard.writeText(expTxt).then(()=>{b.textContent='Copié !'}).catch(()=>{const t=$('#exptxt');t.select();b.textContent='Sélectionné : Ctrl+C'});return}
- if(b.id==='impgo'){try{const g=migrate(JSON.parse($('#imptxt').value));if(!g||!g.club||!g.sq)throw 0;G=g;save();tab='bureau';render()}catch(x){$('#impmsg').textContent='Code invalide.'}return}
- if(b.id==='newgame'){G=null;tab='bureau';render();return}
+ if(ds.load){UIA.chargerEmplacement(+ds.load);return}
+ if(ds.saveto){UIA.copierVers(+ds.saveto);return}
+ if(ds.del){UIA.supprimerEmplacement(+ds.del);return}
  if(b.id==='closeSheet'){sheet=null;render();return}
  if(ds.tab){tab=ds.tab;render();return}
  if(ds.flt){UIA.setFlt(ds.flt);return}if(ds.mflt){UIA.setMflt(ds.mflt);return}if(ds.lt){UIA.setLtab(+ds.lt);return}
@@ -370,8 +365,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;
  if(!G)return;
- if(t.id==='ninst'&&neg){A.paiementEchelonne(t.checked);return}
- if(t.id==='impfile'&&t.files[0]){t.files[0].text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render()}catch(e){$('#impmsg').textContent='Fichier invalide.'}});return}});
+ if(t.id==='ninst'&&neg){A.paiementEchelonne(t.checked);return}});
 document.addEventListener('input',e=>{
  if(!G)return;});
 // Gestes des écrans Svelte : mêmes effets que les anciens gestionnaires de clics (Bureau : dossiers, Continuer, direct, alertes)
@@ -401,6 +395,18 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  ameliorerMedical:k=>{A.ameliorerMedical(k);act()},envoyerSpecialiste:id=>{A.envoyerSpecialiste(id);act()},
  // Compétitions : division du classement affiché
  setLtab:d=>{ltab=d;render()},
+ // Sauvegardes (composant Svelte seulement pour l'export, l'import et la nouvelle partie) : emplacements, export, import
+ chargerEmplacement:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);tab='bureau';liveQ.length=0;render()},
+ copierVers:n=>{kvSet(slotKey(n),JSON.stringify(G));SLOT=n;save();render()},
+ supprimerEmplacement:n=>{if(delAsk===n){kvSet(slotKey(n),null);delAsk=0}else delAsk=n;render()},
+ exporterCode:()=>{expTxt=JSON.stringify(G);render()},
+ telechargerPartie:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download=`tribune-${G.club.name.replace(/[^\p{L}\p{N}-]+/gu,'-')}-${G.year}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},
+ // renvoie le texte du bouton ; si le presse-papiers est refusé, le code est sélectionné dans sa zone
+ copierCode:()=>navigator.clipboard.writeText(expTxt).then(()=>'Copié !').catch(()=>{const t=$('#exptxt');t.select();return 'Sélectionné : Ctrl+C'}),
+ // renvoient le message d'erreur ('' si la partie est importée)
+ importerCode:txt=>{try{const g=migrate(JSON.parse(txt));if(!g||!g.club||!g.sq)throw 0;G=g;save();tab='bureau';render();return ''}catch(x){return 'Code invalide.'}},
+ importerFichier:f=>f.text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render();return ''}catch(e){return 'Fichier invalide.'}}),
+ nouvellePartie:()=>{G=null;tab='bureau';render()},
  // Histoire : hommage à une légende du Panthéon
  rendreHommage:i=>{A.rendreHommage(i);act()},
  // Clubs : fiche d'un club
@@ -412,5 +418,5 @@ const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},ge
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});
