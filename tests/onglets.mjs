@@ -54,6 +54,10 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'med') { const txt = main.textContent, inj = G.sq.filter(p => p.inj);
+    return { diff, seen: [inj.length ? 'blessés' : 'aucun-blessé', inj.some(p => !p.spec && p.inj > 1) && 'spécialiste-possible', inj.some(p => p.spec) && 'vu-spécialiste', inj.some(p => p.inj === 1) && 'une-semaine',
+      inj.some(p => !p.it) && 'blessure-sans-nom', txt.includes('Forme ') && 'fatigués', txt.includes('Tout le monde est frais') && 'frais', / 1 match sous/.test(txt) && 'fragile-un-match', /\d matchs sous/.test(txt) && 'fragile-matchs',
+      txt.includes('Niveau max') && 'niveau-max', txt.includes('Niveau 1 :') && 'niveau-1', !G.injN && 'sans-compteur'].filter(Boolean).map(x => 'infirmerie:' + x) }; }
   if (tab === 'acad') { const txt = main.textContent;
     return { diff, seen: [G.acad.length ? 'jeunes' : 'vide', ...[...txt.matchAll(/U(\d+) · /g)].map(m => 'U' + m[1]), txt.includes('Dernière année') && 'dernière-année', 'centre-' + G.form,
       G.acad.length >= 6 + G.form * 3 && 'pleine', ...['GB', 'DEF', 'MIL', 'ATT'].filter(p => [...main.querySelectorAll('tbody td:first-child')].some(td => td.textContent === p))].filter(Boolean).map(x => 'académie:' + x) }; }
@@ -100,7 +104,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -480,6 +484,42 @@ await page.click('main tbody tr:has(b:text-is("Jeune 3")) button.ghost');
 if (await page.evaluate(n => { const G = window.__G(); return G.acad.length === 2 && !G.acad.some(k => k.id === 'j3') && G.sq.length === n + 1 && !G.sq.some(p => p.n === 'Jeune 3'); }, nsq)) seen.add('clic-académie-libérer'); else problems.push('Académie : mauvais jeune libéré');
 await check('après libérer', 'acad');
 await prep('G.acad=window.__ac0.acad;G.form=window.__ac0.form');
+// Infirmerie : chaque niveau du médecin et des kinés, blessés variés (1 semaine, plusieurs, déjà vu par un spécialiste, sans
+// nom de blessure), fatigue au seuil de 75 %, retours fragiles (1 ou plusieurs matchs), tout le monde frais ; puis les gestes
+await clearOv();
+await prep('window.__md0={med:{...G.med},injN:G.injN,sq:G.sq.map(p=>({...p}))}');
+for (const [d, k] of [[0, 0], [1, 2], [2, 3], [3, 1], [3, 3]]) { await prep(`G.med={...G.med,doc:${d},kine:${k}}`); seen.add(`infirmerie-staff-${d}-${k}`); await check(`infirmerie forcée (médecin ${d}, kinés ${k})`, 'med'); }
+const CLEAN = 'G.sq=window.__md0.sq.map(p=>({...p,inj:0,fr:0,fit:95,spec:0,it:undefined}));';
+for (const [nom, code] of [
+  ['tout le monde frais, aucun blessé', CLEAN + 'delete G.injN'],
+  ['blessés variés', CLEAN + 'const q=G.sq;q[0].inj=1;q[0].it="Entorse";q[1].inj=4;q[1].it="Déchirure";q[2].inj=6;q[2].spec=1;q[2].it="Fracture";q[3].inj=2;q[3].fit=40;G.injN=7'],
+  ['fatigue au seuil', CLEAN + 'const q=G.sq;q[4].fit=74.6;q[5].fit=75;q[6].fit=74.4;q[7].fit=12'],
+  ['retours fragiles', CLEAN + 'const q=G.sq;q[8].fr=1;q[8].rk=.126;q[9].fr=3;q[9].rk=.3;q[9].fit=60;q[10].fr=2;q[10].rk=.05;q[10].inj=2;G.injN=0'],
+  ['retours fragiles sans fatigue', CLEAN + 'G.sq[8].fr=2;G.sq[8].rk=.2'],
+  // salaires du staff et prix du spécialiste selon la division (coefficient 1 en Ligue 3)
+  ['Ligue 2, un blessé', CLEAN + 'window.__div=G.div;G.div=1;G.med={doc:0,kine:2};G.sq[1].inj=3'], ['Ligue 1, un blessé', 'G.div=0;G.med={doc:2,kine:1}']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`infirmerie forcée (${nom})`, 'med');
+}
+await prep(CLEAN + 'G.div=window.__div;G.med={doc:1,kine:1};const q=G.sq;q[1].inj=4;q[2].inj=3;q[3].inj=5;q[3].spec=1;G.cash=1e8');
+await clearOv(); await page.click('[data-tab="med"]');
+// kinés (2e ligne du staff) : un niveau de plus, payé ; le médecin ne bouge pas
+let c0 = await page.evaluate(() => window.__G().cash);
+await page.click('main .panel:first-child .row:nth-child(3) button');
+if (await page.evaluate(c0 => { const G = window.__G(); return G.med.kine === 2 && G.med.doc === 1 && G.cash < c0; }, c0)) seen.add('clic-infirmerie-kinés'); else problems.push('Infirmerie : mauvais niveau amélioré');
+await check('après les kinés', 'med');
+// spécialiste pour le 2e blessé (q[2]) : lui seul, payé et sauvegardé
+const sid = await page.evaluate(() => window.__G().sq[2].id);
+c0 = await page.evaluate(() => window.__G().cash);
+const sp = await page.$$('main .panel:nth-child(2) .row button.ghost'); if (sp[1]) await sp[1].click();
+if (sp[1] && await page.evaluate(([sid, c0]) => { const G = window.__G(), sv = JSON.parse(window.__kv('tribune-slot-' + (+window.__kv('tribune-cur') || 1)));
+  return G.sq.find(p => p.id === sid).spec && !G.sq[1].spec && G.cash < c0 && sv.sq.find(p => p.id === sid).spec; }, [sid, c0])) seen.add('clic-infirmerie-spécialiste'); else problems.push('Infirmerie : spécialiste pour le mauvais joueur');
+await check('après le spécialiste', 'med');
+// nom d'un blessé : sa fiche
+const bn = await page.evaluate(() => document.querySelectorAll('main .panel:nth-child(2) .lnk')[2].textContent);
+await (await page.$$('main .panel:nth-child(2) .lnk'))[2].click();
+if (await page.evaluate(n => (document.querySelector('.ov')?.textContent || '').includes(n), bn)) seen.add('clic-infirmerie-fiche'); else problems.push('Infirmerie : la fiche ne s’ouvre pas');
+await clearOv();
+await prep('G.med=window.__md0.med;G.injN=window.__md0.injN;G.sq=window.__md0.sq');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -499,6 +539,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['chercher', 'engager', 'zone', 'renvoyer', 'écarter', 'négocier'].map(x => 'clic-recrutement-' + x),
   ...['jeunes', 'vide', 'U11', 'U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'dernière-année', 'centre-0', 'centre-1', 'centre-2', 'centre-3', 'pleine', 'GB', 'DEF', 'MIL', 'ATT'].map(x => 'académie:' + x),
   'clic-académie-contrat', 'clic-académie-libérer',
+  ...['blessés', 'aucun-blessé', 'spécialiste-possible', 'vu-spécialiste', 'une-semaine', 'blessure-sans-nom', 'fatigués', 'frais', 'fragile-un-match', 'fragile-matchs', 'niveau-max', 'niveau-1', 'sans-compteur'].map(x => 'infirmerie:' + x),
+  'forcé-retours fragiles sans fatigue', 'forcé-Ligue 1, un blessé', 'clic-infirmerie-kinés', 'clic-infirmerie-spécialiste', 'clic-infirmerie-fiche',
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];

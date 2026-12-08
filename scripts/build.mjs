@@ -14,7 +14,7 @@ export const ORDER = ['bridge.js', 'visuals.js', 'ui.js'];
 export async function build({ expose = false } = {}) {
   // Les données d'abord : core.js et la suite utilisent DIV, FS, STYL…
   const js = dataPrelude() + bundle() + await svelteBundle() + ORDER.map(f => read(f) + '\n').join('');
-  const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};window.__kv=k=>kvGet(k);window.__setup=()=>setup;window.__render=()=>render();window.__legacy={flt:k=>{flt=k},bureau:()=>bureau(),finances:()=>finances(),club:()=>club(),mercato:()=>mercato(),stade:()=>stade(),sponsors:()=>sponsors(),tactique:()=>tactique(),identite:()=>identite(),recherche:()=>recherche(),scout:()=>scout(),acad:()=>acad(),srch:o=>Object.assign(srch,o),cmp:a=>{cmp=a},cmpN:()=>cmp.length,mflt:k=>{mflt=k},tab:t=>{tab=t}};\n' : '';
+  const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};window.__kv=k=>kvGet(k);window.__setup=()=>setup;window.__render=()=>render();window.__legacy={flt:k=>{flt=k},bureau:()=>bureau(),finances:()=>finances(),club:()=>club(),mercato:()=>mercato(),stade:()=>stade(),sponsors:()=>sponsors(),tactique:()=>tactique(),identite:()=>identite(),recherche:()=>recherche(),scout:()=>scout(),acad:()=>acad(),med:()=>med(),srch:o=>Object.assign(srch,o),cmp:a=>{cmp=a},cmpN:()=>cmp.length,mflt:k=>{mflt=k},tab:t=>{tab=t}};\n' : '';
   const html = read('head.html') + read('extra.css') + '<script>\n{\n' + js + hook + '}\n</script>\n</body>\n</html>\n';
   new Function(js); // vérification de syntaxe : lève une erreur si un fichier est cassé
   return html;
