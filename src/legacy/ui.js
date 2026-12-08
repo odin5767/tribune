@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement','clubs'];
+const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement','clubs','monde'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);

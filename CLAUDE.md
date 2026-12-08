@@ -64,7 +64,7 @@ supporters, actionnaires, DNCG.
   création) ; sinon le cadre, dont les morceaux encore en HTML viennent de `shell()` dans ui.js (en-tête, menu, jauges,
   onglet, classement, fenêtres ; recréés entièrement à chaque `render()`, comme l'ancien `innerHTML`). Un onglet passé en
   Svelte est listé dans `SVT` (ui.js) : `shell()` laisse sa place vide et App.svelte y met le composant (`Bureau.svelte`,
-  `Finances.svelte`, `Effectif.svelte` pour l'onglet `club`, `Mercato.svelte`, `Stade.svelte`, `Sponsors.svelte`, `Tactique.svelte`, `Identite.svelte`, `Recherche.svelte`, `Recrutement.svelte` pour l'onglet `scout`, `Academie.svelte` pour l'onglet `acad`, `Infirmerie.svelte` pour l'onglet `med`, `Competitions.svelte` pour l'onglet `classement`, `Clubs.svelte`).
+  `Finances.svelte`, `Effectif.svelte` pour l'onglet `club`, `Mercato.svelte`, `Stade.svelte`, `Sponsors.svelte`, `Tactique.svelte`, `Identite.svelte`, `Recherche.svelte`, `Recrutement.svelte` pour l'onglet `scout`, `Academie.svelte` pour l'onglet `acad`, `Infirmerie.svelte` pour l'onglet `med`, `Competitions.svelte` pour l'onglet `classement`, `Clubs.svelte`, `Actualite.svelte` pour l'onglet `monde`).
   Pour passer un onglet : garder l'ancienne fonction comme référence, écrire le composant, un test qui compare leurs HTML
   au fil d'une saison (l'ajouter à `TABS` dans `tests/onglets.mjs`, avec ses situations à couvrir et ses boutons), fausser
   le composant pour vérifier que le test le voit, puis retirer l'ancienne fonction quand l'écran est validé. `render()` appelle `SV.draw` : `ui.ver` augmente (`state.svelte.js`) et l'affichage est redessiné tout de

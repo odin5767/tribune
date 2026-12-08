@@ -54,6 +54,7 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'monde') return { diff, seen: [G.news.length ? 'nouvelles' : 'sans-nouvelle', G.news.length > 25 && 'plus-de-25', 'div-' + G.div].filter(Boolean).map(x => 'actualité:' + x) };
   if (tab === 'clubs') { const txt = main.textContent;
     return { diff, seen: [txt.includes(' · rival') ? 'rival' : 'sans-rival', main.querySelectorAll('.cards').length === 3 && 'trois-divisions'].filter(Boolean).map(x => 'clubs:' + x) }; }
   if (tab === 'classement') { const txt = main.textContent, rk = (G.sea && G.sea.rk) || [], lt = window.__legacy.ltabV() ?? G.div, T = [...main.querySelectorAll('main .panel:nth-child(2) tbody tr')];
@@ -111,7 +112,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -570,6 +571,16 @@ const kn = await page.evaluate(() => document.querySelectorAll('main .cards')[2]
 await page.evaluate(() => document.querySelectorAll('main .cards')[2].children[2].click());
 if (await page.evaluate(n => document.querySelector('.ov .modal')?.getAttribute('aria-label') === n, kn)) seen.add('clic-clubs-fiche'); else problems.push('Clubs : la fiche du club ne s’ouvre pas');
 await clearOv(); await check('après la fiche du club', 'clubs');
+// Actualité : sans nouvelle, exactement 25 et plus de 25 nouvelles (les 25 premières), texte à échapper, budgets égaux,
+// une division de moins de 6 autres clubs n'existe pas : notre division en Ligue 1 puis en Ligue 2
+await clearOv();
+await prep('window.__mo0={news:G.news,div:G.div}');
+for (const [nom, code] of [['sans nouvelle', 'G.news=[]'], ['25 nouvelles', 'G.news=Array.from({length:25},(_,i)=>"Nouvelle "+i)'],
+  ['30 nouvelles, texte à échapper', 'G.news=Array.from({length:30},(_,i)=>"Transfert <b>"+i+"</b> & co")'],
+  ['budgets égaux', 'Object.values(G.clubs).filter(c=>c.div===G.div).slice(0,8).forEach(c=>{c.bud=4e6})'], ['Ligue 1', 'G.div=0'], ['Ligue 2', 'G.div=1'], ['Ligue 3', 'G.div=2']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`actualité forcée (${nom})`, 'monde');
+}
+await prep('G.news=window.__mo0.news;G.div=window.__mo0.div');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -594,6 +605,7 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['div-0', 'div-1', 'div-2', 'rang-0', 'rang-1', 'rang-n', 'play-offs', 'coupe-vide', 'coupe-qualifié', 'coupe-éliminé', 'europe-en-course', 'europe-terminée', 'trophées', 'titre-1', 'titres', 'coupe-1', 'coupes',
     'buteur', 'saison-sans-buteur', 'première-saison', 'rival', 'niveau-tiret', 'club-sorti'].map(x => 'compétitions:' + x), 'clic-compétitions-0', 'clic-compétitions-2', 'forcé-play-offs sans résultat',
   'clubs:rival', 'clubs:sans-rival', 'clubs:trois-divisions', 'forcé-niveaux égaux', 'clic-clubs-fiche',
+  ...['nouvelles', 'sans-nouvelle', 'plus-de-25', 'div-0', 'div-1', 'div-2'].map(x => 'actualité:' + x), 'forcé-budgets égaux',
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];

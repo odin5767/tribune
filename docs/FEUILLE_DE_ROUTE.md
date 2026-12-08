@@ -74,7 +74,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Infirmerie (`src/ui/Infirmerie.svelte` : staff médical, blessés, spécialiste, fatigue et rechutes), même test
   - [x] Compétitions (`src/ui/Competitions.svelte` : rang, classements des trois divisions, play-offs, coupes, Europe, palmarès), même test
   - [x] Clubs (`src/ui/Clubs.svelte` : clubs des trois divisions, fiche d'un club), même test
-  - [ ] Les autres écrans, un par un (Actualité, Personnages…), puis le cadre (en-tête, menu, jauges)
+  - [x] Actualité (`src/ui/Actualite.svelte` : nouvelles des transferts, plus gros budgets), même test
+  - [ ] Les autres écrans, un par un (Personnages, Histoire, Sauvegardes), puis le cadre, puis le cadre (en-tête, menu, jauges)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la
