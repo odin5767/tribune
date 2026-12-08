@@ -12,7 +12,7 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
-const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement'];
+const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement','clubs'];
 // Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
@@ -324,7 +324,7 @@ document.addEventListener('click',e=>{
  if(ds.hon){A.rendreHommage(+ds.hon);act();return}
  if(b.id==='celebok'){A.fermerCelebration();act();return}
  if(ds.sheet){UIA.openSheet(ds.sheet,ds.scid||null);return}
- if(ds.club){clubSheet=ds.club;render();return}if(b.id==='clubclose'){clubSheet=null;render();return}
+ if(ds.club){UIA.openClub(ds.club);return}if(b.id==='clubclose'){clubSheet=null;render();return}
  if(ds.sp){const [k,id]=ds.sp.split('|');UIA.signerSponsor(k,id);return}
  if(ds.spc){UIA.mettreEnConcurrence(ds.spc);return}
  if(b.id==='cmpclose'){cmpOpen=false;render();return}
@@ -401,6 +401,8 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  ameliorerMedical:k=>{A.ameliorerMedical(k);act()},envoyerSpecialiste:id=>{A.envoyerSpecialiste(id);act()},
  // Compétitions : division du classement affiché
  setLtab:d=>{ltab=d;render()},
+ // Clubs : fiche d'un club
+ openClub:id=>{clubSheet=id;render()},
  toggleCmp:(cid,id)=>{const i=cmp.findIndex(c=>c.id===id);if(i>=0)cmp.splice(i,1);else{cmp.push({cid,id});if(cmp.length>2)cmp.shift()}render()},openCmp:()=>{cmpOpen=true;render()},clearCmp:()=>{cmp=[];render()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},

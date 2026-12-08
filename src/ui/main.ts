@@ -38,7 +38,7 @@ export interface Ctx {
   negocierRapport(i: number): void; retirerRapport(i: number): void;
   signerJeune(id: string): void; libererJeune(id: string): void;
   ameliorerMedical(k: string): void; envoyerSpecialiste(id: string): void;
-  setLtab(d: number): void;
+  setLtab(d: number): void; openClub(id: string): void;
   /** Aides de l'ancien code pour l'Effectif (joueurs, onze, entraîneurs) et filtre affiché (flt) */
   H: Record<string, any>;
   /** Calculs économiques de la partie (bridge.js) et taux de charges patronales */

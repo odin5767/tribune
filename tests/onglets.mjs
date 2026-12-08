@@ -54,6 +54,8 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'clubs') { const txt = main.textContent;
+    return { diff, seen: [txt.includes(' · rival') ? 'rival' : 'sans-rival', main.querySelectorAll('.cards').length === 3 && 'trois-divisions'].filter(Boolean).map(x => 'clubs:' + x) }; }
   if (tab === 'classement') { const txt = main.textContent, rk = (G.sea && G.sea.rk) || [], lt = window.__legacy.ltabV() ?? G.div, T = [...main.querySelectorAll('main .panel:nth-child(2) tbody tr')];
     return { diff, seen: ['div-' + lt, 'rang-' + (rk.length > 1 ? 'n' : rk.length), G.po && G.po.res.length && 'play-offs', txt.includes('Entrée en lice') && 'coupe-vide', / qualifié/.test(txt) && 'coupe-qualifié', / éliminé(?! ou)/.test(txt) && 'coupe-éliminé',
       G.eu && (G.eu.alive ? 'europe-en-course' : 'europe-terminée'), (G.troph || []).length && 'trophées', G.titles === 1 && 'titre-1', G.titles > 1 && 'titres', G.cups === 1 && 'coupe-1', G.cups > 1 && 'coupes',
@@ -109,7 +111,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -554,6 +556,20 @@ for (const d of [0, 2]) {
   if (ok) seen.add('clic-compétitions-' + d); else problems.push(`Compétitions : division ${d} non affichée`);
   await check(`après le choix de la division ${d}`, 'classement');
 }
+// Clubs : sans rival, niveaux égaux (ordre gardé), niveaux et budgets arrondis ; puis une fiche de club ouverte depuis l'onglet
+await clearOv();
+await prep('window.__kl0={rival:G.rival,s:Object.fromEntries(Object.values(G.clubs).map(c=>[c.id,c.s]))}');
+for (const [nom, code] of [['sans rival', 'G.rival=null'],
+  ['niveaux égaux', 'G.L[0].filter(x=>x!=="ME").slice(0,6).forEach((id,i)=>{G.clubs[id].s=70.5});G.L[2].filter(x=>x!=="ME").slice(2,5).forEach(id=>{G.clubs[id].s=55.49;G.clubs[id].bud=1234567})']]) {
+  await prep(code); seen.add('forcé-' + nom); await check(`clubs forcés (${nom})`, 'clubs');
+}
+await prep('G.rival=window.__kl0.rival;for(const id in window.__kl0.s)if(G.clubs[id])G.clubs[id].s=window.__kl0.s[id]');
+await clearOv(); await page.click('[data-tab="clubs"]');
+// le 3e club de Ligue 1 (troisième rangée de cartes) : sa fiche s'ouvre
+const kn = await page.evaluate(() => document.querySelectorAll('main .cards')[2].children[2].querySelector('b').textContent);
+await page.evaluate(() => document.querySelectorAll('main .cards')[2].children[2].click());
+if (await page.evaluate(n => document.querySelector('.ov .modal')?.getAttribute('aria-label') === n, kn)) seen.add('clic-clubs-fiche'); else problems.push('Clubs : la fiche du club ne s’ouvre pas');
+await clearOv(); await check('après la fiche du club', 'clubs');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -577,6 +593,7 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   'forcé-retours fragiles sans fatigue', 'forcé-Ligue 1, un blessé', 'clic-infirmerie-kinés', 'clic-infirmerie-spécialiste', 'clic-infirmerie-fiche',
   ...['div-0', 'div-1', 'div-2', 'rang-0', 'rang-1', 'rang-n', 'play-offs', 'coupe-vide', 'coupe-qualifié', 'coupe-éliminé', 'europe-en-course', 'europe-terminée', 'trophées', 'titre-1', 'titres', 'coupe-1', 'coupes',
     'buteur', 'saison-sans-buteur', 'première-saison', 'rival', 'niveau-tiret', 'club-sorti'].map(x => 'compétitions:' + x), 'clic-compétitions-0', 'clic-compétitions-2', 'forcé-play-offs sans résultat',
+  'clubs:rival', 'clubs:sans-rival', 'clubs:trois-divisions', 'forcé-niveaux égaux', 'clic-clubs-fiche',
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
