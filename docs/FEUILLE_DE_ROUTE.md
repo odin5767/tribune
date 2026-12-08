@@ -68,7 +68,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Sponsors (`src/ui/Sponsors.svelte` : maillot, contrats, partenaires locaux, offres, concurrence), même test
   - [x] Tactique (`src/ui/Tactique.svelte` : système, style, adéquation, terrain, remplaçants), même test
   - [x] Identité (`src/ui/Identite.svelte` : blason, maillot, couleurs, devise), même test
-  - [ ] Les autres écrans, un par un (Recherche, Recrutement…), puis le cadre (en-tête, menu, jauges)
+  - [x] Recherche (`src/ui/Recherche.svelte` : filtres, tri, pages, comparaison, négociation), même test
+  - [ ] Les autres écrans, un par un (Recrutement, Académie…), puis le cadre (en-tête, menu, jauges)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la

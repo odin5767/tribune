@@ -32,10 +32,13 @@ const compare = tab => page.evaluate(tab => {
         if (c.nodeType === 3) { out.push('#' + c.textContent); continue; }
         if (c.nodeType !== 1) continue;
         const at = [...c.attributes].filter(a => !(a.name === 'class' && !a.value) && a.name !== 'checked' && a.name !== 'disabled' && !(a.name === 'value' && c.tagName === 'INPUT')
-          && !(a.name.startsWith('data-') && c.tagName === 'BUTTON') && a.name !== 'data-l').map(a => a.name === 'style' ? `style=${c.style.cssText}` : `${a.name}=${a.value}`).sort();
+          && !(a.name.startsWith('data-') && c.tagName === 'BUTTON') && a.name !== 'data-l' && !(a.name === 'selected' && c.tagName === 'OPTION')).map(a => a.name === 'style' ? `style=${c.style.cssText}` : `${a.name}=${a.value}`).sort();
         // style : tel que le lit le navigateur (« color:red » et « color: red; » sont le même style)
         if (c.tagName === 'INPUT') at.push('checked:' + c.checked, 'value:' + c.value);
         if (c.tagName === 'BUTTON') at.push('disabled:' + c.disabled);
+        // liste déroulante : l'option choisie (attribut « selected » de l'ancien HTML, propriété pour Svelte)
+        if (c.tagName === 'OPTION') at.push('selected:' + c.selected);
+        if (c.tagName === 'SELECT') at.push('value:' + c.value);
         out.push(`<${c.tagName} ${at.join(' ')}>`); walk(c); out.push(`</${c.tagName}>`);
       }
     };
@@ -51,6 +54,11 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'recherche') { const txt = main.textContent, f = window.__legacy.srch({}), rows = [...main.querySelectorAll('tbody tr')];
+    return { diff, seen: [txt.includes('Mercato fermé') ? 'fermé' : 'ouvert', rows.length ? 'joueurs' : 'aucun', rows.length === 40 && 'page-pleine', main.querySelector('#pgn') && 'page-suivante', main.querySelector('#pgp') && 'page-précédente',
+      'tri-' + f.sort + (f.dir < 0 ? '-desc' : '-asc'), 'poste-' + f.pos, f.div !== 'all' && 'div-' + f.div, f.fin && 'fin-contrat', f.nat && 'nationalité', f.pmax && 'valeur-max', (f.amin > 16 || f.amax < 40) && 'âge', f.rmin && 'note-min',
+      main.querySelector('#cmpgo') && 'comparer-' + window.__legacy.cmpN(), rows.some(r => r.children[5].textContent === 'libre') && 'libre', txt.includes('(étranger)') && 'étranger',
+      txt.includes('✓ Comparé') && 'comparé', main.querySelector('td button[disabled]') && 'négocier-désactivé', main.querySelector('td button:not([disabled]):not(.lnk):not(.ghost)') && 'négocier-actif'].filter(Boolean).map(x => 'recherche:' + x) }; }
   if (tab === 'identite') { const on = main.querySelectorAll('button.on');
     return { diff, seen: [G.club.motto ? 'devise' : 'sans-devise', G.spons?.c?.maillot ? 'sponsor-maillot' : 'maillot-nu', main.querySelector('.sw button.on') ? 'couleurs-liste' : 'couleurs-hors-liste',
       ...['sh', 'pat', 'sym', 'jp'].map((k, j) => k + '-' + [...main.querySelectorAll('.chips')][j].querySelectorAll('button').length + '-' + [...[...main.querySelectorAll('.chips')][j].querySelectorAll('button')].findIndex(b => b.className === 'on')), on.length >= 4 && 'puces'].filter(Boolean).map(x => 'identite:' + x) }; }
@@ -84,7 +92,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -311,6 +319,89 @@ await check('après les couleurs', 'identite');
 await page.fill('#motto', 'Jamais sans nos couleurs'); await page.press('#motto', 'Tab');
 if (await page.evaluate(() => window.__G().club.motto === 'Jamais sans nos couleurs' && document.querySelector('header').textContent.includes('« Jamais sans nos couleurs »'))) seen.add('clic-identité-devise'); else problems.push('Identité : la devise n’est pas retenue');
 await check('après la devise', 'identite');
+// Recherche : chaque filtre, chaque tri dans les deux sens, pages, comparaison (1 puis 2 joueurs), mercato ouvert ou fermé,
+// effectif plein ; puis les gestes dans l'onglet Svelte (listes, champs, case, en-têtes, pages, comparer, fiche, négocier)
+await clearOv();
+const SR0 = { pos: 'all', amin: 16, amax: 40, rmin: 0, pmax: 0, fin: false, nat: '', div: 'all', sort: 'r', dir: -1, page: 0 };
+const srch = (o, where) => page.evaluate(([o, base]) => { window.__legacy.srch({ ...base, ...o }); window.__render(); }, [o, SR0]).then(() => check(where, 'recherche'));
+const ROLES = Object.keys(FOOT.ROLES);
+for (const pos of ['G', 'D', 'M', 'A', ...ROLES]) await srch({ pos }, `recherche (poste ${pos})`);
+for (const div of ['2', '1', '0', '-1', '-2']) await srch({ div }, `recherche (championnat ${div})`);
+for (const pmax of [1e5, 3e5, 1e6, 3e6, 1e7, 3e7]) await srch({ pmax }, `recherche (valeur max ${pmax})`);
+for (const [nom, o] of [['fin de contrat', { fin: true }], ['nationalité', { nat: 'FRA' }], ['nationalité introuvable', { nat: 'zzz' }], ['âges', { amin: 21, amax: 24 }],
+  ['âges impossibles', { amin: 30, amax: 20 }], ['note min', { rmin: 70 }], ['libres, valeur max', { div: '-1', pmax: 1e5 }], ['page 2', { page: 1 }], ['dernière page', { page: 9999 }]]) await srch(o, `recherche (${nom})`);
+// la vraie dernière page (incomplète) : son numéro lu dans l'ancien écran
+const last = await page.evaluate(base => { window.__legacy.srch(base); return +window.__legacy.recherche().match(/Page \d+ \/ (\d+)/)[1] - 1; }, SR0);
+await srch({ page: last }, 'recherche (vraie dernière page)');
+for (const sort of ['r', 'age', 'pe', 'val', 'w', 'ct']) for (const dir of [-1, 1]) await srch({ sort, dir }, `recherche (tri ${sort} ${dir})`);
+// un nombre de joueurs multiple de 40 (note min et âge max cherchés) : la dernière page est pleine, sans « Page suivante »
+const exact = await page.evaluate(base => {
+  for (let amax = 40; amax >= 17; amax--) for (let rmin = 40; rmin < 90; rmin++) {
+    window.__legacy.srch({ ...base, amax, rmin });
+    const n = +window.__legacy.recherche().match(/([\d\s  ]+) joueurs trouvés/)[1].replace(/\D/g, '');
+    if (n && n % 40 === 0) return { amax, rmin, page: n / 40 - 1 };
+  }
+  return null;
+}, SR0);
+if (exact) { seen.add('recherche-multiple-de-40'); await srch(exact, 'recherche (dernière page pleine)'); }
+// comparaison : un joueur coché, puis deux (le second d'un autre club)
+const pick = await page.evaluate(() => [...window.__legacy.recherche().matchAll(/data-cmp="([^"]+)"/g)].slice(0, 2).map(m => m[1].split('|')));
+await page.evaluate(p => { window.__legacy.cmp([{ cid: p[0][0], id: p[0][1] }]); }, pick); await srch({}, 'recherche (un joueur à comparer)');
+await page.evaluate(p => { window.__legacy.cmp(p.map(([cid, id]) => ({ cid, id }))); }, pick); await srch({}, 'recherche (deux joueurs à comparer)');
+await page.evaluate(() => window.__legacy.cmp([]));
+for (const [nom, code] of [['mercato ouvert', openWin], ['mercato ouvert, effectif plein', 'window.__sq3=[...G.sq];while(G.sq.length<32)G.sq.push({...G.sq[0],id:"plein"+G.sq.length})'],
+  ['mercato ouvert, effectif à 31', 'G.sq=G.sq.slice(0,31)']]) {
+  await prep(code); seen.add('forcé-' + nom); await srch({}, `recherche forcée (${nom})`);
+}
+await prep('G.sq=window.__sq3');
+await page.evaluate(() => window.__legacy.srch({ page: 2 }));
+await clearOv(); await page.click('[data-tab="recherche"]');
+const SRV = () => page.evaluate(() => ({ ...window.__legacy.srch({}) }));
+for (const [nom, act, ok] of [
+  ['poste', () => page.selectOption('#f_pos', 'MC'), f => f.pos === 'MC' && f.page === 0],
+  ['âge min', async () => { await page.fill('#f_amin', '20'); await page.press('#f_amin', 'Tab'); }, f => f.amin === 20],
+  ['âge max', async () => { await page.fill('#f_amax', '33'); await page.press('#f_amax', 'Tab'); }, f => f.amax === 33],
+  ['note min', async () => { await page.fill('#f_rmin', '50'); await page.press('#f_rmin', 'Tab'); }, f => f.rmin === 50],
+  ['valeur max', () => page.selectOption('#f_pmax', '10000000'), f => f.pmax === 1e7],
+  ['championnat', () => page.selectOption('#f_div', '-1'), f => f.div === '-1'],
+  ['nationalité', async () => { await page.fill('#f_nat', 'a'); await page.press('#f_nat', 'Tab'); }, f => f.nat === 'a'],
+  ['fin de contrat', () => page.check('#f_fin'), f => f.fin === true]]) {
+  await act();
+  const f = await SRV();
+  if (ok(f)) seen.add('clic-recherche-' + nom); else problems.push(`Recherche : filtre ${nom} non retenu (${JSON.stringify(f)})`);
+  await check(`après le filtre ${nom}`, 'recherche');
+}
+await page.evaluate(() => window.__legacy.srch({ pos: 'all', amin: 16, amax: 40, rmin: 0, pmax: 0, fin: false, nat: '', div: 'all' })); await page.evaluate(() => window.__render());
+// en-tête « Âge » (3e colonne) : tri décroissant, puis croissant au second clic ; les pages
+await page.click('main thead th:nth-child(3) button');
+if ((await SRV()).sort === 'age' && (await SRV()).dir === -1) seen.add('clic-recherche-tri'); else problems.push('Recherche : tri par âge non retenu');
+await page.click('main thead th:nth-child(3) button');
+if ((await SRV()).dir === 1) seen.add('clic-recherche-tri-inverse'); else problems.push('Recherche : tri inversé non retenu');
+await check('après le tri', 'recherche');
+await page.click('#pgn'); if ((await SRV()).page === 1) seen.add('clic-recherche-page-suivante'); else problems.push('Recherche : page suivante');
+await check('après page suivante', 'recherche');
+await page.click('#pgp'); if ((await SRV()).page === 0) seen.add('clic-recherche-page-précédente'); else problems.push('Recherche : page précédente');
+// comparer : les 2e, 3e puis 4e joueurs (le premier coché sort), la fenêtre de comparaison montre les deux derniers ; puis vider
+const names = await page.evaluate(() => [...document.querySelectorAll('main tbody tr')].slice(2, 4).map(r => r.querySelector('.lnk').textContent));
+for (const k of [2, 3]) await page.click(`main tbody tr:nth-child(${k}) td:last-child button.ghost`);
+await check('après deux joueurs cochés', 'recherche');
+await page.click('main tbody tr:nth-child(4) td:last-child button.ghost');
+await check('après un troisième joueur coché', 'recherche');
+await page.click('#cmpgo');
+if (await page.evaluate(n => { const t = document.querySelector('.ov')?.textContent || ''; return n.every(x => t.includes(x)); }, names)) seen.add('clic-recherche-comparer'); else problems.push('Recherche : la comparaison ne montre pas les deux joueurs');
+await clearOv(); await page.click('[data-tab="recherche"]');
+await page.click('main tbody tr:nth-child(4) td:last-child button.ghost');
+if (await page.evaluate(() => window.__legacy.cmpN() === 1)) seen.add('clic-recherche-décocher'); else problems.push('Recherche : décocher un joueur');
+await page.click('#cmpclr'); if (await page.evaluate(() => window.__legacy.cmpN() === 0 && !document.querySelector('#cmpgo'))) seen.add('clic-recherche-vider'); else problems.push('Recherche : vider la comparaison');
+await check('après vider', 'recherche');
+const nm = await page.evaluate(() => document.querySelector('main tbody tr:nth-child(4) .lnk').textContent);
+await page.click('main tbody tr:nth-child(4) .lnk');
+if (await page.evaluate(n => (document.querySelector('.ov')?.textContent || '').includes(n), nm)) seen.add('clic-recherche-fiche'); else problems.push('Recherche : la fiche ne s’ouvre pas');
+await clearOv(); await page.click('[data-tab="recherche"]');
+const ng = await page.evaluateHandle(() => [...document.querySelectorAll('main tbody td:last-child button:not(.ghost)')].find(b => !b.disabled) || null);
+if (ng.asElement()) { const who = await ng.asElement().evaluate(b => b.closest('tr').querySelector('.lnk').textContent); await ng.asElement().click();
+  if (await page.evaluate(n => /Négociation/.test(document.querySelector('.ov')?.textContent || '') && document.querySelector('.ov').textContent.includes(n), who)) seen.add('clic-recherche-négocier'); else problems.push('Recherche : Négocier n’ouvre pas la bonne négociation'); }
+await clearOv(); await check('après négociation', 'recherche');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -322,6 +413,10 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['grand-tacticien', 'tacticien', 'fidèle', 'style-ok', 'style-ko', 'style-moyen', 'convient', 'prête-mal', 'trous', 'vide', 'sans-remplaçant', 'remplaçant-blessé', 'remplaçant-suspendu',
     ...Object.keys(JSON.parse(readFileSync('data/football.json', 'utf8')).FS).map(f => 'f-' + f)].map(x => 'tactique:' + x), 'clic-tactique-terrain', 'clic-tactique-remplaçant', 'tactique-tac-57', 'tactique-tac-58', 'tactique-tac-71', 'tactique-tac-72', 'tactique-seuil-ok', 'tactique-seuil-ko',
   ...['devise', 'sans-devise', 'sponsor-maillot', 'maillot-nu', 'couleurs-liste', 'couleurs-hors-liste', 'puces'].map(x => 'identite:' + x), 'clic-identité-motif', 'clic-identité-couleurs', 'clic-identité-devise',
+  ...['fermé', 'ouvert', 'joueurs', 'aucun', 'page-pleine', 'page-suivante', 'page-précédente', ...['r', 'age', 'pe', 'val', 'w', 'ct'].flatMap(k => ['tri-' + k + '-desc', 'tri-' + k + '-asc']),
+    ...['all', 'G', 'D', 'M', 'A', ...Object.keys(JSON.parse(readFileSync('data/football.json', 'utf8')).ROLES)].map(k => 'poste-' + k), ...['2', '1', '0', '-1', '-2'].map(d => 'div-' + d),
+    'fin-contrat', 'nationalité', 'valeur-max', 'âge', 'note-min', 'comparer-1', 'comparer-2', 'libre', 'étranger', 'comparé', 'négocier-désactivé', 'négocier-actif'].map(x => 'recherche:' + x),
+  'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
 for (const s of need) if (!seen.has(s)) problems.push(`situation jamais vue : ${s}`);

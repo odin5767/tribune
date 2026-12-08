@@ -32,6 +32,8 @@ export interface Ctx {
   lancerChantier(k: string): void; agrandirTribune(st: string): void; couvrirTribune(st: string): void; racheterStade(): void;
   signerSponsor(k: string, id: string): void; mettreEnConcurrence(k: string): void;
   choisirBlason(k: string, v: number): void; choisirCouleurs(i: number): void; changerDevise(t: string): void;
+  setSrch(k: string, v: string | number | boolean): void; sortBy(k: string): void; pageBy(d: number): void;
+  toggleCmp(cid: string, id: string): void; openCmp(): void; clearCmp(): void;
   /** Aides de l'ancien code pour l'Effectif (joueurs, onze, entraîneurs) et filtre affiché (flt) */
   H: Record<string, any>;
   /** Calculs économiques de la partie (bridge.js) et taux de charges patronales */
