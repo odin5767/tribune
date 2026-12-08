@@ -77,4 +77,7 @@ describe('Cohérence de data/*.json (protège les modifications à la main)', ()
     for (const k of ['FN', 'LN', 'TOWNS', 'EUC']) expect(all[k].length, k).toBeGreaterThanOrEqual(20);
     for (const k of ['TOWNS', 'EUC', 'FN', 'LN']) expect(new Set(all[k]).size, k).toBe(all[k].length);
   });
+  it('personnages : rôle et description en texte simple (affichés sans HTML par Personnages.svelte)', () => {
+    for (const [k, d] of Object.entries(all.NPCD) as [string, any][]) for (const x of [d.r, d.d]) expect(x, k).not.toMatch(/[<>&]/);
+  });
 });

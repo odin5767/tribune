@@ -54,6 +54,9 @@ const compare = tab => page.evaluate(tab => {
   let diff = '';
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const G = window.__G();
+  if (tab === 'perso') { const tags = [...main.querySelectorAll('.npc .tag')].map(t => t.className), mem = [...main.querySelectorAll('.mem li')];
+    return { diff, seen: [tags.some(c => c.includes('t-xi')) && 'allié', tags.some(c => c.includes('t-inj')) && 'ennemi', tags.some(c => c === 'tag ') && 'neutre', mem.length && 'souvenirs',
+      main.textContent.includes('Pas encore d’histoire') && 'sans-souvenir', mem.some(l => l.className === 'hi') && 'souvenir-positif', mem.some(l => l.className === 'lo') && 'souvenir-négatif'].filter(Boolean).map(x => 'personnages:' + x) }; }
   if (tab === 'monde') return { diff, seen: [G.news.length ? 'nouvelles' : 'sans-nouvelle', G.news.length > 25 && 'plus-de-25', 'div-' + G.div].filter(Boolean).map(x => 'actualité:' + x) };
   if (tab === 'clubs') { const txt = main.textContent;
     return { diff, seen: [txt.includes(' · rival') ? 'rival' : 'sans-rival', main.querySelectorAll('.cards').length === 3 && 'trois-divisions'].filter(Boolean).map(x => 'clubs:' + x) }; }
@@ -112,7 +115,7 @@ const compare = tab => page.evaluate(tab => {
   return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
-const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde'];
+const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde', 'perso'];
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
 
 const problems = [], seen = new Set();
@@ -581,6 +584,20 @@ for (const [nom, code] of [['sans nouvelle', 'G.news=[]'], ['25 nouvelles', 'G.n
   await prep(code); seen.add('forcé-' + nom); await check(`actualité forcée (${nom})`, 'monde');
 }
 await prep('G.news=window.__mo0.news;G.div=window.__mo0.div');
+// Personnages : relations aux seuils (24,9 / 25 / 69,9 / 70, extrêmes), arrondi, souvenirs (aucun, 1, plus de 4, positifs et
+// négatifs, texte à échapper), sans rival désigné
+await clearOv();
+await prep('window.__np0=JSON.parse(JSON.stringify(G.npc));window.__np0r=G.rival');
+const NPK = Object.keys(JSON.parse(readFileSync('data/club.json', 'utf8')).NPCD);
+for (const [nom, rels] of [['seuils bas', [24.9, 25, 0, 100, 69.9, 70]], ['seuils hauts', [70, 69.9, 25, 24.9, 50.5, 49.5]]]) {
+  await prep('const r=' + JSON.stringify(rels) + ';' + JSON.stringify(NPK) + '.forEach((k,i)=>{G.npc[k].rel=r[i]})'); seen.add('forcé-personnages-' + nom); await check(`personnages forcés (${nom})`, 'perso');
+}
+await prep(JSON.stringify(NPK) + '.forEach((k,i)=>{G.npc[k].mem=Array.from({length:i},(_,j)=>({y:2026+j,d:j%2?-3:2,txt:"Souvenir <i>"+j+"</i> & cie"}))});G.npc[NPK0].mem=[{y:2027,d:0,txt:"Neutre"}]'.replace('NPK0', JSON.stringify(NPK[0])));
+seen.add('forcé-personnages-souvenirs'); await check('personnages forcés (souvenirs)', 'perso');
+// portrait selon l'âge (l'ultra a 28 ans, les autres 52) : cheveux gris pour certains noms seulement, d'où plusieurs noms
+for (let i = 0; i < 6; i++) { await prep(`G.npc.ultra.n="Kop "+${i};G.npc.maire.n="Maire "+${i}`); await check(`personnages forcés (noms ${i})`, 'perso'); }
+await prep('G.rival=null'); seen.add('forcé-personnages-sans-rival'); await check('personnages forcés (sans rival)', 'perso');
+await prep('G.npc=window.__np0;G.rival=window.__np0r');
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -606,6 +623,7 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
     'buteur', 'saison-sans-buteur', 'première-saison', 'rival', 'niveau-tiret', 'club-sorti'].map(x => 'compétitions:' + x), 'clic-compétitions-0', 'clic-compétitions-2', 'forcé-play-offs sans résultat',
   'clubs:rival', 'clubs:sans-rival', 'clubs:trois-divisions', 'forcé-niveaux égaux', 'clic-clubs-fiche',
   ...['nouvelles', 'sans-nouvelle', 'plus-de-25', 'div-0', 'div-1', 'div-2'].map(x => 'actualité:' + x), 'forcé-budgets égaux',
+  ...['allié', 'ennemi', 'neutre', 'souvenirs', 'sans-souvenir', 'souvenir-positif', 'souvenir-négatif'].map(x => 'personnages:' + x), 'forcé-personnages-seuils bas', 'forcé-personnages-sans-rival',
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];
