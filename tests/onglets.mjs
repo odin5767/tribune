@@ -722,8 +722,9 @@ for (const [nom, code] of [
   await prep(code); seen.add('forcé-histoire-' + nom); await check(`histoire forcée (${nom})`, 'histoire');
 }
 await clearOv(); await page.click('[data-tab="histoire"]');
-// hommage à la 3e légende (Marc Buteur) : rendu, supporters en hausse, sauvegardé
-const sup0 = await page.evaluate(() => window.__G().supp);
+// hommage à la 3e légende (Marc Buteur) : rendu, supporters en hausse, sauvegardé (supporters ramenés à 60 : déjà au maximum, ils
+// ne pourraient pas monter)
+const sup0 = await page.evaluate(() => { window.__G().supp = 60; window.__render(); return 60; });
 const hb = await page.$$('main .cards .pc button'); if (hb[1]) await hb[1].click();
 if (hb[1] && await page.evaluate(s0 => { const G = window.__G(), sv = JSON.parse(window.__kv('tribune-slot-' + (+window.__kv('tribune-cur') || 1)));
   return G.legends[2].hon && !G.legends[1].hon && G.supp > s0 && sv.legends?.[2]?.hon; }, sup0)) seen.add('clic-histoire-hommage'); else problems.push('Histoire : hommage à la mauvaise légende');
@@ -965,8 +966,10 @@ try {
   for (const i of [0, 1, 2]) await click("G.modal={k:'obj'};G.aboStep=0", `[data-obj="${i}"]`, 'annoncerObjectif', i);
   for (const i of [0, 1, 2]) await click("G.modal={k:'obj'};G.aboStep=1", `[data-abo="${i}"]`, 'lancerAbonnements', i);
   await click("G.modal={k:'season',lines:[]};G.dncg={ban:1,cap:1e6};G.dncgApp=0;G.actio=60;G.cash=5e5", '#appeal', 'faireAppel');
-  // (en National 2, notre club ne joue plus en Ligue 3 : un club monté du National 2 prend sa place, comme après une vraie relégation)
-  await click("G.modal={k:'n2',lines:[]};G.n2=1;const c=JSON.parse(JSON.stringify(G.clubs[G.L[0].find(x=>x!=='ME')]));c.id='n2x';c.n='Promu de N2';c.sq.forEach((p,i)=>{p.id='n2x'+i});G.clubs.n2x=c;G.L[0][G.L[0].indexOf('ME')]='n2x'", '#n2go', 'saisonNationale2');
+  // (en National 2, notre club ne joue plus en Ligue 3 : un club monté du National 2 prend sa place, comme après une vraie relégation ;
+  // si la saison jouée nous a fait monter, notre club est d'abord ramené en Ligue 3, échangé avec un club de Ligue 3)
+  await click("const d0=G.L.findIndex(l=>l.includes('ME'));if(d0>0){const x=G.L[0].find(y=>y!=='ME');G.L[d0][G.L[d0].indexOf('ME')]=x;G.clubs[x].div=d0;G.L[0][G.L[0].indexOf(x)]='ME';G.div=0}"
+    + "G.modal={k:'n2',lines:[]};G.n2=1;const c=JSON.parse(JSON.stringify(G.clubs[G.L[0].find(x=>x!=='ME')]));c.id='n2x';c.n='Promu de N2';c.sq.forEach((p,i)=>{p.id='n2x'+i});G.clubs.n2x=c;G.L[0][G.L[0].indexOf('ME')]='n2x'", '#n2go', 'saisonNationale2');
   // « Passer à l'intersaison » : le vrai bilan d'une saison finie
   const fin = await page.evaluate(() => { const G = window.__G(); return G.cal.findIndex(e => e.t === 'END'); });
   await click(`G.ci=${fin};G.modal={k:'season',lines:[]}`, '#ok', 'nouvelleSaison');
