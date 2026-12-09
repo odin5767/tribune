@@ -41,6 +41,8 @@ supporters, actionnaires, DNCG.
     moyenne (8 × 50 saisons ≈ 25 s). Un monde simulé en parallèle est identique au même monde seul.
   - Une seule partie est bruitée (budget moyen de L1 : 85 à 150 M€ selon la graine) : pour comparer
     avant/après, toujours utiliser `--jobs 8` avec la même `--seed`.
+  - Avec `--jobs` 4 ou plus, le budget moyen des mondes doit rester dans les repères de réalisme ci-dessous (sinon échec) ;
+    la tendance des budgets (% par saison) est affichée pour information.
 - `npm run fingerprint -- 15 1,2,3` : empreinte exacte de l'état de la partie après 15 saisons pour
   chaque graine ; sert à prouver qu'une optimisation ne change rien au jeu. L'empreinte « canonique » (clés triées)
   est suivie de l'empreinte « brute » (ordre des champs compris). Avec `--ts`, la partie est jouée par le portage

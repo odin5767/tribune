@@ -130,5 +130,11 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [ ] Consignes à l'entraîneur avant les gros matchs (prudence, pressing, rotation)
 - [ ] Mercato de l'IA plus agressif : offres pour nos meilleurs joueurs, surenchères
 - [ ] Contrats détaillés : primes, clauses libératoires, intéressement
-- [ ] Budgets de Ligue 1 : légère inflation résiduelle à corriger (≈ +2 M€ par saison)
+- [x] Budgets de Ligue 1 : l'inflation de la version 0.5 (≈ +2 M€ par saison) n'existe plus (vérifié, jeu inchangé)
+  - mesuré sur 8 mondes × 100 saisons (graine 100) : la L1 monte de 123 à ≈ 135 M€ pendant les premières décennies (des
+    mondes partis bas rejoignent leur équilibre), puis plafonne ; sur les saisons 51 à 100, pentes de −0,7 à +1,1 M€ par
+    saison selon le monde, ≈ 0 en moyenne. Le rang structurel des clubs (`bt`, `aiRoll`) et leur budget sont bornés.
+  - le banc (`--jobs` 4 ou plus) vérifie maintenant que le budget moyen des mondes reste dans les repères (L3 3-7, L2 15-30,
+    L1 90-160 M€) et affiche la tendance de chaque division ; une dérive provoquée exprès (rang +0,01 par saison : L1 à
+    164 M€) le fait échouer
 - [ ] Historique et statistiques sur 50 saisons, palmarès des clubs IA

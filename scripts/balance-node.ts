@@ -52,6 +52,26 @@ if (JOBS === 1) {
     ...keys.map(k => [k, +(all.reduce((a, r) => a + r[k], 0) / all.length).toFixed(1)])]);
   console.log(`\n${JOBS} mondes × ${SEASONS} saisons en ${wall.toFixed(1)} s (graines ${seeds[0]} à ${seeds[seeds.length - 1]} ; rejouer un monde : --seed N)\n`);
   console.table(rows);
+  // Budgets moyens (moyenne des mondes) dans les repères de réalisme de CLAUDE.md, plus serrés que les bornes de chaque monde
+  // (balance-report.mjs) : un monde seul est trop bruité (L1 : 110 à 145 M€ selon la graine), la moyenne de 4 mondes ou plus
+  // ne l'est pas. Une dérive des budgets (inflation) ne peut pas grimper sans fin, car le rang des clubs (`bt`, aiRoll) et
+  // leur budget sont bornés : elle se voit comme un niveau trop haut. Ex. : un rang qui monte de 0,01 par saison mène la L1 à
+  // 164 M€ ; le banc échoue.
+  const REEL = [[3, 7], [15, 30], [90, 160]];
+  if (JOBS >= 4) names.forEach((d, i) => { const b = rows['moyenne'][`${d} budgetM`], [lo, hi] = REEL[i];
+    if (b < lo || b > hi) problems.push(`${d} : budget moyen ${b} M€ (moyenne des mondes) hors des repères [${lo}, ${hi}]`); });
+  // Tendance des budgets, pour information : pente de chaque monde après 10 saisons de mise en route, en % du budget moyen
+  // de la division par saison, moyennée sur les mondes
+  const pente = (xs: number[]) => { const n = xs.length, mx = (n - 1) / 2, my = xs.reduce((a, v) => a + v, 0) / n;
+    let a = 0, b = 0; xs.forEach((v, i) => { a += (i - mx) * (v - my); b += (i - mx) ** 2; }); return a / b; };
+  const tend = names.map((d, i) => {
+    const per = worlds.map(w => { const xs = w.res.filter(r => r.divs).slice(10).map(r => r.divs[i].budgetM);
+      return xs.length < 20 ? null : 100 * pente(xs) / (xs.reduce((a, v) => a + v, 0) / xs.length); }).filter(x => x != null) as number[];
+    return per.length ? per.reduce((a, v) => a + v, 0) / per.length : null;
+  });
+  if (tend.every(t => t != null)) {
+    console.log('\nTendance des budgets (moyenne des mondes, après 10 saisons) : ' + names.map((d, i) => `${d} ${tend[i]! >= 0 ? '+' : ''}${tend[i]!.toFixed(2)} %/saison`).join(', '));
+  }
   if (problems.length) console.log('\nÉCHEC :\n- ' + problems.join('\n- '));
   else console.log('\nOK : les mondes restent équilibrés.');
 }
