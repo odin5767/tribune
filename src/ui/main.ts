@@ -24,7 +24,7 @@ export interface Ctx {
   /** Matchs à montrer en direct (file d'attente) */
   readonly liveQ: unknown[];
   // Gestes (mêmes effets que les anciens gestionnaires de clics)
-  goTab(k: string): void; go(): void; choose(i: number): void; nextDossier(): void; setLive(on: boolean): void;
+  goTab(k: string): void; go(): void; consigne(k: 'prud' | 'pres' | 'rot' | null): void; choose(i: number): void; nextDossier(): void; setLive(on: boolean): void;
   emprunter(): void; rembourser(): void; augmenterCapital(): void; fixerPrix(p: number): void;
   openSheet(id: string, cid?: string | null): void; setFlt(k: string): void; renew(id: string): void; lend(id: string): void; release(id: string): void;
   proposeCoaches(): void; hireCoach(i: number): void;
@@ -56,6 +56,10 @@ export interface Ctx {
   // Calculs et dessins de l'ancien code (lecture seule)
   table(div: number): { id: string; pts: number }[];
   nextOpp(): { id: string; n: string; s: number; home: boolean } | null;
+  /** Raison qui fait du prochain match un gros match (consigne possible), ou null */
+  grosMatch(): string | null;
+  /** Consignes possibles (data/football.json) */
+  CONS: Record<string, { n: string; h: string; contre: string[] }>;
   alerts(): [string, string, string][];
   /** Libellé d'une date du calendrier (HTML : peut contenir <b>) */
   entryLabel(e: unknown): string;

@@ -1,7 +1,7 @@
 // Moteur de match minute par minute (nos matchs uniquement ; les matchs IA utilisent le modèle rapide de sim.js).
 // Portage fidèle de src/legacy/engine.js : même ordre des tirages au hasard, vérifié par tests/unit/engine.test.ts.
 import type { AttrKey, Club, Formation, Line, MatchEvent, Player, Role, StyleKey } from '../types.ts';
-import { FN, FS, LN, ROLES, STYL } from '../data/football.ts';
+import { CONS, FN, FS, LN, ROLES, STYL, type ConsigneK } from '../data/football.ts';
 import { atv, fit, genOff, rl, short } from '../world/players.ts';
 import { avgE, bestXI, styleFit } from '../world/lineup.ts';
 import { RI, cl, hsh, pick, random, srng } from '../util/random.ts';
@@ -41,6 +41,8 @@ export interface SideInput {
   bench: Player[];
   /** Bonus de niveau (force du club, forme, hasard) */
   bonus: number;
+  /** Consigne du président (notre club, gros match) : ses effets s'ajoutent à ceux du style */
+  cons?: ConsigneK;
 }
 /** Un joueur sur le terrain pendant le match */
 export interface OnField { p: Player; pos: Line; sl: Role; e: number; min: number; y: number; out: boolean; in?: number; inj?: number }
@@ -116,6 +118,10 @@ function setup(S: SideInput, home: boolean): Side {
   const sc = (v: number | undefined, d: number) => (v == null ? d : d + (v - d) * k);
   T.M = { pp: sc(m.pp, 0), ar: sc(m.ar, 1), oar: sc(m.oar, 1), dq: sc(m.dq, 0), sq: sc(m.sq, 0), oq: sc(m.oq, 0), ls: sc(m.ls, 1), fat: sc(m.fat, 1), vit: m.vit, air: m.air, wide: m.wide };
   T.pen = Math.max(0, -T.sf) * 3;
+  if (S.cons) { // consigne du président : aucun tirage au hasard, rien ne change sans consigne
+    const c = CONS[S.cons].mod;
+    T.M.pp += c.pp ?? 0; T.M.ar *= c.ar ?? 1; T.M.oar *= c.oar ?? 1; T.M.dq += c.dq ?? 0; T.M.oq += c.oq ?? 0; T.M.fat *= c.fat ?? 1;
+  }
   return T;
 }
 

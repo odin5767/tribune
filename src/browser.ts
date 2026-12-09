@@ -24,6 +24,7 @@ export * from './season/seasonEnd.ts';
 export * from './season/matchday.ts';
 export * from './season/newgame.ts';
 export * from './season/advance.ts';
+export * from './season/consignes.ts';
 export * from './events/npc.ts';
 export * from './events/dossiers.ts';
 export * from './actions.ts';

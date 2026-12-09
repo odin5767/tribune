@@ -74,3 +74,13 @@ export const FORMATIONS = Object.keys(FS) as Formation[];
 export const FORM = Object.fromEntries(FORMATIONS.map(f => [f,
   FS[f].flat().reduce((a, r) => (a[ROLES[r][0]]++, a), { G: 0, D: 0, M: 0, A: 0 } as Record<Line, number>)])) as Record<Formation, Record<Line, number>>;
 export const STYLES = Object.keys(STYL) as StyleKey[];
+/** Consigne du président à l'entraîneur avant un gros match : prudence, pressing, rotation (data/football.json, CONS) */
+export type ConsigneK = 'prud' | 'pres' | 'rot';
+export interface Consigne {
+  n: string; h: string;
+  /** Styles d'entraîneur que la consigne contredit */ contre: StyleKey[];
+  /** Effets dans le moteur, ajoutés aux effets du style */ mod: { pp?: number; ar?: number; oar?: number; dq?: number; oq?: number; fat?: number };
+  /** Fatigue et risque de blessure après le match (×) */ apres?: number;
+  /** Nombre de titulaires mis au repos */ repos?: number;
+}
+export const CONS = football.CONS as unknown as Record<ConsigneK, Consigne>;

@@ -17,10 +17,13 @@
     const title = (e && e.t === 'P' ? (e.k <= 2 ? 'Play-offs' : 'Barrages') : '')
       + (e ? (e.t === 'P' ? '' : e.t === 'L' ? `${d} · Journée ${e.r + 1}${o && o.id === G.rival ? ' · Derby' : ''}` : ctx.entryLabel(e)) : 'Fin de saison');
     const E_ = ev ? ctx.E[ev.id] : null;
+    // gros match : consigne possible (celle déjà donnée pour cette étape, et l'avertissement si elle contredit le style du coach)
+    const gros = e ? ctx.grosMatch() : null, cons = G.cons && G.cons.ci === G.ci ? G.cons.k : '', sty = G.coach.ps || G.coach.sty;
+    const contre = cons && ctx.CONS[cons].contre.includes(sty) ? { coach: G.coach.n, sty: ctx.H.STYL[sty].n, c: ctx.CONS[cons].n.toLowerCase() } : null;
     return {
       G, ev, L: L ? { ...L } : null, stats: G.lastStats ? { ...G.lastStats } : null, e: e ? { ...e } : null, me: me ? { ...me } : null, rk, o: o ? { ...o } : null, title, al: ctx.alerts(), E_, str: o ? ctx.str() : 0,
       dossier: ev && E_ ? { from: E_.from, t: E_.t, x: E_.x(ev.c), ch: ev.out == null ? E_.ch(ev.c) : null } : null,
-      lastShown: !!(L && L.us != null && !ctx.liveQ.length),
+      lastShown: !!(L && L.us != null && !ctx.liveQ.length), gros, cons, contre,
     };
   });
 </script>
@@ -38,6 +41,12 @@
       </div>
     {/if}
     {#if V.e && V.e.t === 'P'}<p>{@html ctx.entryLabel(V.e)}</p>{/if}
+    {#if V.gros}
+      <div class="cons"><p class="hint">Gros match ({V.gros}) · ta consigne à l’entraîneur :</p>
+        <div class="chips">{#each [['', 'Aucune', 'L’entraîneur fait comme d’habitude'], ...Object.entries(ctx.CONS).map(([k, c]) => [k, c.n, c.h])] as [k, n, h]}<button data-cons={k} class={V.cons === k ? 'on' : ''} title={h} onclick={() => ctx.consigne((k || null) as any)}>{n}</button>{/each}</div>
+        {#if V.contre}<p class="hint">Contraire au style de {V.contre.coach} ({V.contre.sty}) : il le prendra mal si le match n’est pas gagné.</p>{/if}
+      </div>
+    {/if}
     <div class="next" style="margin-top:12px">
       {#if V.e}<button id="go" disabled={!!(V.G.pending.length || V.G.modal)} onclick={() => ctx.go()}>Continuer</button>{/if}
       {#if V.G.pending.length}<span class="hint">Traite d’abord tes dossiers.</span>{/if}

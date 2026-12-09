@@ -204,6 +204,8 @@ export interface GameState {
   // ---- Dossiers du président (src/events) ----
   /** Dossiers en attente (le premier est affiché ; out = réponse une fois le choix fait) */
   pending: PendingEvent[];
+  /** Consigne du président pour le match de l'étape ci du calendrier (facultatif : absente = aucune) */
+  cons?: { ci: number; k: 'prud' | 'pres' | 'rot' };
   /** La partie utilise la base de vrais joueurs importée (CSV) */
   useDb?: boolean;
   /** Personnages : maire, leader des ultras, agent, journaliste, président rival, actionnaire */

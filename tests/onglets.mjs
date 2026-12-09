@@ -980,6 +980,39 @@ try {
   }
   await reset();
 } catch (e) { problems.push('Fenêtre : ' + String(e.message || e).split('\n')[0]); }
+// Consignes à l'entraîneur (étape 5) : gros match (derby, consigne déjà donnée, consigne contraire au style du coach, consigne
+// d'une autre étape, Coupe de France en quarts, match ordinaire), au Bureau ; puis chaque bouton cliqué, dont le résultat doit
+// être celui de l'action du jeu (donnerConsigne), et sauvegardé
+await clearOv();
+try {
+  const S0 = await page.evaluate(() => JSON.stringify(window.__G()));
+  const reset = () => page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.sheet(null); window.__legacy.negV(null); window.__legacy.clubSheet(null); window.__legacy.cmpOpenS(false); window.__legacy.tab('bureau'); window.__render(); }, S0);
+  const set = code => page.evaluate(code => { new Function('G', code)(window.__G()); window.__render(); }, code);
+  const L = "G.pending=[];G.modal=null;G.over=null;const i=G.cal.findIndex((e,j)=>j>=G.ci&&e.t==='L');G.ci=i>=0?i:G.cal.findIndex(e=>e.t==='L');";
+  const derby = L + "G.rival=T.nextOpp(G).id;";
+  const sits = [
+    ['derby', derby], ['derby consigne', derby + "G.coach.sty='pos';G.coach.ps='pos';G.cons={ci:G.ci,k:'rot'}"],
+    ['derby consigne contraire', derby + "G.coach.n='Jean <Le> Coach & co';G.coach.sty='pres';G.coach.ps='pres';G.cons={ci:G.ci,k:'prud'}"],
+    ['derby consigne périmée', derby + "G.cons={ci:G.ci+1,k:'pres'}"],
+    ['coupe quarts', "G.pending=[];G.modal=null;G.over=null;G.ci=G.cal.findIndex(e=>e.t==='C'&&e.k===7);G.cup=Object.assign(G.cup||{hist:[]},{alive:true})"],
+    ['match ordinaire', L + "G.rival=null;G.week=0"]];
+  for (const [k, code] of sits) { await reset(); await set(code); seen.add('forcé-consigne-' + k); await check('consigne forcée ' + k, 'bureau'); }
+  if (!(await page.evaluate(() => { const b = document.querySelector('[data-cons="prud"]'); return !b; }))) problems.push('Consigne : des boutons sur un match ordinaire');
+  for (const k of ['prud', 'pres', 'rot', '']) {
+    await reset(); await set(derby + (k ? '' : "G.cons={ci:G.ci,k:'pres'}"));
+    const want = await page.evaluate(k => { const sav = JSON.stringify(window.__G()); window.__legacy.doA('donnerConsigne', k || null);
+      const g = JSON.parse(JSON.stringify(window.__G())); delete g.saved; window.__set(() => JSON.parse(sav)); window.__render(); return JSON.stringify(g); }, k);
+    const sv0 = await page.evaluate(() => JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot())).saved);
+    await page.click(`[data-cons="${k}"]`);
+    const got = await page.evaluate(() => { const g = JSON.parse(JSON.stringify(window.__G())); delete g.saved; return JSON.stringify(g); });
+    const sv = await page.evaluate(() => JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot())).saved);
+    const on = await page.evaluate(k => document.querySelector(`[data-cons="${k}"]`)?.className, k);
+    if (got === want && sv !== sv0 && on === 'on' && JSON.parse(got).cons?.k == (k || undefined)) seen.add('clic-consigne-' + (k || 'aucune'));
+    else problems.push(`Consigne : le bouton « ${k || 'aucune'} » ne fait pas donnerConsigne(${k || 'null'}) ou n'est pas affiché comme choisi`);
+    await check('consigne cliquée ' + (k || 'aucune'), 'bureau');
+  }
+  await reset();
+} catch (e) { problems.push('Consigne : ' + String(e.message || e).split('\n')[0]); }
 const LIVE_SAV = await page.evaluate(() => JSON.stringify(window.__G()));
 // Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
 // les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
@@ -1087,7 +1120,8 @@ try {
   if (await page.evaluate(() => !document.querySelector('.modal.live') && !!document.querySelector('main') && !window.__legacy.liveQ().length)) seen.add('clic-live-continuer'); else problems.push('Direct : « Continuer » ne ferme pas la fenêtre');
 } catch (e) { problems.push('Direct : ' + String(e.message || e).split('\n')[0]); }
 await browser.close();
-const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
+const need = ['forcé-consigne-derby', 'forcé-consigne-derby consigne', 'forcé-consigne-derby consigne contraire', 'forcé-consigne-derby consigne périmée', 'forcé-consigne-coupe quarts', 'forcé-consigne-match ordinaire', 'clic-consigne-prud', 'clic-consigne-pres', 'clic-consigne-rot', 'clic-consigne-aucune',
+  'dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
   'clic-#loan', 'clic-#repay', 'clic-#capr', 'clic-prix',
   ...['trous', 'courbe', 'prolonger', 'blessé', 'suspendu', 'en-vente', 'imposé', 'fin-contrat', 'international', 'joueur-prêté', 'effectif-court', 'candidats', 'prêter', 'mercato-prêt-23', 'intérim', 'buteur', 'moyenne'].map(x => 'effectif:' + x),

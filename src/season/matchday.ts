@@ -2,7 +2,7 @@
 // Portage fidèle de sim.js (injure, ourMatch, playLeague, intlBreak, playCup, playEu, nextEntry, cupMine, euMine,
 // nextOpp), même ordre de tirages au hasard. La boucle advance() viendra avec les dossiers du président.
 import type { GameState, MatchEvent, Player } from '../types.ts';
-import { DIV, EUC, POS, TOWNS } from '../data/football.ts';
+import { CONS, DIV, EUC, POS, TOWNS } from '../data/football.ts';
 import { CUPP, CUPR, EUKO, EUP, INJ, REG } from '../data/economy.ts';
 import { cl, pick, R, random, RI } from '../util/random.ts';
 import { engine, oppSide } from '../engine/match.ts';
@@ -10,6 +10,7 @@ import { attendance, gateOf, money, weekFin } from '../economy/finances.ts';
 import { licOK, lv } from '../economy/stadium.ts';
 import { applyProj } from '../economy/projects.ts';
 import { atv, short, val, wageOf } from '../world/players.ts';
+import { bestXI } from '../world/lineup.ts';
 import { celebrate, clubName, cSty, curD, fmtDs, intl, log, setRec, str, worstStarter, xi, xiAvg } from '../world/ourclub.ts';
 import { scoutFind } from '../world/scouting.ts';
 import type { Db } from '../world/market.ts';
@@ -44,13 +45,21 @@ export interface OurResult { us: number; th: number; rs: number }
  * kind : L championnat, C coupe, E Europe, P play-offs et barrages.
  */
 export function ourMatch(g: GameState, opp: string, oppS: number, home: boolean, kind: 'L' | 'C' | 'E' | 'P', label: string): OurResult {
-  const L = xi(g), ps = L.filter(x => x.p), avg = ps.reduce((a, x) => a + x.p!.r, 0) / Math.max(1, ps.length), ids = new Set(ps.map(x => x.p!.id));
+  // consigne du président pour ce match (gros match) ; une consigne d'une autre étape est oubliée
+  const cons = g.cons && g.cons.ci === g.ci ? g.cons.k : null, C = cons ? CONS[cons] : null;
+  if (g.cons) delete g.cons;
+  // rotation : les titulaires les plus fatigués (hors gardien et joueur imposé) soufflent, ni titulaires ni remplaçants
+  const rest = new Set<string>();
+  if (C && C.repos) xi(g).filter(x => x.p && x.pos !== 'G' && x.p.id !== g.forced).map(x => x.p!)
+    .sort((a, b) => a.fit! - b.fit!).slice(0, C.repos).forEach(p => rest.add(p.id));
+  const L = rest.size ? bestXI(g.sq.filter(p => !rest.has(p.id)), g.coach.f!, true, g.forced ?? null) : xi(g), ps = L.filter(x => x.p), avg = ps.reduce((a, x) => a + x.p!.r, 0) / Math.max(1, ps.length), ids = new Set(ps.map(x => x.p!.id));
   const att = home ? attendance(g, opp, kind as 'L' | 'C' | 'E') : 0, fill = home ? att / g.cap : 0, neutral = /Finale/.test(label) && kind !== 'L' && kind !== 'P';
   const me = {
     name: g.club.name, me: true, f: g.coach.f, sty: cSty(g),
     xi: ps.map(x => ({ p: x.p!, pos: x.pos, sl: x.sl, e: x.e })),
-    bench: g.sq.filter(p => !ids.has(p.id) && !p.inj && !p.sus && !p.lo).sort((a, b) => b.r - a.r).slice(0, 9),
+    bench: g.sq.filter(p => !ids.has(p.id) && !rest.has(p.id) && !p.inj && !p.sus && !p.lo).sort((a, b) => b.r - a.r).slice(0, 9),
     bonus: str(g) - xiAvg(g) + R(-1.5, 1.5),
+    ...(cons ? { cons } : {}),
   };
   const op = oppSide(opp, oppS, g.clubs, g.club.name);
   op.bonus += R(-2, 2);
@@ -74,10 +83,10 @@ export function ourMatch(g: GameState, opp: string, oppS: number, home: boolean,
     n = Math.round(cl(n, 3.5, 10) * 10) / 10;
     p.mj!++; p.tm = (p.tm || 0) + 1; p.nt! += n; p.ln = [...(p.ln || []), n].slice(-5);
     if (!motm || n > motm.n) motm = { p, n };
-    p.fit = cl(p.fit! - (9 + R(0, 4)) * f * (1.15 - atv(p, 'PHY') / 300), 30, 100);
+    p.fit = cl(p.fit! - (9 + R(0, 4)) * f * (1.15 - atv(p, 'PHY') / 300) * (C?.apres ?? 1), 30, 100);
     p.mor = cl(p.mor! + 1);
     if (p.fr! > 0) { p.fr!--; if (random() < p.rk!) { injure(g, p, 2, 6, 1); return; } }
-    if (random() < (.007 - g.train * .0015) * (1 - .12 * g.med.kine) * (1 - .12 * lv(g, 'pel')) * (1 - .08 * lv(g, 'mus')) * (1 + Math.max(0, 85 - p.fit) / 25) * f) injure(g, p, 1, 6);
+    if (random() < (.007 - g.train * .0015) * (1 - .12 * g.med.kine) * (1 - .12 * lv(g, 'pel')) * (1 - .08 * lv(g, 'mus')) * (1 + Math.max(0, 85 - p.fit) / 25) * f * (C?.apres ?? 1)) injure(g, p, 1, 6);
   });
   r.ev.forEach((e: MatchEvent) => {
     if (!e.me || !e.p) return;
@@ -119,6 +128,15 @@ export function ourMatch(g: GameState, opp: string, oppS: number, home: boolean,
   g.actio = cl(g.actio + g.vol * (rs > 0 ? .8 : rs < 0 ? -1.1 : 0) * (1 + (g.obj || 0) * .3) * (kind === 'L' ? 1 : .5));
   g.morale = cl(g.morale * .8 + (rs < 0 ? -(1.3 - g.coach.hum / 150) : rs), -5, 5);
   g.coach.conf = cl(g.coach.conf + rs * 2);
+  if (C) {
+    // l'entraîneur n'aime pas qu'on lui dicte une tactique contraire à son style : s'il ne gagne pas, il le fait savoir
+    const sty = g.coach.ps || g.coach.sty;
+    if (sty && C.contre.includes(sty) && rs <= 0) {
+      const d = Math.round(4 + g.coach.ego / 10);
+      g.coach.conf = cl(g.coach.conf - d);
+      log(g, `${g.coach.n} n’a pas digéré ta consigne (${C.n.toLowerCase()}) : « Je sais ce que j’ai à faire. » Confiance −${d}.`);
+    } else log(g, `Consigne appliquée (${C.n.toLowerCase()}) contre ${clubName(g, opp) || opp}${rest.size ? ` : ${[...rest].map(id => short(g.sq.find(p => p.id === id)!.n)).join(', ')} au repos` : ''}.`);
+  }
   g.sq.forEach(p => { if (p.sus! > 0 && !g.lastXI!.has(p.id) && kind === 'L') p.sus!--; });
   g.lastStats = { poss: home ? r.poss : 100 - r.poss, sh: M.sh, sot: M.sot, shT: T.sh, sotT: T.sot };
   return { us, th, rs };

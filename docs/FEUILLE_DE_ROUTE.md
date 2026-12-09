@@ -127,7 +127,16 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Dépôt https://github.com/odin5767/tribune, Pages réglé sur « GitHub Actions » ; une étape par test, erreurs en annotation
 
 ## Étape 5 — Nouvelles fonctionnalités
-- [ ] Consignes à l'entraîneur avant les gros matchs (prudence, pressing, rotation)
+- [x] Consignes à l'entraîneur avant les gros matchs (prudence, pressing, rotation)
+  - gros match (`grosMatch`, src/season/consignes.ts) : derby, choc en haut du classement (adversaire dans les 4 premiers, nous
+    dans les 6 premiers), match pour le maintien (les deux dans les 5 derniers), à partir de la 5e journée ; nos play-offs et
+    barrages, nos matchs européens, la Coupe de France dès les 8es. Au Bureau, quatre boutons (Aucune, Prudence, Pressing,
+    Rotation) ; la consigne (`G.cons`, facultatif) ne vaut que pour ce match (action `donnerConsigne`)
+  - effets (`CONS`, data/football.json) : prudence = match fermé, utile contre plus fort (écart de buts −1,03 → −0,68 sur 1 000
+    matchs) ; pressing = match ouvert, utile contre plus faible (+1,62 → +1,83), fatigue et risque de blessure ×1,3 après le
+    match ; rotation = les 3 titulaires les plus fatigués (hors gardien et joueur imposé) soufflent
+  - l'entraîneur perd 4 + ego/10 de confiance si la consigne contredit son style et que le match n'est pas gagné
+  - le bot ne donne pas de consigne : empreintes et banc inchangés ; tests : `tests/unit/consignes.test.ts`, `tests/onglets.mjs`
 - [ ] Mercato de l'IA plus agressif : offres pour nos meilleurs joueurs, surenchères
 - [ ] Contrats détaillés : primes, clauses libératoires, intéressement
 - [x] Budgets de Ligue 1 : l'inflation de la version 0.5 (≈ +2 M€ par saison) n'existe plus (vérifié, jeu inchangé)

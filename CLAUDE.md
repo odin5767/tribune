@@ -160,6 +160,8 @@ Le jeu tourne sur le portage TypeScript, un portage **fidèle** de l'ancien code
 - `src/season/matchday.ts` : une journée de notre saison : notre match au moteur (`ourMatch` : notes, fatigue, blessures,
   cartons, recette, humeur), `playLeague`, `intlBreak`, `playCup`, `playEu`, `nextEntry`, `nextOpp`, `injure`.
   Les matchs à montrer en direct vont dans `liveQ` (exporté par le module).
+- `src/season/consignes.ts` : consignes du président à l'entraîneur avant un gros match (`grosMatch` ; effets dans `CONS`,
+  data/football.json, appliqués par `ourMatch` et le moteur ; `G.cons` facultatif, pour une étape du calendrier).
 - `src/season/advance.ts` : le bouton « Continuer » (`advance(g, db)` : réserve, récupération, la journée, étapes sautées,
   mercato d'hiver, démission de l'entraîneur, révocation, nouveaux dossiers), sans sauvegarde ni affichage.
   `src/season/bot.ts` : le bot du banc en TypeScript (`botGame`, `botStep`) ; il joue des parties entières avec le portage seul,

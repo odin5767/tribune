@@ -86,6 +86,7 @@ const spB2B=withG(T.spB2B),
  cupMine=withG(T.cupMine),
  euMine=withG(T.euMine),
  nextOpp=withG(T.nextOpp),
+ grosMatch=withG(T.grosMatch),
  seed=withG(T.seed),
  poMatches=withG(T.poMatches),
  n2Season=withG(T.n2Season),
@@ -123,7 +124,7 @@ function advance(){if(A.continuer()){save();render()}}
 const withS=f=>(...a)=>f(setup,...a);
 const A={choisirProfil:withS(T.choisirProfil),couleursDepart:withS(T.couleursDepart),choisirDifficulte:withS(T.choisirDifficulte),blasonDepart:withS(T.blasonDepart),nommerClub:withS(T.nommerClub),nommerVille:withS(T.nommerVille),ligueDeLaBase:withS(T.ligueDeLaBase),utiliserLaBase:withS(T.utiliserLaBase),clubDeDepart:withS(T.clubDeDepart),choisirBlason:withG(T.choisirBlason),choisirCouleurs:withG(T.choisirCouleurs),changerDevise:withG(T.changerDevise),matchsEnDirect:withG(T.matchsEnDirect),fixerPrix:withG(T.fixerPrix),finirTuto:withG(T.finirTuto),fermerCelebration:withG(T.fermerCelebration),rendreHommage:withG(T.rendreHommage),signerSponsor:withG(T.signerSponsor),mettreEnConcurrence:withG(T.mettreEnConcurrence),repondreDossier:withG(T.repondreDossier),dossierSuivant:withG(T.dossierSuivant),annoncerObjectif:withG(T.annoncerObjectif),lancerAbonnements:withG(T.lancerAbonnements),saisonNationale2:withG(T.saisonNationale2),faireAppel:withG(T.faireAppel),proposerEntraineurs:withG(T.proposerEntraineurs),preterJoueur:withG(T.preterJoueur),libererJoueur:withG(T.libererJoueur),imposerJoueur:withG(T.imposerJoueur),listeTransferts:withG(T.listeTransferts),proposerRecruteurs:withG(T.proposerRecruteurs),embaucherRecruteur:withG(T.embaucherRecruteur),renvoyerRecruteur:withG(T.renvoyerRecruteur),envoyerRecruteur:withG(T.envoyerRecruteur),retirerRapport:withG(T.retirerRapport),signerJeune:withG(T.signerJeune),libererJeune:withG(T.libererJeune),ameliorerMedical:withG(T.ameliorerMedical),envoyerSpecialiste:withG(T.envoyerSpecialiste),emprunter:withG(T.emprunter),rembourser:withG(T.rembourser),augmenterCapital:withG(T.augmenterCapital),lancerChantier:withG(T.lancerChantier),agrandirTribune:withG(T.agrandirTribune),couvrirTribune:withG(T.couvrirTribune),racheterStade:withG(T.racheterStade),
  nouvelleSaison:()=>T.nouvelleSaison(G,DB),
- continuer:()=>T.continuer(G,DB),engagerEntraineur:withG(T.engagerEntraineur),
+ continuer:()=>T.continuer(G,DB),engagerEntraineur:withG(T.engagerEntraineur),donnerConsigne:withG(T.donnerConsigne),
  ouvrirNegociation:(cid,id)=>{neg=T.ouvrirNegociation(G,cid,id,neg)},offreAuClub:f=>T.offreAuClub(G,neg,f),offreAuJoueur:f=>T.offreAuJoueur(G,neg,f),
  negocierRapport:i=>{neg=T.negocierRapport(G,i,neg)},dureeContrat:y=>T.dureeContrat(neg,y),paiementEchelonne:on=>T.paiementEchelonne(neg,on)};
 

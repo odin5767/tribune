@@ -133,5 +133,11 @@
     "D": [0.15,0,0.1,0.05,0.5,0.2],
     "G": [0.22,0.2,0.08,0.22,0.25,0.03]
   },
-  "AP": {"A":[4,6,-4,3,-25,0],"M":[0,-3,6,4,-8,-1],"D":[-2,-20,-5,-10,8,5],"G":[2,0,-10,2,3,-25]}
+  "AP": {"A":[4,6,-4,3,-25,0],"M":[0,-3,6,4,-8,-1],"D":[-2,-20,-5,-10,8,5],"G":[2,0,-10,2,3,-25]},
+  "_CONS": "Consignes du président à l’entraîneur avant un gros match (étape 5). n nom, h aide, contre : styles d’entraîneur que la consigne contredit (confiance du coach en baisse si le match n’est pas gagné), mod : effets dans le moteur ajoutés aux effets de style (pp possession +, ar fréquence de nos attaques ×, oar fréquence des attaques adverses ×, dq occasions +, oq qualité des tirs adverses +, fat fatigue pendant le match ×), apres : fatigue et risque de blessure après le match ×, repos : titulaires mis au repos (les plus fatigués).",
+  "CONS": {
+    "prud": {"n": "Prudence", "h": "Défendre bas : moins d’occasions de part et d’autre", "contre": ["pres", "pos", "ailes"], "mod": {"pp": -3, "ar": 0.88, "oar": 0.78, "oq": -6}},
+    "pres": {"n": "Pressing", "h": "Presser haut : plus de ballon et d’occasions, plus de fatigue après le match", "contre": ["bloc", "contre"], "mod": {"pp": 3, "ar": 1.06, "dq": 0.01, "oar": 1.1, "oq": 5, "fat": 1.4}, "apres": 1.3},
+    "rot": {"n": "Rotation", "h": "Reposer les 3 titulaires les plus fatigués", "contre": [], "mod": {}, "repos": 3}
+  }
 }

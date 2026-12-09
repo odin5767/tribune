@@ -3,7 +3,7 @@
 // de ui.js (copie figée dans tests/ref/ui-handlers.js), même ordre de tirages au hasard.
 // Ce qui ne touche que l'écran (onglet ouvert, fiche affichée, tri, négociation à l'écran…) reste dans ui.js.
 import type { GameState } from './types.ts';
-import { DIV } from './data/football.ts';
+import { CONS, DIV, type ConsigneK } from './data/football.ts';
 import { COLS, EXT, ITEMS, MEDS, REG, SEAT, SLOTS } from './data/economy.ts';
 import { cl, R, random } from './util/random.ts';
 import { aboSales, money } from './economy/finances.ts';
@@ -20,6 +20,7 @@ import { E, genEvents } from './events/dossiers.ts';
 import { startSeason, type Setup } from './season/newgame.ts';
 import { n2Season } from './season/seasonEnd.ts';
 import { advance } from './season/advance.ts';
+import { grosMatch } from './season/consignes.ts';
 import type { Db } from './world/market.ts';
 
 // --- Le calendrier ---
@@ -116,6 +117,12 @@ export function faireAppel(g: GameState): void {
 export function proposerEntraineurs(g: GameState): void { g.cands = [0, 1, 2].map(() => genCoach(g.div)); }
 /** Engage le i-ème candidat (l'entraîneur actuel est licencié) */
 export function engagerEntraineur(g: GameState, i: number): void { hire(g, i); }
+/** Consigne à l'entraîneur pour le prochain match, seulement si c'est un gros match (null : aucune consigne) */
+export function donnerConsigne(g: GameState, k: ConsigneK | null): void {
+  if (!k || !CONS[k]) { delete g.cons; return; }
+  if (!grosMatch(g)) return;
+  g.cons = { ci: g.ci!, k };
+}
 export function preterJoueur(g: GameState, id: string): void {
   const p = S(g, id);
   if (p) loanOut(g, p);
