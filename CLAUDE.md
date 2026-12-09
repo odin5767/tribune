@@ -19,11 +19,13 @@ supporters, actionnaires, DNCG.
 
 ## Commandes
 - `npm run setup` : installe les outils (une seule fois)
-- `npm run build` : assemble `dist/index.html` (le jeu jouable, à ouvrir dans le navigateur)
+- `npm run build` : vide `dist/` puis assemble `dist/index.html` (le jeu jouable, à ouvrir dans le navigateur), `dist/test.html`
+  (version de test) et l'application installable (`src/pwa/` : manifeste, icônes, `sw.js` marqué de l'empreinte de la page)
 - `npm test` : vérification des types (`tsc`), tests unitaires (Vitest), puis test rapide (5 matchs
   joués en direct) et test des sauvegardes (chaque fichier de `tests/saves/` est chargé, migré et
   joué 3 matchs), test de l'écran de création (`tests/creation.mjs` : réglages cliqués dans le vrai navigateur, repris
-  dans la partie), test des onglets Svelte (`tests/onglets.mjs` : une saison jouée, graine fixée, plus des situations forcées et
+  dans la partie), test de l'application installable (`tests/pwa.mjs` : servie en http, manifeste, service worker, jeu hors ligne),
+  test des onglets Svelte (`tests/onglets.mjs` : une saison jouée, graine fixée, plus des situations forcées et
   les boutons cliqués ; à chaque étape le HTML de chaque onglet Svelte doit être celui de son ancienne fonction, `bureau()`,
   `finances()`…, et le cadre celui de `cadreRef()`, anciens écrans gardés dans `tests/ref/ui-screens.js`) ; échoue s'il y a une erreur
 - `npm run test:unit` : seulement les tests unitaires (≈ 1 min : les tests d'économie et de saison font d'abord
@@ -47,6 +49,13 @@ supporters, actionnaires, DNCG.
 - `npm run balance:browser -- 30` : l'ancien banc, qui clique dans le vrai jeu (lent ; ne mesure pas
   les saisons de National 2)
 - Node ≥ 23.6 requis (exécution directe des fichiers `.ts`)
+
+## Application installable et mise en ligne (étape 4)
+- `src/pwa/` : `manifest.webmanifest`, `icon.svg` (source ; PNG tirés par `node scripts/icons.mjs`, à relancer si l'icône change),
+  `sw.js` (service worker : page réseau d'abord, le reste depuis le cache ; `__VERSION__` remplacé à la construction : un cache par
+  version). Inscrit seulement en http(s) ; les parties restent dans IndexedDB.
+- `.github/workflows/pages.yml` : à chaque envoi sur `main`, `npm test` puis publication du jeu seul sur GitHub Pages. Un fichier
+  ajouté à `src/pwa` doit aussi être ajouté à `PWA_FILES` (build.mjs), à la liste de `sw.js` et à la copie du workflow.
 
 ## Architecture du jeu (dist/index.html)
 `scripts/build.mjs` assemble un seul fichier, dans cet ordre :

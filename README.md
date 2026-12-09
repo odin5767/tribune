@@ -6,6 +6,7 @@ Jeu de gestion de football du point de vue du président de club.
 ```
 npm run setup      # une seule fois : installe Playwright et Chromium
 npm run build      # crée dist/index.html : double-clique dessus pour jouer
+                   # (servi sur un site, le jeu s'installe sur téléphone et marche hors ligne)
 npm test           # vérifie que le jeu se lance et joue 5 matchs sans erreur
 npm run balance    # simule 30 saisons et vérifie l'équilibre du monde
 ```

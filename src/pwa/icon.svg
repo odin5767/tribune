@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icône de Tribune d'honneur : blason bordeaux du club par défaut, tribune et étoile jaune carton, sur fond encre -->
+  <rect width="512" height="512" fill="#141614"/>
+  <path d="M256 70 L410 112 V250 C410 352 333 415 256 446 C179 415 102 352 102 250 V112 Z" fill="#7a1f2b" stroke="#ffd400" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M168 300 H344 V328 H168 Z M188 262 H324 V288 H188 Z M208 224 H304 V250 H208 Z" fill="#ffd400"/>
+  <path d="M256 112 L270 150 H310 L278 174 L290 212 L256 189 L222 212 L234 174 L202 150 H242 Z" fill="#ffd400"/>
+  <path d="M182 348 H330" stroke="#ffd400" stroke-width="12" stroke-linecap="round"/>
+</svg>

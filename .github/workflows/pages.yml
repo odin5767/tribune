@@ -1,0 +1,44 @@
+# Publication automatique du jeu sur GitHub Pages à chaque envoi sur la branche main (ou à la demande, onglet Actions).
+# Tous les tests passent d'abord (npm test) ; seul le jeu est publié (index.html, application installable), pas la version de test.
+# À faire une fois sur GitHub : Settings → Pages → Source : « GitHub Actions ».
+name: Publication sur GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Tests (types, unitaires, navigateur) et construction
+        run: npm test
+      - name: Le site publié (sans la version de test ni les captures)
+        run: |
+          mkdir _site
+          cp dist/index.html dist/sw.js dist/manifest.webmanifest dist/icon-192.png dist/icon-512.png dist/icon-maskable-512.png dist/apple-touch-icon.png _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

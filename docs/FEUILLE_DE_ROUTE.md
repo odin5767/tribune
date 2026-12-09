@@ -116,8 +116,15 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - écran Sauvegardes : « Télécharger la partie (.json) », import du fichier ou du code
 
 ## Étape 4 — Application installable et mise en ligne
-- [ ] PWA : installable sur téléphone, fonctionne hors ligne
+- [x] PWA : installable sur téléphone, fonctionne hors ligne
+  - `src/pwa/` : manifeste, icône (`icon.svg`, PNG tirés par `node scripts/icons.mjs`), service worker (`sw.js` : la page
+    réseau d'abord, le reste depuis le cache ; un cache par version du jeu, marqué par `scripts/build.mjs`)
+  - inscrit seulement sur un vrai site (http, https) : ouvrir `dist/index.html` en fichier marche comme avant
+  - `tests/pwa.mjs` (dans `npm test`) : manifeste, icônes, service worker, cache de la version, jeu relancé hors ligne et
+    partie sauvegardée ; `dist/` est vidé à chaque construction
 - [ ] Publication automatique sur GitHub Pages à chaque version
+  - [x] `.github/workflows/pages.yml` : à chaque envoi sur `main`, `npm test` puis publication du jeu seul (sans la version de test)
+  - [ ] Dépôt GitHub, envoi du code et réglage Settings → Pages → Source : « GitHub Actions »
 
 ## Étape 5 — Nouvelles fonctionnalités
 - [ ] Consignes à l'entraîneur avant les gros matchs (prudence, pressing, rotation)
