@@ -1,5 +1,7 @@
 # Publication automatique du jeu sur GitHub Pages à chaque envoi sur la branche main (ou à la demande, onglet Actions).
-# Tous les tests passent d'abord (npm test) ; seul le jeu est publié (index.html, application installable), pas la version de test.
+# Tous les tests passent d'abord (ceux de npm test, une étape chacun) ; seul le jeu est publié (index.html, application
+# installable), pas la version de test. Si un test échoue, ses lignes d'erreur sont aussi publiées en annotation (visibles
+# sans être connecté, sur la page de l'exécution).
 # À faire une fois sur GitHub : Settings → Pages → Source : « GitHub Actions ».
 name: Publication sur GitHub Pages
 on:
@@ -13,19 +15,39 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
+defaults:
+  run:
+    shell: bash   # avec pipefail : un test qui échoue fait échouer son étape malgré « | tee »
+env:
+  # une étape qui échoue publie ses lignes d'erreur en annotation (::error) avant de s'arrêter
+  ERR: grep -aE 'ÉCHEC|FAIL|×|Error|error|expected|  - ' ci.txt | head -40 | sed 's/%/%25/g' | tr '\n' '\r' | sed 's/\r/%0A/g'
 jobs:
   construire:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Tests (types, unitaires, navigateur) et construction
-        run: npm test
+      - name: Types
+        run: npx tsc --noEmit 2>&1 | tee ci.txt || { echo "::error title=Types::$(eval "$ERR")"; exit 1; }
+      - name: Tests unitaires
+        run: npx vitest run 2>&1 | tee ci.txt || { echo "::error title=Tests unitaires::$(eval "$ERR")"; exit 1; }
+      - name: Construction
+        run: node scripts/build.mjs 2>&1 | tee ci.txt || { echo "::error title=Construction::$(eval "$ERR")"; exit 1; }
+      - name: Test rapide (5 matchs en direct)
+        run: node tests/smoke.mjs 2>&1 | tee ci.txt || { echo "::error title=Test rapide::$(eval "$ERR")"; exit 1; }
+      - name: Sauvegardes anciennes
+        run: node tests/saves.mjs 2>&1 | tee ci.txt || { echo "::error title=Sauvegardes::$(eval "$ERR")"; exit 1; }
+      - name: Écran de création
+        run: node tests/creation.mjs 2>&1 | tee ci.txt || { echo "::error title=Création::$(eval "$ERR")"; exit 1; }
+      - name: Onglets Svelte
+        run: node tests/onglets.mjs 2>&1 | tee ci.txt || { echo "::error title=Onglets::$(eval "$ERR")"; exit 1; }
+      - name: Application installable
+        run: node tests/pwa.mjs 2>&1 | tee ci.txt || { echo "::error title=Application installable::$(eval "$ERR")"; exit 1; }
       - name: Le site publié (sans la version de test ni les captures)
         run: |
           mkdir _site
