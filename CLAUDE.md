@@ -54,7 +54,9 @@ supporters, actionnaires, DNCG.
 - `src/pwa/` : `manifest.webmanifest`, `icon.svg` (source ; PNG tirés par `node scripts/icons.mjs`, à relancer si l'icône change),
   `sw.js` (service worker : page réseau d'abord, le reste depuis le cache ; `__VERSION__` remplacé à la construction : un cache par
   version). Inscrit seulement en http(s) ; les parties restent dans IndexedDB.
-- `.github/workflows/pages.yml` : à chaque envoi sur `main`, `npm test` puis publication du jeu seul sur GitHub Pages. Un fichier
+- `.github/workflows/pages.yml` : à chaque envoi sur `main` (dépôt https://github.com/odin5767/tribune), chaque test de `npm test`
+  dans sa propre étape (en cas d'échec, ses lignes d'erreur en annotation), puis publication du jeu seul sur
+  https://odin5767.github.io/tribune/. Un fichier
   ajouté à `src/pwa` doit aussi être ajouté à `PWA_FILES` (build.mjs), à la liste de `sw.js` et à la copie du workflow.
 
 ## Architecture du jeu (dist/index.html)
