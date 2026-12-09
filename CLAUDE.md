@@ -62,8 +62,9 @@ supporters, actionnaires, DNCG.
 - `src/legacy/visuals.js` : blasons, maillots, portraits, graphiques (SVG générés)
 - `src/ui/` (Svelte, étape 3, écran par écran) : `App.svelte` possède `#app` ; sans partie, `Creation.svelte` (écran de
   création) ; sinon le cadre : `Entete.svelte`, `Menu.svelte` (geste `goTab`), `Jauges.svelte` (jauges, avertissements),
-  `ClassementCourt.svelte` (colonne de droite) et l'onglet. Les fenêtres (match en direct, fin de saison, négociation, fiches,
-  comparaison) viennent encore de `shell()` dans ui.js (morceau `over`, recréé entièrement à chaque `render()`, comme l'ancien
+  `ClassementCourt.svelte` (colonne de droite) et l'onglet ; `Live.svelte` (match en direct : sa minute, sa vitesse et le flash
+  des buts sont son état, geste `matchSuivant`). Les autres fenêtres (fin de saison, négociation, fiches, comparaison) viennent
+  encore de `shell()` dans ui.js (morceau `over`, recréé entièrement à chaque `render()`, comme l'ancien
   `innerHTML`) ; ses autres morceaux restent la référence du test. Ce que l'ancien cadre créait au premier affichage
   (sponsors, stade, play-offs journée par journée, personnages) l'est par `completer()` (src/season/newgame.ts), appelé par
   l'interface après une nouvelle partie et au chargement (pas par `newGame` ni `migrate` : le banc reste celui de l'original). Un onglet passé en

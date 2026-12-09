@@ -10,7 +10,7 @@ const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const ICO={perso:ic('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"/>'),histoire:ic('<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>'),identite:ic('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),sponsors:ic('<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),bureau:ic('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),finances:ic('<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>'),stade:ic('<ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/>'),saves:ic('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-6h8v6"/>'),tactique:ic('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3"/>'),club:ic('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5"/>'),acad:ic('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'),med:ic('<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>'),mercato:ic('<path d="M7 7h13l-3-3M17 17H4l3 3"/>'),recherche:ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),scout:ic('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),classement:ic('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'),clubs:ic('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'),monde:ic('<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>')};
 const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et les objectifs tenus.',Supporters:'Fait venir du monde au stade. Baisse si les billets sont chers ou les résultats mauvais.',Médias:'Influence les sponsors et la réputation du club.','Confiance du coach':'À zéro, l’entraîneur démissionne. Baisse quand tu refuses ses demandes ou imposes des joueurs.'};
 // L'affichage passe par la racine Svelte (src/ui/App.svelte) : écran de création, ou anciens écrans (shellHTML)
-function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
+function render(){SV.draw($('#app'),UI)}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
 const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement','clubs','monde','perso','histoire','saves'];
 // Le cadre, en morceaux : en-tête, menu, jauges, onglet, classement, fenêtres. App.svelte n'en affiche plus que les fenêtres (over) ;
@@ -26,7 +26,7 @@ function shell(){
  ${saveErr?`<div class="warn">${esc(saveErr)}</div>`:''}${G.dncg?`<div class="warn">DNCG : ${G.dncg.ban?'interdiction de recruter à titre onéreux · ':''}masse salariale plafonnée à ${money(G.dncg.cap)} brut (actuelle : ${money(wageBill())}).</div>`:''}`;
  const main=SVT.includes(tab)?null:({club,mercato,scout,acad,med,finances,stade,classement,monde,tactique,recherche,clubs,saves,sponsors,identite,perso,histoire})[tab]();
  const aside=wide2?null:`<div class="panel"><h2>${d.n}</h2>${tableHTML(G.div,true)}</div>`;
- const over=`${liveQ.length?liveHTML():modalHTML()}${!liveQ.length&&neg&&!G.modal?negHTML():''}${!liveQ.length&&sheet&&!G.modal&&!neg?sheetHTML():''}${!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():''}${!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg?clubHTML():''}`;
+ const over=`${liveQ.length?'':modalHTML()}${!liveQ.length&&neg&&!G.modal?negHTML():''}${!liveQ.length&&sheet&&!G.modal&&!neg?sheetHTML():''}${!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():''}${!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg?clubHTML():''}`;
  return {head,nav,top,wide2,main,aside,over};
 }
 function entryLabel(e){if(!e)return '';if(e.t==='L'){const o=nextOpp();return o?`${DIV[G.div].n}, J${e.r+1} : ${o.home?'reçoit':'se déplace à'} <b>${esc(o.n)}</b>${o.id===G.rival?' (derby)':''} · niveau ${Math.round(o.s)} contre ${Math.round(str())}`:''}
@@ -298,7 +298,7 @@ function liveHTML(){const L=liveQ[0];return `<div class="ov"><div class="modal l
  <div class="lvm"><span id="lvm">0'</span><div class="bar"><i id="lvb" style="width:0%;background:var(--c1)"></i></div></div>
  <div class="lpitch"><div class="lline"></div><div class="lcirc"></div><div class="lbox l"></div><div class="lbox r"></div><span class="lside l">${esc(L.hn)}</span><span class="lside r">${esc(L.an)}</span><div id="ball"></div><div id="lgoal" hidden></div></div><ul class="feed" id="lvf"></ul><div id="lvst"></div>
  <div class="next"><button class="ghost" id="lvfast">Accélérer</button><button class="ghost" id="lvskip">Aller au coup de sifflet</button><button id="lvnext" hidden>${liveQ.length>1?'Match suivant':'Continuer'}</button></div></div></div>`}
-function liveStart(){if(live&&live.q===liveQ[0])return liveDraw();clearInterval(live&&live.t);live={q:liveQ[0],m:0,sp:1,g:0};live.t=setInterval(()=>{live.m+=1;if(live.m>=90){live.m=90;clearInterval(live.t)}liveDraw()},110);liveDraw()}
+// Match en direct : src/ui/Live.svelte. liveHTML() et liveDraw() restent la référence de tests/onglets.mjs (crochet liveRef de build.mjs)
 function liveDraw(){const L=live.q,m=live.m,ev=L.evs.filter(e=>e.m<=m),gu=ev.filter(e=>e.t==='goal'&&e.me).length,gt=ev.filter(e=>e.t==='goal'&&!e.me).length;const el=$('#lvs');if(!el)return;
  el.textContent=L.home?`${gu} – ${gt}`:`${gt} – ${gu}`;$('#lvm').textContent=m+"'";$('#lvb').style.width=(m/90*100)+'%';
  const ic={goal:'BUT',yel:'Carton',red:'Rouge',inj:'Blessure',chance:'Occasion',sub:'Changement'};
@@ -318,9 +318,6 @@ document.addEventListener('click',e=>{
  if(!G)return; // écran de création : src/ui/Creation.svelte
  if(ds.cr){const [k,v]=ds.cr.split('|');UIA.choisirBlason(k,+v);return}
  if(ds.icol){UIA.choisirCouleurs(+ds.icol);return}
- if(b.id==='lvfast'&&live){clearInterval(live.t);live.t=setInterval(()=>{live.m=Math.min(90,live.m+1);if(live.m>=90)clearInterval(live.t);liveDraw()},25);return}
- if(b.id==='lvskip'&&live){clearInterval(live.t);live.m=90;live.skip=1;liveDraw();return}
- if(b.id==='lvnext'){clearInterval(live&&live.t);live=null;liveQ.shift();render();return}
  if(b.id==='tutook'){A.finirTuto();act();return}
  if(ds.hon){UIA.rendreHommage(+ds.hon);return}
  if(b.id==='celebok'){A.fermerCelebration();act();return}
@@ -407,6 +404,8 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  importerCode:txt=>{try{const g=migrate(JSON.parse(txt));if(!g||!g.club||!g.sq)throw 0;G=T.completer(g);save();tab='bureau';render();return ''}catch(x){return 'Code invalide.'}},
  importerFichier:f=>f.text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=T.completer(g);save();tab='bureau';render();return ''}catch(e){return 'Fichier invalide.'}}),
  nouvellePartie:()=>{G=null;tab='bureau';render()},
+ // Match en direct : match suivant (ou retour à l'écran)
+ matchSuivant:()=>{liveQ.shift();render()},
  // Histoire : hommage à une légende du Panthéon
  rendreHommage:i=>{A.rendreHommage(i);act()},
  // Clubs : fiche d'un club
@@ -418,5 +417,5 @@ const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},ge
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(T.completer),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{srng,hsh,cl,NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

@@ -39,6 +39,7 @@ export interface Ctx {
   signerJeune(id: string): void; libererJeune(id: string): void;
   ameliorerMedical(k: string): void; envoyerSpecialiste(id: string): void;
   setLtab(d: number): void; openClub(id: string): void; rendreHommage(i: number): void;
+  matchSuivant(): void;
   chargerEmplacement(n: number): void; copierVers(n: number): void; supprimerEmplacement(n: number): void; exporterCode(): void; telechargerPartie(): void;
   /** Texte du bouton après la copie */
   copierCode(): Promise<string>;

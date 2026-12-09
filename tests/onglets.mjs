@@ -149,6 +149,23 @@ const frame = () => page.evaluate(() => {
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`);
   const fr = await frame(); fr.seen.forEach(s => seen.add(s)); if (fr.diff) problems.push(`${where}, ${tab}, cadre : ${fr.diff}`); };
 
+/** La fenêtre du match en direct, comparée à l'ancien liveHTML() dessiné par liveDraw() à la minute m (flash du but à part) */
+const liveCmp = (m, skip) => page.evaluate(([m, skip]) => {
+  const canon = window.__canon, ov = document.querySelector('.modal.live')?.parentElement;
+  if (!ov) return { diff: 'pas de match en direct', seen: [] };
+  const ref = document.createElement('div'); ref.innerHTML = window.__legacy.liveRef(m, skip);
+  const box = document.createElement('div'); box.appendChild(ov.cloneNode(true));
+  for (const r of [ref, box]) r.querySelector('#lgoal')?.remove();
+  const a = canon(ref), b = canon(box);
+  let diff = '';
+  for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `minute ${m}, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
+  const Q = window.__legacy.liveQ(), L = Q[0], ev = L.evs.filter(e => e.m <= m), has = (t, me) => ev.some(e => e.t === t && (me == null || !!e.me === me));
+  return { diff, seen: [L.home ? 'domicile' : 'extérieur', L.att ? 'spectateurs' : 'sans-spectateurs', m >= 90 && L.motm && 'homme-du-match', Q.length > 1 ? 'suivant' : 'continuer',
+    has('goal', true) && 'but-pour', has('goal', false) && 'but-contre', has('yel') && 'carton', has('sub') && 'changement', has('chance') && 'occasion', (has('red') || has('inj')) && 'rouge-ou-blessure']
+    .filter(Boolean).map(x => 'live:' + x) };
+}, [m, skip]);
+const liveCheck = async (where, m, skip) => { const c = await liveCmp(m, skip); n++; c.seen.forEach(x => seen.add(x)); if (c.diff) problems.push(`${where}, match en direct : ${c.diff}`); };
+const liveRec = new Map();   // matchs vus en direct (par libellé), rejoués à la fin sur une horloge simulée
 const problems = [], seen = new Set();
 let n = 0, stop = 'fin des 900 étapes';
 for (let i = 0; i < 900; i++) {
@@ -156,6 +173,11 @@ for (let i = 0; i < 900; i++) {
   // un pas sur trois : matchs en direct coupés ou remis (les deux états de la case)
   if (i % 3 === 0) await page.evaluate(i => { const G = window.__G(); if (G) { G.opt.live = i % 6 !== 0; window.__render(); } }, i);
   if (await page.$('main')) for (const t of TABS) await check(`étape ${i}`, t);
+  // match en direct arrêté au coup de sifflet demandé (le clic du pas précédent) : comparé à l'ancien, puis gardé pour la fin
+  if (await page.$('.modal.live #lvnext:not([hidden])')) {
+    await liveCheck(`étape ${i}`, 90, true);
+    const L = await page.evaluate(() => JSON.stringify(window.__legacy.liveQ()[0])); if (liveRec.size < 40) liveRec.set(JSON.parse(L).label + liveRec.size, L);
+  }
   await page.evaluate(() => { window.__legacy.tab('bureau'); window.__render(); });
   const hit = await page.evaluate(order => { for (const s of order) { const el = document.querySelector(s); if (el && !el.disabled) { el.click(); return s; } } return null; }, order);
   if (!hit) { stop = 'plus rien à cliquer : ' + await page.evaluate(() => [...document.querySelectorAll('.modal button, .ov button')].map(b => b.id || JSON.stringify(b.dataset)).join(' ')); break; }
@@ -670,6 +692,7 @@ await clearOv();
     seen.add('clic-menu'); else problems.push('Menu : le clic n’ouvre pas l’onglet');
   await check('après le clic dans le menu', 'finances');
 }
+const LIVE_SAV = await page.evaluate(() => JSON.stringify(window.__G()));
 // Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
 // les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
 // importer (code invalide, code valide, fichier invalide) et, en dernier, l'écran de création
@@ -727,6 +750,54 @@ try {
   await page.click('#newgame');
   if (await page.evaluate(() => !window.__G() && !!document.querySelector('#start') && !!window.__kv('tribune-slot-' + window.__legacy.slot()))) seen.add('clic-sauvegardes-nouvelle'); else problems.push('Sauvegardes : écran de création non affiché');
 } catch (e) { problems.push('Sauvegardes : ' + String(e.message || e).split('\n')[0]); }
+// Match en direct, en dernier (l'horloge de la page devient simulée) : deux matchs vus pendant la saison, l'un à domicile avec des
+// buts des deux côtés si possible, l'autre à l'extérieur. Le premier minute par minute (110 ms) : la fenêtre comparée à l'ancienne,
+// le flash du dernier but montré 1,5 s (13 minutes) ; « Match suivant ». Le second : Accélérer (25 ms la minute), Aller au coup de
+// sifflet (sans flash), « Continuer » ferme la fenêtre.
+try {
+  const ms = [...liveRec.values()].map(x => JSON.parse(x));
+  const goals = (L, me) => L.evs.some(e => e.t === 'goal' && !!e.me === me);
+  const A = ms.find(L => L.home && goals(L, true) && goals(L, false) && L.evs.some(e => e.t === 'goal' && e.m < 80)) || ms.find(L => L.home) || ms[0];
+  const B = ms.find(L => !L.home && L !== A) || ms.find(L => L !== A);
+  if (!A || !B) throw new Error(`pas assez de matchs vus en direct (${ms.length})`);
+  await page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.tab('bureau'); window.__legacy.liveQ().length = 0; window.__render(); }, LIVE_SAV);
+  // horloge simulée et arrêtée : elle n'avance que par runFor (sinon le temps réel s'y ajoute)
+  await page.clock.install(); await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
+  await page.evaluate(([a, b]) => { window.__legacy.liveQ().push(a, b); window.__render(); }, [A, B]);
+  const state = () => page.evaluate(() => { const g = document.querySelector('#lgoal'); return { m: parseInt(document.querySelector('#lvm').textContent), hidden: g.hidden, cls: g.className, txt: g.textContent }; });
+  let flashes = 0;
+  for (let k = 0; k <= 90; k++) {
+    if (k) await page.clock.runFor(110);
+    const st = await state();
+    if (st.m !== k) { problems.push(`Direct : minute ${st.m} au lieu de ${k}`); break; }
+    await liveCheck('direct minute ' + k, k, false);
+    // flash : le dernier but marqué depuis moins de 1,5 s (minute du but à 13 minutes près)
+    const g = A.evs.filter(e => e.t === 'goal' && e.m <= k).pop(), on = !!g && (k - g.m) * 110 < 1500;
+    const want = on ? { hidden: false, cls: g.me ? 'me' : '', txt: 'BUT !' + g.txt.replace('But de ', '') } : null;
+    if (on) flashes++;
+    if (on ? (st.hidden || st.cls !== want.cls || st.txt !== want.txt) : !st.hidden) { problems.push(`Direct, minute ${k} : flash ${JSON.stringify(st)} au lieu de ${JSON.stringify(want)}`); break; }
+    if (problems.length >= 3) break;
+  }
+  if (flashes) seen.add('live:flash');
+  // les rendus de l'écran ne remettent pas le match à zéro
+  await page.evaluate(() => { window.__render(); window.__render(); });
+  if ((await state()).m === 90) seen.add('live:rendu'); else problems.push('Direct : un rendu a remis le match à zéro');
+  await page.click('#lvnext');
+  if ((await state()).m === 0 && await page.evaluate(() => window.__legacy.liveQ().length === 1)) seen.add('clic-live-suivant'); else problems.push('Direct : « Match suivant » sans effet');
+  await liveCheck('second match', 0, false);
+  await page.clock.runFor(110 * 5);
+  await page.click('#lvfast'); await page.clock.runFor(25 * 10);
+  if ((await state()).m === 15) seen.add('clic-live-accélérer'); else problems.push(`Direct : accéléré, minute ${(await state()).m} au lieu de 15`);
+  await liveCheck('second match accéléré', 15, false);
+  const before = await state();
+  await page.click('#lvskip');
+  const after = await state();
+  // au coup de sifflet demandé : pas de flash pour les buts découverts d'un coup (le flash en cours, s'il y en a un, reste)
+  if (after.m === 90 && (after.hidden || after.txt === before.txt)) seen.add('clic-live-sifflet'); else problems.push(`Direct : coup de sifflet ${JSON.stringify(after)}`);
+  await liveCheck('second match, coup de sifflet', 90, true);
+  await page.click('#lvnext');
+  if (await page.evaluate(() => !document.querySelector('.modal.live') && !!document.querySelector('main') && !window.__legacy.liveQ().length)) seen.add('clic-live-continuer'); else problems.push('Direct : « Continuer » ne ferme pas la fenêtre');
+} catch (e) { problems.push('Direct : ' + String(e.message || e).split('\n')[0]); }
 await browser.close();
 const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
@@ -757,6 +828,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['vide', 'pleins', 'confirmer', 'code', 'sans-date'].map(x => 'sauvegardes:' + x),
   ...['copier', 'supprimer', 'charger', 'code', 'copier-code', 'fichier', 'import-invalide', 'import', 'nouvelle'].map(x => 'clic-sauvegardes-' + x),
   ...['devise', 'mercato', 'erreur', 'dncg', 'dncg-interdiction', 'jauge-basse', 'rival', 'division-0', 'division-1', 'division-2', 'pleine-largeur'].map(x => 'cadre:' + x), 'clic-menu',
+  ...['domicile', 'extérieur', 'spectateurs', 'homme-du-match', 'suivant', 'continuer', 'but-pour', 'but-contre', 'carton', 'changement', 'occasion', 'flash', 'rendu'].map(x => 'live:' + x),
+  ...['suivant', 'continuer', 'accélérer', 'sifflet'].map(x => 'clic-live-' + x),
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];

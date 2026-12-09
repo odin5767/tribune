@@ -81,7 +81,9 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Le cadre : en-tête, menu, jauges et avertissements, classement de la colonne de droite (`Entete`, `Menu`, `Jauges`,
     `ClassementCourt`), comparés à `shell()` dans le même test. Ce que `shell()` créait au premier affichage (sponsors, stade,
     play-offs journée par journée, personnages) l'est par `completer()`, avant le premier affichage
-  - [ ] Les fenêtres (match en direct, fin de saison et dossiers en fenêtre, négociation, fiche joueur, comparaison, fiche club)
+  - [x] Match en direct (`src/ui/Live.svelte`), comparé minute par minute à l'ancien `liveHTML()` + `liveDraw()` sur une horloge
+    simulée (flash des buts, Accélérer, coup de sifflet, match suivant)
+  - [ ] Les autres fenêtres (fin de saison et dossiers en fenêtre, négociation, fiche joueur, comparaison, fiche club)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la

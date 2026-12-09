@@ -23,12 +23,16 @@
   import Menu from './Menu.svelte';
   import Jauges from './Jauges.svelte';
   import ClassementCourt from './ClassementCourt.svelte';
+  import Live from './Live.svelte';
   import type { Ctx } from './main.ts';
   let { ctx }: { ctx: Ctx } = $props();
   const playing = $derived.by(() => { ui.ver; return !!ctx.G; });
   // Le cadre (anciens morceaux de ui.js) et l'onglet ouvert, relus à chaque render()
   const P = $derived.by(() => { ui.ver; return playing ? ctx.shell() : null; });
   const tab = $derived.by(() => { ui.ver; return ctx.tab(); });
+  // match en direct : le premier de la file (même objet tant qu'il est montré : le composant garde sa minute)
+  const live = $derived.by(() => { ui.ver; return playing ? { L: ctx.liveQ[0] as any, more: ctx.liveQ.length > 1 } : null; });
+  const liveL = $derived(live?.L);
   // onglets en pleine largeur (sans le classement à droite)
   const WIDE = ['perso', 'histoire', 'identite', 'stade', 'sponsors', 'club', 'mercato', 'scout', 'acad', 'classement', 'recherche', 'clubs', 'saves', 'tactique'];
   const wide = $derived(WIDE.includes(tab));
@@ -47,6 +51,7 @@
       {/if}
     </main>{#if !wide}<aside><ClassementCourt {ctx} /></aside>{/if}</div>
   </div></div>
+  {#if liveL}{#key liveL}<Live {ctx} L={liveL} more={live!.more} />{/key}{/if}
   {#key ui.ver}{@html P.over}{/key}
 {:else}
   <Creation {ctx} />
