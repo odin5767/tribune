@@ -26,8 +26,12 @@ function shell(){
  ${saveErr?`<div class="warn">${esc(saveErr)}</div>`:''}${G.dncg?`<div class="warn">DNCG : ${G.dncg.ban?'interdiction de recruter à titre onéreux · ':''}masse salariale plafonnée à ${money(G.dncg.cap)} brut (actuelle : ${money(wageBill())}).</div>`:''}`;
  const main=SVT.includes(tab)?null:({club,mercato,scout,acad,med,finances,stade,classement,monde,tactique,recherche,clubs,saves,sponsors,identite,perso,histoire})[tab]();
  const aside=wide2?null:`<div class="panel"><h2>${d.n}</h2>${tableHTML(G.div,true)}</div>`;
- const over=`${liveQ.length?'':modalHTML()}${!liveQ.length&&neg&&!G.modal?negHTML():''}${!liveQ.length&&sheet&&!G.modal&&!neg?sheetHTML():''}${!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():''}${!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg?clubHTML():''}`;
- return {head,nav,top,wide2,main,aside,over};
+ // fenêtres : celles d'avant la fiche du joueur (overA), la fiche (Fiche.svelte, si fiche), celles d'après (overB). Une fiche dont le
+ // joueur n'existe plus se ferme (comme le faisait sheetHTML), avant de décider des fenêtres qui en dépendent
+ if(sheet&&!(sheet.cid?findP(sheet.cid,sheet.id):S(sheet.id)))sheet=null;
+ const overA=`${liveQ.length?'':modalHTML()}${!liveQ.length&&neg&&!G.modal?negHTML():''}`,fiche=!!(!liveQ.length&&sheet&&!G.modal&&!neg);
+ const overB=`${!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():''}${!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg?clubHTML():''}`;
+ return {head,nav,top,wide2,main,aside,overA,fiche,overB};
 }
 function entryLabel(e){if(!e)return '';if(e.t==='L'){const o=nextOpp();return o?`${DIV[G.div].n}, J${e.r+1} : ${o.home?'reçoit':'se déplace à'} <b>${esc(o.n)}</b>${o.id===G.rival?' (derby)':''} · niveau ${Math.round(o.s)} contre ${Math.round(str())}`:''}
  if(e.t==='I')return 'Trêve internationale';if(e.t==='C')return cupMine(e)?`Coupe de France · ${CUPR[e.k]}`:`Coupe de France (${CUPR[e.k]}) : tu n’es pas concerné`;
@@ -313,7 +317,7 @@ function liveDraw(){const L=live.q,m=live.m,ev=L.evs.filter(e=>e.m<=m),gu=ev.fil
 function clampAll(){G.actio=cl(G.actio);G.supp=cl(G.supp);G.media=cl(G.media);G.morale=cl(G.morale,-5,5);G.coach.conf=cl(G.coach.conf);G.price=Math.max(5,G.price);G.sq.forEach(p=>{p.mor=cl(p.mor)})}
 const act=()=>{if(G.forced&&!S(G.forced))G.forced=null;clampAll();save();render()};
 document.addEventListener('click',e=>{
- if(e.target.classList&&e.target.classList.contains('ov')&&(sheet||(neg&&neg.stage==='done'))){sheet=null;neg=null;render();return}
+ if(e.target.classList&&e.target.classList.contains('ov')&&neg&&neg.stage==='done'){sheet=null;neg=null;render();return}  // (fiche : Fiche.svelte)
  const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset;
  if(!G)return; // écran de création : src/ui/Creation.svelte
  if(ds.cr){const [k,v]=ds.cr.split('|');UIA.choisirBlason(k,+v);return}
@@ -329,7 +333,6 @@ document.addEventListener('click',e=>{
  if(ds.load){UIA.chargerEmplacement(+ds.load);return}
  if(ds.saveto){UIA.copierVers(+ds.saveto);return}
  if(ds.del){UIA.supprimerEmplacement(+ds.del);return}
- if(b.id==='closeSheet'){sheet=null;render();return}
  if(ds.flt){UIA.setFlt(ds.flt);return}if(ds.mflt){UIA.setMflt(ds.mflt);return}if(ds.lt){UIA.setLtab(+ds.lt);return}
  if(ds.obj!=null){A.annoncerObjectif(+ds.obj);act();return}
  if(ds.abo!=null){A.lancerAbonnements(+ds.abo);act();return}
@@ -339,14 +342,10 @@ document.addEventListener('click',e=>{
  if(b.id==='restart'){kvSet(slotKey(SLOT),null);G=null;tab='bureau';render();return}
  if(b.id==='cands'){UIA.proposeCoaches();return}
  if(ds.hire!=null){UIA.hireCoach(+ds.hire);return}
- if(ds.neg){const [cid,id]=ds.neg.split('|');UIA.negotiate(cid,id);return}
  if(ds.nc){negClub(+ds.nc);act();return}if(ds.np){negPlayer(+ds.np);act();return}if(ds.ny){A.dureeContrat(+ds.ny);render();return}
  if(b.id==='nclose'){neg=null;render();return}
- if(ds.renew){UIA.renew(ds.renew);return}
  if(ds.lend){UIA.lend(ds.lend);return}
  if(ds.rel){UIA.release(ds.rel);return}
- if(ds.force!=null){A.imposerJoueur(ds.force);act();return}
- if(ds.tl){A.listeTransferts(ds.tl);act();return}
  if(ds.shire!=null){UIA.embaucherRecruteur(+ds.shire);return}
  if(ds.sfire){UIA.renvoyerRecruteur(ds.sfire);return}
  if(ds.ssign!=null){UIA.negocierRapport(+ds.ssign);return}
@@ -374,6 +373,8 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  renew:id=>{sheet=null;startNeg('ME',id);render()},lend:id=>{A.preterJoueur(id);act()},release:id=>{A.libererJoueur(id);sheet=null;act()},
  proposeCoaches:()=>{A.proposerEntraineurs();render()},hireCoach:i=>hire(i),
  // Mercato (et fiche d'un joueur d'un autre club) : filtre par ligne, ouvrir une négociation
+ // fiche du joueur : imposer sa titularisation ('0' : laisser le coach décider), liste des transferts, fermer
+ imposerTitulaire:id=>{A.imposerJoueur(id);act()},listeTransferts:id=>{A.listeTransferts(id);act()},fermerFiche:()=>{sheet=null;render()},
  setMflt:k=>{mflt=k;render()},negotiate:(cid,id)=>{sheet=null;startNeg(cid,id);render()},
  // Stade : chantiers d'équipement, agrandir ou couvrir une tribune, racheter le stade
  lancerChantier:k=>{A.lancerChantier(k);act()},agrandirTribune:st=>{A.agrandirTribune(st);act()},couvrirTribune:st=>{A.couvrirTribune(st);act()},racheterStade:()=>{A.racheterStade();act()},
@@ -417,5 +418,5 @@ const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},ge
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(T.completer),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{srng,hsh,cl,NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{S,attrs,sheet:()=>sheet,srng,hsh,cl,NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

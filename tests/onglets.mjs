@@ -141,10 +141,21 @@ const frame = () => page.evaluate(() => {
     const a = canon(r), b = canon(x);
     for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `${k}, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   }
+  // la fiche du joueur, si elle est ouverte (ancien sheetHTML(), avec ses conditions d'affichage)
+  const fr = window.__legacy.fiche(), so = document.querySelector('.modal.sheet')?.parentElement, ft = so ? so.textContent : '';
+  if (!diff && (fr || so)) {
+    const a = canon(html(fr)), b = canon(box(so ? [so] : []));
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `fiche, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
+  }
+  const fs = !so ? [] : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
+    /Blessé \d/.test(ft) && 'blessé', ft.includes('International') && 'international', ft.includes('formé au club') && 'formé', ft.includes('arrivé de') && 'arrivé', ft.includes(' · aussi ') && 'poste2',
+    ft.includes(' · libre') && 'libre', ft.includes('Intérêt du joueur') && 'intérêt', so.querySelector('table') && 'historique', ft.includes('(rechute)') && 'rechute', ft.includes('Aucune blessure') && 'sans-blessure',
+    so.querySelectorAll('.row').length === 8 && 'huit-blessures', ft.includes('ValeurPrêt') && 'prêt', ft.includes('Négocier') && 'négocier', ft.includes('Prolonger') && 'prolonger', ft.includes('Laisser le coach') && 'laisser',
+    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x);
   const head = document.querySelector('header.top').textContent, warn = [...cont.querySelectorAll(':scope > .warn')].map(w => w.textContent).join(' ');
   return { diff, seen: [G.club.motto && 'devise', head.includes('Mercato ouvert') && 'mercato', warn.includes('Sauvegarde impossible') && 'erreur', G.dncg && (G.dncg.ban ? 'dncg-interdiction' : 'dncg'),
     [G.actio, G.supp, G.media, G.coach.conf].some(v => v < 25) && 'jauge-basse', aside && aside.querySelector('.tag') && 'rival', aside && 'division-' + G.div, !aside && 'pleine-largeur']
-    .filter(Boolean).map(x => 'cadre:' + x) };
+    .filter(Boolean).map(x => 'cadre:' + x).concat(fs) };
 });
 const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`);
   const fr = await frame(); fr.seen.forEach(s => seen.add(s)); if (fr.diff) problems.push(`${where}, ${tab}, cadre : ${fr.diff}`); };
@@ -692,6 +703,72 @@ await clearOv();
     seen.add('clic-menu'); else problems.push('Menu : le clic n’ouvre pas l’onglet');
   await check('après le clic dans le menu', 'finances');
 }
+// Fiche du joueur : situations forcées (un des nôtres avec tout : poste secondaire, formé au club, en vente, blessé, titularisation
+// imposée, historique, plus de 8 blessures ; un prêté ; un joueur d'un autre club, mercato ouvert ou non ; un libre ; un joueur
+// disparu), puis les boutons cliqués dans la fiche Svelte
+await clearOv();
+try {
+  const S0 = await page.evaluate(() => JSON.stringify(window.__G()));
+  const reset = () => page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.sheet(null); window.__legacy.tab('bureau'); window.__render(); }, S0);
+  const open = (code, sh) => page.evaluate(([code, sh]) => { const G = window.__G(); const x = new Function('G', code)(G); window.__legacy.sheet(sh || x); window.__render(); }, [code, sh]);
+  const sits = [
+    ['nôtre complet', `const p=G.sq[0];p.aca=1;p.r2=p.ro==='DC'?'DG':'DC';p.nat='Sénégal';p.from='FC <Autre>';p.tl=1;p.inj=3;p.ct=1;G.forced=p.id;
+      p.sh=[{s:'2025-2026',d:'Ligue 3',mj:30,g:5,pd:3,m:6.8},{s:'2024-2025',d:'National 2',mj:4,g:0,pd:0,m:null}];
+      p.ih=Array.from({length:10},(_,i)=>({d:'J'+(i+1),it:'Entorse <légère>',w:i+1,re:i%2}));p.ln=[6.5,7,5.25];p.h=[[1,60],[2,64],[3,90]];return {id:p.id,cid:null}`],
+    ['nôtre sans rien', `const p=G.sq[G.sq.length-1];delete p.r2;p.aca=0;delete p.from;p.tl=0;p.inj=0;p.ct=4;G.forced=null;p.sh=[];p.ih=[];p.ln=[];p.h=[];return {id:p.id,cid:null}`],
+    ['nôtre blessé, international', `const p=G.sq[1];p.inj=2;p.r=72;p.loan=0;G.forced=null;return {id:p.id,cid:null}`],
+    // attributs aux limites (note + 5 : en vert ; note − 11 et − 12 : grisé ou non) ; 26 ans : plus de potentiel estimé
+    ['nôtre aux limites', `const p=G.sq[4];p.r=60;p.age=26;p.o=[-11,-12,5,4,0,0,0,0,0,0].slice(0,p.o?p.o.length:6);return {id:p.id,cid:null}`],
+    ['nôtre prêté', `const p=G.sq[2];p.loan=1;return {id:p.id,cid:null}`],
+    ['autre club, mercato fermé', `const i=G.cal.findIndex((e,k)=>k>G.ci&&e.t==='L'&&new Date(e.d).getMonth()===10);if(i>0)G.ci=i;const c=G.L[G.div].find(x=>x!=='ME');return {id:G.clubs[c].sq[0].id,cid:c}`],
+    ['autre club, mercato ouvert', `const i=G.cal.findIndex(e=>e.t==='L'&&new Date(e.d).getMonth()===0);if(i>=0)G.ci=i;const c=G.L[(G.div+1)%3].find(x=>x!=='ME');return {id:G.clubs[c].sq[3].id,cid:c}`],
+    ['libre', `const i=G.cal.findIndex(e=>e.t==='L'&&new Date(e.d).getMonth()===0);if(i>=0)G.ci=i;return {id:G.free[0].id,cid:'FREE'}`],
+    ['disparu', `return {id:'zzz-absent',cid:null}`]];
+  for (const [k, code] of sits) { await reset(); await open(code); seen.add('forcé-fiche-' + k); for (const t of ['bureau', 'club']) await check('fiche forcée ' + k, t); }
+  // un joueur disparu ferme sa fiche : la fiche de club en attente derrière elle s'affiche
+  await reset();
+  await page.evaluate(() => { const G = window.__G(); window.__legacy.clubSheet(G.L[G.div].find(x => x !== 'ME')); window.__legacy.sheet({ id: 'zzz-absent', cid: null }); window.__render(); });
+  if (await page.evaluate(() => !!document.querySelector('#clubclose') && !document.querySelector('.modal.sheet'))) seen.add('fiche:disparu-fiche-club'); else problems.push('Fiche : un joueur disparu cache la fiche du club');
+  await clearOv(); await reset();
+  // intérêt des joueurs d'autres clubs : bas (rouge), moyen (orange), haut (vert), raisons neutres (•) ; comparé une fois par cas
+  const ids = await page.evaluate(() => { const G = window.__G(); return [0, 1, 2].flatMap(d => G.L[d].filter(c => c !== 'ME').slice(0, 6).flatMap(c => G.clubs[c].sq.slice(0, 5).map(p => ({ id: p.id, cid: c })))); });
+  const got = new Set();
+  for (const sh of ids) {
+    await page.evaluate(sh => { window.__legacy.sheet(sh); window.__render(); }, sh);
+    const k = await page.evaluate(() => { const i = document.querySelector('.modal.sheet .intr .bar i'); if (!i) return []; const w = parseFloat(i.style.width);
+      return [w >= 55 ? 'intérêt-haut' : w >= 40 ? 'intérêt-moyen' : 'intérêt-bas', w >= 50 && w < 55 && 'intérêt-50-54', [...document.querySelectorAll('.modal.sheet .why li')].some(l => l.textContent.startsWith('•')) && 'intérêt-neutre'].filter(Boolean); });
+    const nw = k.filter(x => !got.has(x));
+    if (nw.length) { nw.forEach(x => { got.add(x); seen.add('fiche:' + x); }); await check('fiche, ' + nw.join(', '), 'mercato'); }
+  }
+  await reset();
+  // boutons : imposer, laisser le coach décider, liste des transferts (placer, retirer), prolonger (négociation), fermer, clic à côté
+  const st = () => page.evaluate(() => { const G = window.__G(), sh = document.querySelector('.modal.sheet'); return { open: !!sh, forced: G.forced, neg: !!document.querySelector('#nclose') }; });
+  const P = await page.evaluate(() => { const G = window.__G(); const p = G.sq.find(x => !x.inj && !x.loan && x.ct <= 2) || G.sq.find(x => !x.inj && !x.loan); p.ct = 1; p.tl = 0; G.forced = null; window.__render(); return p.id; });
+  await open('return null', { id: P, cid: null });
+  await page.click('.modal.sheet [data-force]:not([data-force="0"])');
+  if ((await st()).forced === P && (await st()).open && JSON.parse(await page.evaluate(() => window.__kv('tribune-slot-' + window.__legacy.slot()))).forced === P) seen.add('clic-fiche-imposer'); else problems.push('Fiche : imposer sans effet');
+  await check('fiche après imposer', 'club');
+  await page.click('.modal.sheet [data-force="0"]');
+  if ((await st()).forced == null) seen.add('clic-fiche-laisser'); else problems.push('Fiche : laisser le coach décider sans effet');
+  await page.click('.modal.sheet [data-tl]');
+  const tl1 = await page.evaluate(id => window.__G().sq.find(p => p.id === id).tl && JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot())).sq.find(p => p.id === id).tl, P);
+  await check('fiche après liste des transferts', 'club');
+  await page.click('.modal.sheet [data-tl]');
+  if (tl1 && !(await page.evaluate(id => window.__G().sq.find(p => p.id === id).tl, P))) seen.add('clic-fiche-liste'); else problems.push('Fiche : liste des transferts sans effet');
+  await page.click('.modal.sheet [data-renew]');
+  if (!(await st()).open && (await st()).neg) seen.add('clic-fiche-prolonger'); else problems.push('Fiche : prolonger n’ouvre pas la négociation');
+  await clearOv();
+  await open('return null', { id: P, cid: null }); await page.click('#closeSheet');
+  if (!(await st()).open) seen.add('clic-fiche-fermer'); else problems.push('Fiche : Fermer sans effet');
+  await open('return null', { id: P, cid: null }); await page.mouse.click(4, 4);
+  if (!(await st()).open) seen.add('clic-fiche-à-côté'); else problems.push('Fiche : clic à côté sans effet');
+  // négocier (joueur d'un autre club, mercato ouvert)
+  await reset();
+  const O = await page.evaluate(() => { const G = window.__G(), i = G.cal.findIndex(e => e.t === 'L' && new Date(e.d).getMonth() === 0); if (i >= 0) G.ci = i; const c = G.L[G.div].find(x => x !== 'ME'); return { id: G.clubs[c].sq[1].id, cid: c }; });
+  await open('return null', O); await page.click('.modal.sheet [data-neg]');
+  if (!(await st()).open && (await st()).neg) seen.add('clic-fiche-négocier'); else problems.push('Fiche : Négocier n’ouvre pas la négociation');
+  await clearOv(); await reset();
+} catch (e) { problems.push('Fiche : ' + String(e.message || e).split('\n')[0]); }
 const LIVE_SAV = await page.evaluate(() => JSON.stringify(window.__G()));
 // Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
 // les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
@@ -830,6 +907,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['devise', 'mercato', 'erreur', 'dncg', 'dncg-interdiction', 'jauge-basse', 'rival', 'division-0', 'division-1', 'division-2', 'pleine-largeur'].map(x => 'cadre:' + x), 'clic-menu',
   ...['domicile', 'extérieur', 'spectateurs', 'homme-du-match', 'suivant', 'continuer', 'but-pour', 'but-contre', 'carton', 'changement', 'occasion', 'flash', 'rendu'].map(x => 'live:' + x),
   ...['suivant', 'continuer', 'accélérer', 'sifflet'].map(x => 'clic-live-' + x),
+  ...['nôtre', 'autre', 'imposé', 'titulaire', 'en-vente', 'blessé', 'international', 'formé', 'arrivé', 'poste2', 'libre', 'intérêt', 'historique', 'rechute', 'sans-blessure', 'huit-blessures', 'prêt', 'négocier', 'prolonger', 'laisser', 'imposer-désactivé', 'retirer', 'disparu-fiche-club', 'intérêt-haut', 'intérêt-moyen', 'intérêt-bas', 'intérêt-50-54', 'intérêt-neutre'].map(x => 'fiche:' + x),
+  ...['imposer', 'laisser', 'liste', 'prolonger', 'fermer', 'à-côté', 'négocier'].map(x => 'clic-fiche-' + x),
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];

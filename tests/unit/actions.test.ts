@@ -105,6 +105,11 @@ const SVELTE = (t: string, tg: any): string => {
   if (t === 'click' && tg.id === 'scands') return 'UIA.proposerRecruteurs()';   // Recrutement
   if (t === 'change' && tg.dataset?.reg != null) return `UIA.envoyerRecruteur(${JSON.stringify(tg.dataset.reg)},${JSON.stringify(tg.value)})`;
   if (t === 'change' && tg.id === 'motto') return `UIA.changerDevise(${JSON.stringify(tg.value)})`;   // Identité
+  // fiche du joueur : négocier, prolonger, liste des transferts, imposer sa titularisation
+  if (t === 'click' && tg.dataset?.neg != null) { const [cid, id] = tg.dataset.neg.split('|'); return `UIA.negotiate(${JSON.stringify(cid)},${JSON.stringify(id)})`; }
+  if (t === 'click' && tg.dataset?.renew != null) return `UIA.renew(${JSON.stringify(tg.dataset.renew)})`;
+  if (t === 'click' && tg.dataset?.tl != null) return `UIA.listeTransferts(${JSON.stringify(tg.dataset.tl)})`;
+  if (t === 'click' && tg.dataset?.force != null) return `UIA.imposerTitulaire(${JSON.stringify(tg.dataset.force)})`;
   return '';
 };
 
