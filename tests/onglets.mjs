@@ -153,15 +153,23 @@ const frame = () => page.evaluate(() => {
     const a = canon(html(nr)), b = canon(box(no ? [no] : []));
     for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `négociation, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   }
+  // la fiche d'un club, si elle est ouverte (ancien clubHTML(), avec ses conditions d'affichage)
+  const cr = window.__legacy.clubFiche(), co = document.querySelector('#clubclose')?.closest('.ov'), ct = co ? co.textContent : '';
+  if (!diff && (cr || co)) {
+    const a = canon(html(cr)), b = canon(box(co ? [co] : []));
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `fiche club, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
+  }
+  const cs = !co ? [] : ['ouverte', ct.includes('ton rival') && 'rival', ct.includes('Prêté par toi') && 'prêté', ct.includes('Titulaire') && 'titulaire', 'div-' + (ct.includes('Ligue 1 ·') ? 2 : ct.includes('Ligue 2 ·') ? 1 : 0)]
+    .filter(Boolean).map(x => 'fiche-club:' + x);
   const N = window.__legacy.negG();
   const ns = !no || !N ? [] : ['stage-' + N.stage, N.cid === 'ME' && 'prolongation', N.cid === 'FREE' && 'libre', N.cid === 'ABR' && 'étranger', N.nfs && N.stage === 'club' && 'hors-norme',
     N.inst && N.stage === 'club' && 'échelonné', N.tries && N.stage === 'club' && 'essai', N.msg && 'message', N.rival && N.stage !== 'done' && 'rival', nt.includes('Intérêt du joueur') && 'intérêt',
     nt.includes('(aussi ') && 'poste2', N.stage === 'done' && !nt.includes(' ans · note ') && 'fini-sans-joueur', N.stage === 'player' && 'durée-' + N.yrs].filter(Boolean).map(x => 'négo:' + x);
-  const fs = !so ? ns : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
+  const fs = !so ? ns.concat(cs) : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
     /Blessé \d/.test(ft) && 'blessé', ft.includes('International') && 'international', ft.includes('formé au club') && 'formé', ft.includes('arrivé de') && 'arrivé', ft.includes(' · aussi ') && 'poste2',
     ft.includes(' · libre') && 'libre', ft.includes('Intérêt du joueur') && 'intérêt', so.querySelector('table') && 'historique', ft.includes('(rechute)') && 'rechute', ft.includes('Aucune blessure') && 'sans-blessure',
     so.querySelectorAll('.row').length === 8 && 'huit-blessures', ft.includes('ValeurPrêt') && 'prêt', ft.includes('Négocier') && 'négocier', ft.includes('Prolonger') && 'prolonger', ft.includes('Laisser le coach') && 'laisser',
-    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x).concat(ns);
+    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x).concat(ns, cs);
   const head = document.querySelector('header.top').textContent, warn = [...cont.querySelectorAll(':scope > .warn')].map(w => w.textContent).join(' ');
   return { diff, seen: [G.club.motto && 'devise', head.includes('Mercato ouvert') && 'mercato', warn.includes('Sauvegarde impossible') && 'erreur', G.dncg && (G.dncg.ban ? 'dncg-interdiction' : 'dncg'),
     [G.actio, G.supp, G.media, G.coach.conf].some(v => v < 25) && 'jauge-basse', aside && aside.querySelector('.tag') && 'rival', aside && 'division-' + G.div, !aside && 'pleine-largeur']
@@ -848,6 +856,30 @@ try {
   if (await N()) seen.add('clic-négo-à-côté-en-cours'); else problems.push('Négociation : un clic à côté ferme une négociation en cours');
   await clearOv(); await reset();
 } catch (e) { problems.push('Négociation : ' + String(e.message || e).split('\n')[0]); }
+// Fiche club : un club de chaque division, le rival, un club à qui nous prêtons un joueur, un club disparu (la fiche se ferme) ;
+// puis un nom cliqué (fiche du joueur, fiche club fermée) et Fermer
+await clearOv();
+try {
+  const S0 = await page.evaluate(() => JSON.stringify(window.__G()));
+  const reset = () => page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.sheet(null); window.__legacy.negV(null); window.__legacy.clubSheet(null); window.__legacy.tab('bureau'); window.__render(); }, S0);
+  const open = code => page.evaluate(code => { const G = window.__G(); window.__legacy.clubSheet(new Function('G', code)(G)); window.__render(); }, code);
+  const sits = [['Ligue 3', "return G.L[0].find(c=>c!=='ME'&&c!==G.rival)"], ['Ligue 2', "return G.L[1].find(c=>c!=='ME')"], ['Ligue 1', "return G.L[2].find(c=>c!=='ME')"],
+    ['rival', "return G.rival"], ['prêt', "const c=G.L[G.div].find(x=>x!=='ME'&&x!==G.rival);G.clubs[c].sq[2].lo='ME';G.clubs[c].sq[4].lo=G.rival;return c"], ['disparu', "return 'zzz-club-absent'"]];
+  let gone = false;   // club disparu : fiche fermée par l'affichage du jeu, avant toute comparaison (l'ancien clubHTML la fermerait aussi)
+  for (const [k, code] of sits) { await reset(); await open(code); if (k === 'disparu') gone = await page.evaluate(() => !document.querySelector('#clubclose') && window.__legacy.clubSheetV() === null);
+    seen.add('forcé-fiche-club-' + k); for (const t of ['bureau', 'clubs']) await check('fiche club forcée ' + k, t); }
+  if (gone) seen.add('fiche-club:disparu'); else problems.push('Fiche club : un club disparu reste affiché');
+  await reset();
+  const C = await page.evaluate(() => { const G = window.__G(); return G.L[G.div].find(x => x !== 'ME'); });
+  await open(`return ${JSON.stringify(C)}`);
+  const pid = await page.evaluate(() => { const b = document.querySelectorAll('#clubclose')[0].closest('.ov').querySelectorAll('button.lnk')[3]; b.click(); return b.dataset.sheet; });
+  if (await page.evaluate(([pid, C]) => !document.querySelector('#clubclose') && !!document.querySelector('.modal.sheet') && document.querySelector('.modal.sheet h2').textContent === window.__G().clubs[C].sq.find(p => p.id === pid).n, [pid, C])) seen.add('clic-fiche-club-joueur');
+  else problems.push('Fiche club : le nom n’ouvre pas la fiche du joueur');
+  await check('après un nom de la fiche club', 'clubs');
+  await reset(); await open(`return ${JSON.stringify(C)}`); await page.click('#clubclose');
+  if (await page.evaluate(() => !document.querySelector('#clubclose'))) seen.add('clic-fiche-club-fermer'); else problems.push('Fiche club : Fermer sans effet');
+  await reset();
+} catch (e) { problems.push('Fiche club : ' + String(e.message || e).split('\n')[0]); }
 const LIVE_SAV = await page.evaluate(() => JSON.stringify(window.__G()));
 // Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
 // les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
@@ -989,6 +1021,7 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['nôtre', 'autre', 'imposé', 'titulaire', 'en-vente', 'blessé', 'international', 'formé', 'arrivé', 'poste2', 'libre', 'intérêt', 'historique', 'rechute', 'sans-blessure', 'huit-blessures', 'prêt', 'négocier', 'prolonger', 'laisser', 'imposer-désactivé', 'retirer', 'disparu-fiche-club', 'intérêt-haut', 'intérêt-moyen', 'intérêt-bas', 'intérêt-50-54', 'intérêt-neutre'].map(x => 'fiche:' + x),
   ...['stage-club', 'stage-player', 'stage-done', 'prolongation', 'libre', 'hors-norme', 'échelonné', 'essai', 'message', 'rival', 'intérêt', 'poste2', 'fini-sans-joueur', 'durée-1', 'durée-3', 'durée-4', 'disparu'].map(x => 'négo:' + x),
   ...['échelonné', 'échelonné-retiré', 'offre-club', 'hors-norme', 'durée', 'offre-joueur', 'abandonner', 'à-côté', 'à-côté-en-cours'].map(x => 'clic-négo-' + x),
+  ...['ouverte', 'rival', 'prêté', 'titulaire', 'div-0', 'div-1', 'div-2', 'disparu'].map(x => 'fiche-club:' + x), 'clic-fiche-club-joueur', 'clic-fiche-club-fermer',
   ...['imposer', 'laisser', 'liste', 'prolonger', 'fermer', 'à-côté', 'négocier'].map(x => 'clic-fiche-' + x),
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',

@@ -87,7 +87,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     prolonger, négocier, fermer), même test
   - [x] Négociation (`src/ui/Nego.svelte`, intérêt du joueur dans `Interet.svelte` : indemnité, salaire, durée, paiement
     échelonné, prolongation, abandonner), même test
-  - [ ] Les autres fenêtres (fin de saison et dossiers en fenêtre, comparaison, fiche club)
+  - [x] Fiche club (`src/ui/FicheClub.svelte` : division, rang, budget, effectif, fiche d'un joueur), même test
+  - [ ] Les autres fenêtres (fin de saison et dossiers en fenêtre, comparaison)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la

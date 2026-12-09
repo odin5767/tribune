@@ -26,6 +26,7 @@
   import Live from './Live.svelte';
   import Fiche from './Fiche.svelte';
   import Nego from './Nego.svelte';
+  import FicheClub from './FicheClub.svelte';
   import type { Ctx } from './main.ts';
   let { ctx }: { ctx: Ctx } = $props();
   const playing = $derived.by(() => { ui.ver; return !!ctx.G; });
@@ -54,7 +55,7 @@
     </main>{#if !wide}<aside><ClassementCourt {ctx} /></aside>{/if}</div>
   </div></div>
   {#if liveL}{#key liveL}<Live {ctx} L={liveL} more={live!.more} />{/key}{/if}
-  {#key ui.ver}{@html P.overA}{/key}{#if P.nego}<Nego {ctx} />{/if}{#if P.fiche}<Fiche {ctx} />{/if}{#key ui.ver}{@html P.overB}{/key}
+  {#key ui.ver}{@html P.overA}{/key}{#if P.nego}<Nego {ctx} />{/if}{#if P.fiche}<Fiche {ctx} />{/if}{#key ui.ver}{@html P.overB}{/key}{#if P.club}<FicheClub {ctx} />{/if}
 {:else}
   <Creation {ctx} />
 {/if}

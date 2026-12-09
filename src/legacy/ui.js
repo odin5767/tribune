@@ -33,8 +33,11 @@ function shell(){
  if(nego&&neg.stage!=='done'&&!(neg.cid==='ME'?S(neg.id):findP(neg.cid,neg.id)))neg=null;
  if(sheet&&!(sheet.cid?findP(sheet.cid,sheet.id):S(sheet.id)))sheet=null;
  const fiche=!!(!liveQ.length&&sheet&&!G.modal&&!neg);
- const overB=`${!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():''}${!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg?clubHTML():''}`;
- return {head,nav,top,wide2,main,aside,overA,nego:!!(nego&&neg),fiche,overB};
+ // comparaison (overB, HTML) puis fiche club (FicheClub.svelte) ; un club disparu ferme sa fiche, comme le faisait clubHTML
+ const overB=!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():'';
+ if(!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg&&!G.clubs[clubSheet])clubSheet=null;
+ const club=!!(!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg);
+ return {head,nav,top,wide2,main,aside,overA,nego:!!(nego&&neg),fiche,overB,club};
 }
 function entryLabel(e){if(!e)return '';if(e.t==='L'){const o=nextOpp();return o?`${DIV[G.div].n}, J${e.r+1} : ${o.home?'reçoit':'se déplace à'} <b>${esc(o.n)}</b>${o.id===G.rival?' (derby)':''} · niveau ${Math.round(o.s)} contre ${Math.round(str())}`:''}
  if(e.t==='I')return 'Trêve internationale';if(e.t==='C')return cupMine(e)?`Coupe de France · ${CUPR[e.k]}`:`Coupe de France (${CUPR[e.k]}) : tu n’es pas concerné`;
@@ -327,8 +330,6 @@ document.addEventListener('click',e=>{
  if(b.id==='tutook'){A.finirTuto();act();return}
  if(ds.hon){UIA.rendreHommage(+ds.hon);return}
  if(b.id==='celebok'){A.fermerCelebration();act();return}
- if(ds.sheet){UIA.openSheet(ds.sheet,ds.scid||null);return}
- if(ds.club){UIA.openClub(ds.club);return}if(b.id==='clubclose'){clubSheet=null;render();return}
  if(ds.sp){const [k,id]=ds.sp.split('|');UIA.signerSponsor(k,id);return}
  if(ds.spc){UIA.mettreEnConcurrence(ds.spc);return}
  if(b.id==='cmpclose'){cmpOpen=false;render();return}
@@ -413,7 +414,7 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  // Histoire : hommage à une légende du Panthéon
  rendreHommage:i=>{A.rendreHommage(i);act()},
  // Clubs : fiche d'un club
- openClub:id=>{clubSheet=id;render()},
+ openClub:id=>{clubSheet=id;render()},fermerClub:()=>{clubSheet=null;render()},
  toggleCmp:(cid,id)=>{const i=cmp.findIndex(c=>c.id===id);if(i>=0)cmp.splice(i,1);else{cmp.push({cid,id});if(cmp.length>2)cmp.shift()}render()},openCmp:()=>{cmpOpen=true;render()},clearCmp:()=>{cmp=[];render()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
@@ -421,5 +422,5 @@ const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},ge
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(T.completer),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{S,attrs,sheet:()=>sheet,neg:()=>neg,srng,hsh,cl,NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{S,attrs,sheet:()=>sheet,neg:()=>neg,clubSheet:()=>clubSheet,srng,hsh,cl,NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});
