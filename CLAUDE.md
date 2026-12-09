@@ -66,8 +66,8 @@ supporters, actionnaires, DNCG.
   des buts sont son état, geste `matchSuivant`), `Fiche.svelte` (fiche d'un joueur ; gestes `renew`, `imposerTitulaire`,
   `listeTransferts`, `negotiate`, `fermerFiche`), `Nego.svelte` (négociation ; gestes `offreClub`, `offreJoueur`, `dureeContrat`,
   `paiementEchelonne`, `fermerNegociation`) ; `Interet.svelte` (intérêt du joueur) sert aux deux ; `FicheClub.svelte` (fiche d'un
-  club ; gestes `openSheet`, `fermerClub`). Les autres fenêtres (fin de saison, comparaison) viennent encore de `shell()` dans ui.js
-  (morceaux `overA`, avant la négociation, et `overB`, avant la fiche club, recréé entièrement à chaque `render()`, comme l'ancien
+  club ; gestes `openSheet`, `fermerClub`), `Comparaison.svelte` (deux joueurs ; geste `fermerComparaison`). La fin de saison et les
+  dossiers en fenêtre viennent encore de `shell()` dans ui.js (morceau `overA`, avant la négociation, recréé entièrement à chaque `render()`, comme l'ancien
   `innerHTML`) ; ses autres morceaux restent la référence du test. Ce que l'ancien cadre créait au premier affichage
   (sponsors, stade, play-offs journée par journée, personnages) l'est par `completer()` (src/season/newgame.ts), appelé par
   l'interface après une nouvelle partie et au chargement (pas par `newGame` ni `migrate` : le banc reste celui de l'original). Un onglet passé en

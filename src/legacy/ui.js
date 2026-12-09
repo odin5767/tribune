@@ -27,17 +27,19 @@ function shell(){
  const main=SVT.includes(tab)?null:({club,mercato,scout,acad,med,finances,stade,classement,monde,tactique,recherche,clubs,saves,sponsors,identite,perso,histoire})[tab]();
  const aside=wide2?null:`<div class="panel"><h2>${d.n}</h2>${tableHTML(G.div,true)}</div>`;
  // fenêtres, dans l'ordre : fin de saison et dossiers (overA), négociation (Nego.svelte, si nego), fiche du joueur (Fiche.svelte, si
- // fiche), comparaison et fiche club (overB). Une négociation en cours ou une fiche dont le joueur n'existe plus se ferme (comme le
+ // fiche), comparaison et fiche club (plus bas). Une négociation en cours ou une fiche dont le joueur n'existe plus se ferme (comme le
  // faisaient negHTML et sheetHTML à leur affichage), avant de décider des fenêtres qui en dépendent
  const overA=liveQ.length?'':modalHTML(),nego=!!(!liveQ.length&&neg&&!G.modal);
  if(nego&&neg.stage!=='done'&&!(neg.cid==='ME'?S(neg.id):findP(neg.cid,neg.id)))neg=null;
  if(sheet&&!(sheet.cid?findP(sheet.cid,sheet.id):S(sheet.id)))sheet=null;
  const fiche=!!(!liveQ.length&&sheet&&!G.modal&&!neg);
- // comparaison (overB, HTML) puis fiche club (FicheClub.svelte) ; un club disparu ferme sa fiche, comme le faisait clubHTML
- const overB=!liveQ.length&&cmpOpen&&!G.modal?cmpHTML():'';
+ // comparaison (Comparaison.svelte, si cmp) puis fiche club (FicheClub.svelte, si club) ; une comparaison sans ses deux joueurs ou un
+ // club disparu ferme sa fenêtre, comme le faisaient cmpHTML et clubHTML
+ if(!liveQ.length&&cmpOpen&&!G.modal&&cmp.map(c=>c.cid==='ME'?S(c.id):findP(c.cid,c.id)).filter(Boolean).length<2)cmpOpen=false;
+ const cmpOn=!!(!liveQ.length&&cmpOpen&&!G.modal);
  if(!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg&&!G.clubs[clubSheet])clubSheet=null;
  const club=!!(!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg);
- return {head,nav,top,wide2,main,aside,overA,nego:!!(nego&&neg),fiche,overB,club};
+ return {head,nav,top,wide2,main,aside,overA,nego:!!(nego&&neg),fiche,cmp:cmpOn,club};
 }
 function entryLabel(e){if(!e)return '';if(e.t==='L'){const o=nextOpp();return o?`${DIV[G.div].n}, J${e.r+1} : ${o.home?'reçoit':'se déplace à'} <b>${esc(o.n)}</b>${o.id===G.rival?' (derby)':''} · niveau ${Math.round(o.s)} contre ${Math.round(str())}`:''}
  if(e.t==='I')return 'Trêve internationale';if(e.t==='C')return cupMine(e)?`Coupe de France · ${CUPR[e.k]}`:`Coupe de France (${CUPR[e.k]}) : tu n’es pas concerné`;
@@ -332,7 +334,6 @@ document.addEventListener('click',e=>{
  if(b.id==='celebok'){A.fermerCelebration();act();return}
  if(ds.sp){const [k,id]=ds.sp.split('|');UIA.signerSponsor(k,id);return}
  if(ds.spc){UIA.mettreEnConcurrence(ds.spc);return}
- if(b.id==='cmpclose'){cmpOpen=false;render();return}
  if(ds.load){UIA.chargerEmplacement(+ds.load);return}
  if(ds.saveto){UIA.copierVers(+ds.saveto);return}
  if(ds.del){UIA.supprimerEmplacement(+ds.del);return}
@@ -415,7 +416,7 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  rendreHommage:i=>{A.rendreHommage(i);act()},
  // Clubs : fiche d'un club
  openClub:id=>{clubSheet=id;render()},fermerClub:()=>{clubSheet=null;render()},
- toggleCmp:(cid,id)=>{const i=cmp.findIndex(c=>c.id===id);if(i>=0)cmp.splice(i,1);else{cmp.push({cid,id});if(cmp.length>2)cmp.shift()}render()},openCmp:()=>{cmpOpen=true;render()},clearCmp:()=>{cmp=[];render()}};
+ toggleCmp:(cid,id)=>{const i=cmp.findIndex(c=>c.id===id);if(i>=0)cmp.splice(i,1);else{cmp.push({cid,id});if(cmp.length>2)cmp.shift()}render()},openCmp:()=>{cmpOpen=true;render()},fermerComparaison:()=>{cmpOpen=false;render()},clearCmp:()=>{cmp=[];render()}};
 // Ce que ui.js donne aux composants Svelte (type Ctx de src/ui/main.ts)
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
  slots:()=>[1,2,3].map(n=>readSlot(n)),A,refresh:()=>render(),

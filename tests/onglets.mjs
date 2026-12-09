@@ -161,15 +161,24 @@ const frame = () => page.evaluate(() => {
   }
   const cs = !co ? [] : ['ouverte', ct.includes('ton rival') && 'rival', ct.includes('Prêté par toi') && 'prêté', ct.includes('Titulaire') && 'titulaire', 'div-' + (ct.includes('Ligue 1 ·') ? 2 : ct.includes('Ligue 2 ·') ? 1 : 0)]
     .filter(Boolean).map(x => 'fiche-club:' + x);
+  // la comparaison, si elle est ouverte (ancien cmpHTML(), avec ses conditions d'affichage)
+  const mr = window.__legacy.cmpFiche(), mo = document.querySelector('#cmpclose')?.closest('.ov'), mt = mo ? mo.textContent : '';
+  if (!diff && (mr || mo)) {
+    const a = canon(html(mr)), b = canon(box(mo ? [mo] : []));
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `comparaison, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
+  }
+  const ms = !mo ? [] : ['ouverte', [...mo.querySelectorAll('tbody tr td:nth-child(2)')].some(t => t.textContent.includes(' / ')) && 'attributs-différents',
+    mo.querySelector('td.hi') && 'meilleur', [...mo.querySelectorAll('tbody tr')].some(r => r.children[0].className !== 'hi' && r.children[2].className !== 'hi' && /^\d+$/.test(r.children[0].textContent) && r.children[0].textContent === r.children[2].textContent && !/Âge|Contrat/.test(r.children[1].textContent)) && 'égalité',
+    /\d ans?$/.test(mo.querySelector('tbody tr:last-child td').textContent) && mo.querySelector('tbody tr:last-child td').textContent.endsWith(' an') && 'un-an'].filter(Boolean).map(x => 'comparaison:' + x);
   const N = window.__legacy.negG();
   const ns = !no || !N ? [] : ['stage-' + N.stage, N.cid === 'ME' && 'prolongation', N.cid === 'FREE' && 'libre', N.cid === 'ABR' && 'étranger', N.nfs && N.stage === 'club' && 'hors-norme',
     N.inst && N.stage === 'club' && 'échelonné', N.tries && N.stage === 'club' && 'essai', N.msg && 'message', N.rival && N.stage !== 'done' && 'rival', nt.includes('Intérêt du joueur') && 'intérêt',
     nt.includes('(aussi ') && 'poste2', N.stage === 'done' && !nt.includes(' ans · note ') && 'fini-sans-joueur', N.stage === 'player' && 'durée-' + N.yrs].filter(Boolean).map(x => 'négo:' + x);
-  const fs = !so ? ns.concat(cs) : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
+  const fs = !so ? ns.concat(cs, ms) : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
     /Blessé \d/.test(ft) && 'blessé', ft.includes('International') && 'international', ft.includes('formé au club') && 'formé', ft.includes('arrivé de') && 'arrivé', ft.includes(' · aussi ') && 'poste2',
     ft.includes(' · libre') && 'libre', ft.includes('Intérêt du joueur') && 'intérêt', so.querySelector('table') && 'historique', ft.includes('(rechute)') && 'rechute', ft.includes('Aucune blessure') && 'sans-blessure',
     so.querySelectorAll('.row').length === 8 && 'huit-blessures', ft.includes('ValeurPrêt') && 'prêt', ft.includes('Négocier') && 'négocier', ft.includes('Prolonger') && 'prolonger', ft.includes('Laisser le coach') && 'laisser',
-    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x).concat(ns, cs);
+    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x).concat(ns, cs, ms);
   const head = document.querySelector('header.top').textContent, warn = [...cont.querySelectorAll(':scope > .warn')].map(w => w.textContent).join(' ');
   return { diff, seen: [G.club.motto && 'devise', head.includes('Mercato ouvert') && 'mercato', warn.includes('Sauvegarde impossible') && 'erreur', G.dncg && (G.dncg.ban ? 'dncg-interdiction' : 'dncg'),
     [G.actio, G.supp, G.media, G.coach.conf].some(v => v < 25) && 'jauge-basse', aside && aside.querySelector('.tag') && 'rival', aside && 'division-' + G.div, !aside && 'pleine-largeur']
@@ -880,6 +889,25 @@ try {
   if (await page.evaluate(() => !document.querySelector('#clubclose'))) seen.add('clic-fiche-club-fermer'); else problems.push('Fiche club : Fermer sans effet');
   await reset();
 } catch (e) { problems.push('Fiche club : ' + String(e.message || e).split('\n')[0]); }
+// Comparaison : deux des nôtres au même poste (égalités forcées), un des nôtres et un joueur d'un autre club à un autre poste (poste
+// secondaire, contrat d'un an), un joueur disparu (la fenêtre se ferme) ; puis Fermer
+await clearOv();
+try {
+  const S0 = await page.evaluate(() => JSON.stringify(window.__G()));
+  const reset = () => page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.sheet(null); window.__legacy.negV(null); window.__legacy.clubSheet(null); window.__legacy.cmpOpenS(false); window.__legacy.tab('bureau'); window.__render(); }, S0);
+  const open = code => page.evaluate(code => { const G = window.__G(); window.__legacy.cmp(new Function('G', code)(G)); window.__legacy.cmpOpenS(true); window.__render(); }, code);
+  const sits = [
+    ['même poste, égalités', "const [a,b]=G.sq.filter(p=>p.pos==='M');b.r=a.r;b.pe=a.pe;b.o=[...(a.o||[])];b.age=a.age;return [{cid:'ME',id:a.id},{cid:'ME',id:b.id}]"],
+    ['postes différents', "const a=G.sq.find(p=>p.pos==='G'),c=G.L[G.div].find(x=>x!=='ME'),b=G.clubs[c].sq.find(p=>p.pos==='A');a.r2=a.ro==='GB'?'DC':'GB';a.ct=1;return [{cid:'ME',id:a.id},{cid:c,id:b.id}]"],
+    ['joueur disparu', "return [{cid:'ME',id:G.sq[0].id},{cid:'ME',id:'zzz-absent'}]"]];
+  let gone = false;
+  for (const [k, code] of sits) { await reset(); await open(code); if (k === 'joueur disparu') gone = await page.evaluate(() => !document.querySelector('#cmpclose') && window.__legacy.cmpOpenV() === false);
+    seen.add('forcé-comparaison-' + k); for (const t of ['bureau', 'recherche']) await check('comparaison forcée ' + k, t); }
+  if (gone) seen.add('comparaison:disparu'); else problems.push('Comparaison : un joueur disparu ne la ferme pas');
+  await reset(); await open("return [{cid:'ME',id:G.sq[0].id},{cid:'ME',id:G.sq[1].id}]"); await page.click('#cmpclose');
+  if (await page.evaluate(() => !document.querySelector('#cmpclose') && window.__legacy.cmpOpenV() === false)) seen.add('clic-comparaison-fermer'); else problems.push('Comparaison : Fermer sans effet');
+  await reset();
+} catch (e) { problems.push('Comparaison : ' + String(e.message || e).split('\n')[0]); }
 const LIVE_SAV = await page.evaluate(() => JSON.stringify(window.__G()));
 // Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
 // les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
@@ -1022,6 +1050,7 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['stage-club', 'stage-player', 'stage-done', 'prolongation', 'libre', 'hors-norme', 'échelonné', 'essai', 'message', 'rival', 'intérêt', 'poste2', 'fini-sans-joueur', 'durée-1', 'durée-3', 'durée-4', 'disparu'].map(x => 'négo:' + x),
   ...['échelonné', 'échelonné-retiré', 'offre-club', 'hors-norme', 'durée', 'offre-joueur', 'abandonner', 'à-côté', 'à-côté-en-cours'].map(x => 'clic-négo-' + x),
   ...['ouverte', 'rival', 'prêté', 'titulaire', 'div-0', 'div-1', 'div-2', 'disparu'].map(x => 'fiche-club:' + x), 'clic-fiche-club-joueur', 'clic-fiche-club-fermer',
+  ...['ouverte', 'attributs-différents', 'meilleur', 'égalité', 'un-an', 'disparu'].map(x => 'comparaison:' + x), 'clic-comparaison-fermer',
   ...['imposer', 'laisser', 'liste', 'prolonger', 'fermer', 'à-côté', 'négocier'].map(x => 'clic-fiche-' + x),
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
