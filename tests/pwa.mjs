@@ -66,9 +66,16 @@ try {
   await page.waitForSelector('header.top');
   await page.waitForFunction(() => !!document.querySelector('#tutook'));
   await page.click('#tutook');
+  // la sauvegarde part en arrière-plan dans IndexedDB : on attend qu'elle y soit avant de recharger (sur une machine lente,
+  // GitHub Actions, le rechargement arrivait avant l'écriture et la partie semblait perdue)
+  await page.waitForFunction(() => new Promise(ok => { const q = indexedDB.open('tribune'); q.onerror = () => ok(false);
+    q.onsuccess = () => { const db = q.result, r = db.transaction('kv').objectStore('kv').get('tribune-slot-' + (window.__legacy ? window.__legacy.slot() : 1));
+      r.onsuccess = () => { db.close(); try { const g = JSON.parse(r.result || 'null'); ok(!!g && g.club.name === 'Racing Club Hors-Ligne' && g.tuto !== 1); } catch { ok(false); } }; r.onerror = () => { db.close(); ok(false); }; }; }),
+    null, { timeout: 20000, polling: 200 }).catch(() => problems.push('hors ligne : la partie lancée n’est jamais enregistrée dans IndexedDB (20 s)'));
   await page.reload(); await page.waitForSelector('header.top');
-  check(await page.evaluate(() => document.querySelector('header.top h1')?.textContent === 'Racing Club Hors-Ligne' && !document.querySelector('#tutook')),
-    'hors ligne : la partie lancée n’est pas retrouvée au rechargement');
+  const vu = await page.evaluate(() => ({ h1: document.querySelector('header.top h1')?.textContent ?? null, tuto: !!document.querySelector('#tutook') }));
+  check(vu.h1 === 'Racing Club Hors-Ligne' && !vu.tuto,
+    `hors ligne : la partie lancée n’est pas retrouvée au rechargement (titre affiché : ${JSON.stringify(vu.h1)}, tutoriel ${vu.tuto ? 'réaffiché' : 'fini'})`);
   await ctx.setOffline(false);
   check(!errors.length, 'erreurs : ' + errors.join(' | '));
   await ctx.close();
