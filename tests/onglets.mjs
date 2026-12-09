@@ -147,11 +147,21 @@ const frame = () => page.evaluate(() => {
     const a = canon(html(fr)), b = canon(box(so ? [so] : []));
     for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `fiche, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   }
-  const fs = !so ? [] : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
+  // la négociation, si elle est ouverte (ancien negHTML(), avec ses conditions d'affichage)
+  const nr = window.__legacy.nego(), no = document.querySelector('.modal[aria-label="Négociation"]')?.parentElement, nt = no ? no.textContent : '';
+  if (!diff && (nr || no)) {
+    const a = canon(html(nr)), b = canon(box(no ? [no] : []));
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `négociation, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
+  }
+  const N = window.__legacy.negG();
+  const ns = !no || !N ? [] : ['stage-' + N.stage, N.cid === 'ME' && 'prolongation', N.cid === 'FREE' && 'libre', N.cid === 'ABR' && 'étranger', N.nfs && N.stage === 'club' && 'hors-norme',
+    N.inst && N.stage === 'club' && 'échelonné', N.tries && N.stage === 'club' && 'essai', N.msg && 'message', N.rival && N.stage !== 'done' && 'rival', nt.includes('Intérêt du joueur') && 'intérêt',
+    nt.includes('(aussi ') && 'poste2', N.stage === 'done' && !nt.includes(' ans · note ') && 'fini-sans-joueur', N.stage === 'player' && 'durée-' + N.yrs].filter(Boolean).map(x => 'négo:' + x);
+  const fs = !so ? ns : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
     /Blessé \d/.test(ft) && 'blessé', ft.includes('International') && 'international', ft.includes('formé au club') && 'formé', ft.includes('arrivé de') && 'arrivé', ft.includes(' · aussi ') && 'poste2',
     ft.includes(' · libre') && 'libre', ft.includes('Intérêt du joueur') && 'intérêt', so.querySelector('table') && 'historique', ft.includes('(rechute)') && 'rechute', ft.includes('Aucune blessure') && 'sans-blessure',
     so.querySelectorAll('.row').length === 8 && 'huit-blessures', ft.includes('ValeurPrêt') && 'prêt', ft.includes('Négocier') && 'négocier', ft.includes('Prolonger') && 'prolonger', ft.includes('Laisser le coach') && 'laisser',
-    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x);
+    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x).concat(ns);
   const head = document.querySelector('header.top').textContent, warn = [...cont.querySelectorAll(':scope > .warn')].map(w => w.textContent).join(' ');
   return { diff, seen: [G.club.motto && 'devise', head.includes('Mercato ouvert') && 'mercato', warn.includes('Sauvegarde impossible') && 'erreur', G.dncg && (G.dncg.ban ? 'dncg-interdiction' : 'dncg'),
     [G.actio, G.supp, G.media, G.coach.conf].some(v => v < 25) && 'jauge-basse', aside && aside.querySelector('.tag') && 'rival', aside && 'division-' + G.div, !aside && 'pleine-largeur']
@@ -769,6 +779,75 @@ try {
   if (!(await st()).open && (await st()).neg) seen.add('clic-fiche-négocier'); else problems.push('Fiche : Négocier n’ouvre pas la négociation');
   await clearOv(); await reset();
 } catch (e) { problems.push('Fiche : ' + String(e.message || e).split('\n')[0]); }
+// Négociation : situations forcées (indemnité au premier essai ou au deuxième avec paiement échelonné et joueur clé, salaire d'un
+// joueur libre, prolongation, finie avec ou sans joueur, joueur disparu en cours : la fiche derrière s'affiche), puis les boutons
+await clearOv();
+try {
+  const S0 = await page.evaluate(() => JSON.stringify(window.__G()));
+  const reset = () => page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.sheet(null); window.__legacy.negV(null); window.__legacy.tab('bureau'); window.__render(); }, S0);
+  // ouvre une négociation (T.startNeg, comme le jeu) avec le premier joueur intéressé de la liste, puis la modifie
+  const open = (pick, tw) => page.evaluate(([pick, tw]) => { const G = window.__G(); const cands = new Function('G', pick)(G);
+    for (const [cid, id] of cands) { const n = T.startNeg(G, cid, id, 0); if (n) { Object.assign(n, new Function('G', 'n', tw)(G, n) || {}); window.__legacy.negV(n); window.__render(); return true; } } return false; }, [pick, tw]);
+  const others = "return G.L[G.div].filter(c=>c!=='ME').flatMap(c=>G.clubs[c].sq.slice(0,6).map(p=>[c,p.id]))";
+  const sits = [
+    ['club, premier essai', others, "const p=window.__G().clubs[n.cid].sq.find(x=>x.id===n.id);p.r2=p.ro==='DC'?'DG':'DC';return {rival:'AS <Rivale>',msg:''}"],
+    ['club, deuxième essai, échelonné, joueur clé', others, "return {tries:1,inst:true,nfs:true,floor:n.ask*1.3,msg:'Le club refuse <net> & sec.'}"],
+    ['club, troisième essai, joueur ordinaire', others, "return {tries:2,nfs:false}"],
+    ['joueur libre', "return G.free.slice(0,20).map(p=>['FREE',p.id])", "return {stage:'player',dem:n.dem||250000,yrs:3}"],
+    ['étranger', "return (G.abroad||[]).slice(0,20).map(p=>['ABR',p.id])", "return {}"],
+    ['prolongation', "return G.sq.map(p=>['ME',p.id])", "return {yrs:1}"],
+    ['finie', others, "return {stage:'done',msg:'Accord trouvé.'}"],
+    ['finie sans joueur', others, "return {stage:'done',id:'zzz-absent',msg:'Le joueur est parti.'}"]];
+  for (const [k, pick, tw] of sits) { await reset(); if (!(await open(pick, tw))) continue; seen.add('forcé-négo-' + k); for (const t of ['bureau', 'mercato']) await check('négociation forcée ' + k, t); }
+  // un joueur disparu en cours de négociation : elle se ferme, la fiche ouverte derrière elle s'affiche
+  await reset();
+  await page.evaluate(() => { const G = window.__G(); window.__legacy.sheet({ id: G.sq[0].id, cid: null }); window.__legacy.negV({ cid: 'ME', id: 'zzz-absent', stage: 'club', I: null, msg: '' }); window.__render(); });
+  if (await page.evaluate(() => !window.__legacy.negG() && !!document.querySelector('.modal.sheet') && !document.querySelector('#nclose'))) seen.add('négo:disparu'); else problems.push('Négociation : un joueur disparu ne la ferme pas');
+  await reset();
+  // boutons : paiement échelonné (sans redessiner), une offre au club (sauvegardée), durée et offre au joueur, abandonner,
+  // fermer d'un clic à côté une fois finie (la fiche aussi)
+  const N = () => page.evaluate(() => { const n = window.__legacy.negG(); return n && { stage: n.stage, inst: n.inst, tries: n.tries, yrs: n.yrs, msg: n.msg }; });
+  /** Clique une offre : le résultat (partie et négociation) doit être celui du jeu appelé avec le coefficient attendu, et sauvegardé */
+  const offer = async (sel, fn, k) => {
+    const want = await page.evaluate(([fn, k]) => { const G = window.__G(), n = window.__legacy.negG(); const g = JSON.parse(JSON.stringify(G)), m = JSON.parse(JSON.stringify(n));
+      T.setRandom(T.srng(77)); T[fn](g, m, k); delete g.saved; return JSON.stringify([g, m]); }, [fn, k]);
+    const sv0 = await page.evaluate(() => JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot())).saved);
+    await page.evaluate(() => T.setRandom(T.srng(77))); await page.click(sel);
+    const got = await page.evaluate(() => { const g = JSON.parse(JSON.stringify(window.__G())); delete g.saved; return JSON.stringify([g, window.__legacy.negG()]); });
+    const sv = await page.evaluate(() => JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot())).saved);
+    return got === want && sv !== sv0;
+  };
+  if (!(await open(others, "return {}"))) throw new Error('aucun joueur ne veut négocier');
+  // (une négociation commence paiement échelonné coché : un clic le retire, un second le remet)
+  const i0 = (await N()).inst;
+  await page.click('#ninst');
+  if ((await N()).inst === !i0 && await page.evaluate(i0 => document.querySelector('#ninst').checked === !i0, i0)) seen.add('clic-négo-échelonné'); else problems.push('Négociation : paiement échelonné sans effet');
+  await page.click('#ninst');
+  if ((await N()).inst === i0) seen.add('clic-négo-échelonné-retiré'); else problems.push('Négociation : paiement échelonné non retiré');
+  if (await offer('[data-nc="1.2"]', 'negClub', 1.2)) seen.add('clic-négo-offre-club'); else problems.push('Négociation : l’offre au club n’est pas celle du jeu (+20 %) ou n’est pas sauvegardée');
+  await check('après une offre au club', 'mercato');
+  await reset();
+  if (!(await open(others, "return {stage:'player',dem:n.dem||300000,yrs:2}"))) throw new Error('aucun joueur ne veut négocier');
+  await page.click('[data-ny="4"]');
+  if ((await N()).yrs === 4 && await page.evaluate(() => document.querySelector('[data-ny="4"]').className === 'on')) seen.add('clic-négo-durée'); else problems.push('Négociation : durée sans effet');
+  await check('après la durée', 'mercato');
+  if (await offer('[data-np="1.15"]', 'negPlayer', 1.15)) seen.add('clic-négo-offre-joueur'); else problems.push('Négociation : l’offre au joueur n’est pas celle du jeu (+15 %) ou n’est pas sauvegardée');
+  await check('après une offre au joueur', 'mercato');
+  await reset();
+  // offre hors norme (joueur clé) : coefficient arrondi comme l'ancien bouton (3 décimales). Cas limite : 100 M€ demandés, l'arrondi
+  // (1,850 au lieu de 1,85049) fait tomber l'offre sous le minimum exigé (défaut de l'original, gardé) : le club refuse
+  if (!(await open(others, "window.__G().dncg=null;return {nfs:true,ask:1e8,floor:1e8*1.85049/1.5}"))) throw new Error('aucun joueur ne veut négocier');
+  const kH = await page.evaluate(() => { const n = window.__legacy.negG(); return +(n.floor * 1.5 / n.ask).toFixed(3); });
+  if (await offer('.opt button:nth-child(4)', 'negClub', kH)) seen.add('clic-négo-hors-norme'); else problems.push('Négociation : l’offre hors norme n’est pas celle du jeu (coefficient arrondi)');
+  await reset();
+  await open(others, "return {}"); await page.click('#nclose');
+  if (!(await N()) && !(await page.$('#nclose'))) seen.add('clic-négo-abandonner'); else problems.push('Négociation : Abandonner sans effet');
+  await open(others, "return {stage:'done',msg:'Fini.'}"); await page.mouse.click(4, 4);
+  if (!(await N())) seen.add('clic-négo-à-côté'); else problems.push('Négociation : clic à côté sans effet une fois finie');
+  await open(others, "return {}"); await page.mouse.click(4, 4);
+  if (await N()) seen.add('clic-négo-à-côté-en-cours'); else problems.push('Négociation : un clic à côté ferme une négociation en cours');
+  await clearOv(); await reset();
+} catch (e) { problems.push('Négociation : ' + String(e.message || e).split('\n')[0]); }
 const LIVE_SAV = await page.evaluate(() => JSON.stringify(window.__G()));
 // Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
 // les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
@@ -908,6 +987,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['domicile', 'extérieur', 'spectateurs', 'homme-du-match', 'suivant', 'continuer', 'but-pour', 'but-contre', 'carton', 'changement', 'occasion', 'flash', 'rendu'].map(x => 'live:' + x),
   ...['suivant', 'continuer', 'accélérer', 'sifflet'].map(x => 'clic-live-' + x),
   ...['nôtre', 'autre', 'imposé', 'titulaire', 'en-vente', 'blessé', 'international', 'formé', 'arrivé', 'poste2', 'libre', 'intérêt', 'historique', 'rechute', 'sans-blessure', 'huit-blessures', 'prêt', 'négocier', 'prolonger', 'laisser', 'imposer-désactivé', 'retirer', 'disparu-fiche-club', 'intérêt-haut', 'intérêt-moyen', 'intérêt-bas', 'intérêt-50-54', 'intérêt-neutre'].map(x => 'fiche:' + x),
+  ...['stage-club', 'stage-player', 'stage-done', 'prolongation', 'libre', 'hors-norme', 'échelonné', 'essai', 'message', 'rival', 'intérêt', 'poste2', 'fini-sans-joueur', 'durée-1', 'durée-3', 'durée-4', 'disparu'].map(x => 'négo:' + x),
+  ...['échelonné', 'échelonné-retiré', 'offre-club', 'hors-norme', 'durée', 'offre-joueur', 'abandonner', 'à-côté', 'à-côté-en-cours'].map(x => 'clic-négo-' + x),
   ...['imposer', 'laisser', 'liste', 'prolonger', 'fermer', 'à-côté', 'négocier'].map(x => 'clic-fiche-' + x),
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',

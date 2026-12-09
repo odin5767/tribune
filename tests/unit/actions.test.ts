@@ -105,6 +105,12 @@ const SVELTE = (t: string, tg: any): string => {
   if (t === 'click' && tg.id === 'scands') return 'UIA.proposerRecruteurs()';   // Recrutement
   if (t === 'change' && tg.dataset?.reg != null) return `UIA.envoyerRecruteur(${JSON.stringify(tg.dataset.reg)},${JSON.stringify(tg.value)})`;
   if (t === 'change' && tg.id === 'motto') return `UIA.changerDevise(${JSON.stringify(tg.value)})`;   // Identité
+  // négociation : offres au club et au joueur, durée, paiement échelonné, fermer
+  if (t === 'click' && tg.dataset?.nc != null) return `UIA.offreClub(${+tg.dataset.nc})`;
+  if (t === 'click' && tg.dataset?.np != null) return `UIA.offreJoueur(${+tg.dataset.np})`;
+  if (t === 'click' && tg.dataset?.ny != null) return `UIA.dureeContrat(${+tg.dataset.ny})`;
+  if (t === 'click' && tg.id === 'nclose') return 'UIA.fermerNegociation(false)';
+  if (t === 'change' && tg.id === 'ninst') return `UIA.paiementEchelonne(${!!tg.checked})`;
   // fiche du joueur : négocier, prolonger, liste des transferts, imposer sa titularisation
   if (t === 'click' && tg.dataset?.neg != null) { const [cid, id] = tg.dataset.neg.split('|'); return `UIA.negotiate(${JSON.stringify(cid)},${JSON.stringify(id)})`; }
   if (t === 'click' && tg.dataset?.renew != null) return `UIA.renew(${JSON.stringify(tg.dataset.renew)})`;

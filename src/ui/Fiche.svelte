@@ -2,9 +2,10 @@
   // Fenêtre de la fiche d'un joueur (le nôtre ou celui d'un autre club, d'un club étranger, libre) : identité, badges, intérêt du
   // joueur, chiffres, attributs ; pour les nôtres, saison, historique, progression, blessures. Boutons : prolonger, imposer ou
   // laisser le coach décider, liste des transferts, négocier (mercato ouvert), fermer (ou clic à côté). Portage fidèle de
-  // sheetHTML() et intHTML() de ui.js (même HTML, vérifié par tests/onglets.mjs). Gestes de ui.js : ctx.renew,
+  // sheetHTML() de ui.js (intérêt : Interet.svelte) (même HTML, vérifié par tests/onglets.mjs). Gestes de ui.js : ctx.renew,
   // ctx.imposerTitulaire, ctx.listeTransferts, ctx.negotiate, ctx.fermerFiche.
   import { ui } from './state.svelte.js';
+  import Interet from './Interet.svelte';
   import type { Ctx } from './main.ts';
   let { ctx }: { ctx: Ctx } = $props();
   const H = ctx.H;
@@ -29,7 +30,6 @@
       win: !!H.win(),
     };
   });
-  const why = (k: string) => k === '+' ? 'ok' : k === '-' ? 'ko' : '';
 </script>
 
 {#if V}{@const p = V.p}
@@ -37,7 +37,7 @@
 <div class="ov" onclick={e => { if (e.target === e.currentTarget) ctx.fermerFiche(); }}><div class="modal sheet" role="dialog" aria-label="Fiche de {p.n}"><div class="tc" style="gap:14px">{@html V.face}<h2>{p.n}</h2></div>
   <div class="hint">{V.rn}{V.r2 ? ' · aussi ' + V.r2 : ''} · {p.age} ans{p.nat ? ' · ' + p.nat : ''}{p.aca ? ' · formé au club' : ''}{V.from}</div>
   <div style="margin-top:6px">{#if V.xi}<span class="tag t-xi">Titulaire</span> {/if}{#if V.forced}<span class="tag t-ct">Titularisation imposée</span> {/if}{#if p.tl}<span class="tag t-ct">En vente</span> {/if}{#if p.inj}<span class="tag t-inj">Blessé {p.inj} sem.</span> {/if}{#if V.intl}<span class="tag">International</span>{/if}</div>
-  {#if V.I}<div class="intr"><div class="row"><span><b>Intérêt du joueur : <span class={V.I.lc[1]}>{V.I.lc[0]}</span></b></span><div class="bar" style="flex:1;max-width:200px"><i style="width:{V.I.s}%;background:{V.I.s >= 55 ? 'var(--ok)' : V.I.s >= 40 ? '#d69e2e' : 'var(--ko)'}"></i></div></div><ul class="why">{#each V.I.why as [k, t]}<li class={why(k)}>{k === '=' ? '•' : k} {t}</li>{/each}</ul></div>{/if}
+  {#if V.I}<Interet s={V.I.s} lc={V.I.lc} why={V.I.why} />{/if}
   <div class="kv"><div>Note<b class={V.ntc}>{p.r}</b></div><div>Potentiel estimé<b>{p.age < 26 ? '~' + p.pe : '—'}</b></div><div>Valeur<b>{V.val}</b></div><div>Contrat<b>{p.ct} an{p.ct > 1 ? 's' : ''}</b></div><div>Salaire brut<b>{V.w}</b></div>{#if V.own}<div>Forme · moral<b>{Math.round(p.fit)} % · {Math.round(p.mor)}</b></div>{/if}</div>
   <h3 style="font-size:20px;margin:6px 0">Attributs</h3><div class="prog">{#each V.at as a}<span>{a.n}</span><i style="width:{a.v}%;{a.st}"></i><b>{a.v}</b>{/each}</div>
   {#if V.own}<h3 style="font-size:20px;margin:16px 0 6px">Saison</h3><div class="kv"><div>Matchs<b>{p.mj}</b></div><div>Buts<b>{p.g}</b></div><div>Passes déc.<b>{p.pd || 0}</b></div><div>Note moyenne<b>{V.moy}</b></div><div>Cartons<b>{p.cj || 0} J · {p.cr || 0} R</b></div><div>Dernières notes<b style="font-size:16px;font-family:Barlow;font-weight:700">{V.ln}</b></div></div>
