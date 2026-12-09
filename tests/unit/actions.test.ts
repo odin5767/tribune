@@ -10,12 +10,13 @@ import { loadBuilt, loadGame } from '../../scripts/legacy-vm.ts';
 // Mêmes clics simulés, même graine, sur des parties réelles → même partie, même négociation, même fiche ouverte.
 const handlers = (file: string, src: string) => {
   // jusqu'à l'objet donné aux composants Svelte (const UI) ou, dans la copie figée, jusqu'au démarrage
-  const a = src.indexOf("document.addEventListener('click'"), u = src.indexOf('\nconst UI='), b = u > a ? u : src.lastIndexOf('G=load();render();');
+  // (ui.js n'écoute plus les clics : ses gestes, const UIA)
+  const c = src.indexOf("document.addEventListener('click'"), a = c >= 0 ? c : src.indexOf('\nconst UIA='), u = src.indexOf('\nconst UI='), b = u > a ? u : src.lastIndexOf('G=load();render();');
   if (a < 0) throw new Error(`${file} : gestionnaires introuvables`);
   return src.slice(a, b < a ? undefined : b);
 };
 const FAKE = 'var __on={};var document={addEventListener:(t,f)=>{__on[t]=f},querySelector:()=>({}),querySelectorAll:()=>[]};\n';
-const TAIL = '\nglobalThis.__ui=(t,tg)=>{tg.classList={contains:()=>false};tg.dataset=tg.dataset||{};tg.closest=()=>tg;__on[t]({target:tg})};'
+const TAIL = '\nglobalThis.__ui=(t,tg)=>{tg.classList={contains:()=>false};tg.dataset=tg.dataset||{};tg.closest=()=>tg;(__on[t]||(()=>{}))({target:tg})};'
   + 'globalThis.__ui_state=()=>JSON.parse(JSON.stringify({neg,sheet}));globalThis.__ui_reset=()=>{neg=null;sheet=null};globalThis.__prep=s=>eval(s);'
   + 'globalThis.__setup=s=>{if(s)setup=s;return JSON.parse(JSON.stringify(setup))};';
 const REF = handlers('tests/ref/ui-handlers.js', readFileSync(new URL('../ref/ui-handlers.js', import.meta.url), 'utf8'));
@@ -116,6 +117,21 @@ const SVELTE = (t: string, tg: any): string => {
   if (t === 'click' && tg.dataset?.renew != null) return `UIA.renew(${JSON.stringify(tg.dataset.renew)})`;
   if (t === 'click' && tg.dataset?.tl != null) return `UIA.listeTransferts(${JSON.stringify(tg.dataset.tl)})`;
   if (t === 'click' && tg.dataset?.force != null) return `UIA.imposerTitulaire(${JSON.stringify(tg.dataset.force)})`;
+  // boutons des onglets : chaque composant appelle son geste (ui.js n'écoute plus les clics)
+  if (t === 'click' && typeof tg === 'object') {
+    const d = tg.dataset || {}, q = JSON.stringify, two = (x: string) => x.split('|');
+    const M: [string, (v: string) => string][] = [['cr', v => `UIA.choisirBlason(${q(two(v)[0])},${+two(v)[1]})`], ['icol', v => `UIA.choisirCouleurs(${+v})`], ['hon', v => `UIA.rendreHommage(${+v})`],
+      ['sp', v => `UIA.signerSponsor(${q(two(v)[0])},${q(two(v)[1])})`], ['spc', v => `UIA.mettreEnConcurrence(${q(v)})`], ['load', v => `UIA.chargerEmplacement(${+v})`],
+      ['saveto', v => `UIA.copierVers(${+v})`], ['del', v => `UIA.supprimerEmplacement(${+v})`], ['flt', v => `UIA.setFlt(${q(v)})`], ['mflt', v => `UIA.setMflt(${q(v)})`],
+      ['lt', v => `UIA.setLtab(${+v})`], ['hire', v => `UIA.hireCoach(${+v})`], ['lend', v => `UIA.lend(${q(v)})`], ['rel', v => `UIA.release(${q(v)})`],
+      ['shire', v => `UIA.embaucherRecruteur(${+v})`], ['sfire', v => `UIA.renvoyerRecruteur(${q(v)})`], ['ssign', v => `UIA.negocierRapport(${+v})`], ['sdel', v => `UIA.retirerRapport(${+v})`],
+      ['kid', v => `UIA.signerJeune(${q(v)})`], ['krel', v => `UIA.libererJeune(${q(v)})`], ['med', v => `UIA.ameliorerMedical(${q(v)})`], ['spec', v => `UIA.envoyerSpecialiste(${q(v)})`],
+      ['up', v => `UIA.lancerChantier(${q(v)})`], ['ext', v => `UIA.agrandirTribune(${q(v)})`], ['cov', v => `UIA.couvrirTribune(${q(v)})`], ['buyst', () => 'UIA.racheterStade()']];
+    // (même ordre que l'ancien gestionnaire : le premier attribut reconnu l'emporte ; hire, shire, ssign et sdel valent aussi pour « 0 » ou vide)
+    const NN = ['hire', 'shire', 'ssign', 'sdel'];
+    for (const [k, f] of M) if (NN.includes(k) ? d[k] != null : !!d[k]) return f(d[k]);
+    if (tg.id === 'cands') return 'UIA.proposeCoaches()';
+  }
   // fenêtres du jeu (Modale.svelte) : tutoriel, célébration, objectif, abonnements, fin de saison, appel DNCG, National 2
   if (t === 'click' && ['tutook', 'celebok', 'ok', 'n2go', 'appeal'].includes(tg.id)) return `UIA.${({ tutook: 'finirTuto', celebok: 'fermerCelebration', ok: 'nouvelleSaison', n2go: 'saisonNationale2', appeal: 'faireAppel' } as any)[tg.id]}()`;
   if (t === 'click' && tg.dataset?.obj != null) return `UIA.annoncerObjectif(${+tg.dataset.obj})`;
@@ -127,7 +143,8 @@ function play(x: Game, g: any, seed: number, evs: Ev[]) {
   x.setG(plain(g)); x.setRandom(srng(seed)); x.L.__ui_reset();
   const out: unknown[] = [];
   for (const [t, tg] of evs) {
-    const sv = x === NEW && t !== 'prep' ? SVELTE(t, tg) : '';
+    // (un événement écrit comme une expression est d'abord évalué dans la partie, puis traduit en geste comme les autres)
+    const sv = x === NEW && t !== 'prep' ? SVELTE(t, tg) || (typeof tg === 'string' ? SVELTE(t, x.L.__prep(tg)) : '') : '';
     try { if (t === 'prep') x.L.__prep(tg); else if (sv) x.L.__prep(sv); else x.L.__ui(t, typeof tg === 'string' ? x.L.__prep(tg) : plain(tg)); } catch (e) { out.push('ERREUR ' + (e as Error).message); if (process.env.DBG) console.log(x === NEW ? 'NEW' : 'OLD', tg, (e as Error).stack?.slice(0, 300)); }
     out.push(x.L.__ui_state(), strip(x.getG()));
   }

@@ -1,6 +1,6 @@
 // Interface en Svelte (étape 3), assemblée par scripts/svelte.mjs dans la variable globale `SV`.
-// La racine (App.svelte) possède #app : sans partie, l'écran de création (Creation.svelte) ; sinon, en attendant leur
-// passage en composants, les anciens écrans de ui.js (leur HTML, recréé à chaque render(), comme l'ancien innerHTML).
+// La racine (App.svelte) possède #app : sans partie, l'écran de création (Creation.svelte) ; sinon, le cadre (en-tête, menu,
+// jauges, classement), l'onglet ouvert, le match en direct et les fenêtres, tous en composants.
 import { flushSync, mount } from 'svelte';
 import App from './App.svelte';
 import { ui } from './state.svelte.js';
@@ -17,8 +17,8 @@ export interface Ctx {
   /** Redessine après une action */
   refresh(): void;
   chooseSlot(n: number): void; loadSlot(n: number): void; dbClear(): void; importCSV(f: File): void; start(): void;
-  /** Le cadre des anciens écrans, en morceaux de HTML ; main est null pour un onglet passé en Svelte */
-  shell(): { head: string; nav: string; top: string; wide2: boolean; main: string | null; aside: string | null; modale: boolean; nego: boolean; fiche: boolean; cmp: boolean; club: boolean };
+  /** Les fenêtres à afficher (une négociation, une fiche ou une comparaison devenue impossible est d'abord fermée) */
+  shell(): { modale: boolean; nego: boolean; fiche: boolean; cmp: boolean; club: boolean };
   /** Onglet ouvert */
   tab(): string;
   /** Matchs à montrer en direct (file d'attente) */

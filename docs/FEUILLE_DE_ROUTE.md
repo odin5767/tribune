@@ -91,6 +91,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Comparaison (`src/ui/Comparaison.svelte` : deux joueurs, le meilleur en évidence), même test
   - [x] La dernière fenêtre (`src/ui/Modale.svelte` : tutoriel, célébration, objectif, abonnements, bilan, appel DNCG, National 2, fin
     de mandat), même test ; chaque bouton comparé à l'action du jeu (même graine)
+  - [x] Ménage : les anciens écrans quittent le jeu (`tests/ref/ui-screens.js`, seulement dans `dist/test.html`, référence du
+    test) ; ui.js n'écoute plus aucun clic (« Chercher un autre entraîneur » tirait deux fois les candidats : corrigé, vérifié)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la

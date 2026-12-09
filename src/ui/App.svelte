@@ -32,7 +32,7 @@
   import type { Ctx } from './main.ts';
   let { ctx }: { ctx: Ctx } = $props();
   const playing = $derived.by(() => { ui.ver; return !!ctx.G; });
-  // Le cadre (anciens morceaux de ui.js) et l'onglet ouvert, relus à chaque render()
+  // Les fenêtres à afficher (shell() de ui.js) et l'onglet ouvert, relus à chaque render()
   const P = $derived.by(() => { ui.ver; return playing ? ctx.shell() : null; });
   const tab = $derived.by(() => { ui.ver; return ctx.tab(); });
   // match en direct : le premier de la file (même objet tant qu'il est montré : le composant garde sa minute)
@@ -44,16 +44,11 @@
 </script>
 
 {#if P}
-  <!-- Les fenêtres (P.over) sont encore en HTML : recréées entièrement à chaque render(), comme l'ancien innerHTML -->
   <Entete {ctx} />
   <div class="wrap shell"><nav class="side" aria-label="Menu"><Menu {ctx} /></nav><div class="content">
     <Jauges {ctx} />
     <div class="grid {wide ? 'wide' : ''}"><main>
-      {#if P.main === null}
-        {#if tab === 'bureau'}<Bureau {ctx} />{:else if tab === 'finances'}<Finances {ctx} />{:else if tab === 'club'}<Effectif {ctx} />{:else if tab === 'mercato'}<Mercato {ctx} />{:else if tab === 'stade'}<Stade {ctx} />{:else if tab === 'sponsors'}<Sponsors {ctx} />{:else if tab === 'tactique'}<Tactique {ctx} />{:else if tab === 'identite'}<Identite {ctx} />{:else if tab === 'recherche'}<Recherche {ctx} />{:else if tab === 'scout'}<Recrutement {ctx} />{:else if tab === 'acad'}<Academie {ctx} />{:else if tab === 'med'}<Infirmerie {ctx} />{:else if tab === 'classement'}<Competitions {ctx} />{:else if tab === 'clubs'}<Clubs {ctx} />{:else if tab === 'monde'}<Actualite {ctx} />{:else if tab === 'perso'}<Personnages {ctx} />{:else if tab === 'histoire'}<Histoire {ctx} />{:else if tab === 'saves'}<Sauvegardes {ctx} />{/if}
-      {:else}
-        {#key ui.ver}{@html P.main}{/key}
-      {/if}
+      {#if tab === 'bureau'}<Bureau {ctx} />{:else if tab === 'finances'}<Finances {ctx} />{:else if tab === 'club'}<Effectif {ctx} />{:else if tab === 'mercato'}<Mercato {ctx} />{:else if tab === 'stade'}<Stade {ctx} />{:else if tab === 'sponsors'}<Sponsors {ctx} />{:else if tab === 'tactique'}<Tactique {ctx} />{:else if tab === 'identite'}<Identite {ctx} />{:else if tab === 'recherche'}<Recherche {ctx} />{:else if tab === 'scout'}<Recrutement {ctx} />{:else if tab === 'acad'}<Academie {ctx} />{:else if tab === 'med'}<Infirmerie {ctx} />{:else if tab === 'classement'}<Competitions {ctx} />{:else if tab === 'clubs'}<Clubs {ctx} />{:else if tab === 'monde'}<Actualite {ctx} />{:else if tab === 'perso'}<Personnages {ctx} />{:else if tab === 'histoire'}<Histoire {ctx} />{:else if tab === 'saves'}<Sauvegardes {ctx} />{/if}
     </main>{#if !wide}<aside><ClassementCourt {ctx} /></aside>{/if}</div>
   </div></div>
   {#if liveL}{#key liveL}<Live {ctx} L={liveL} more={live!.more} />{/key}{/if}

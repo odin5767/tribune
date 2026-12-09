@@ -284,7 +284,11 @@ for (const [nom, code] of [
   ['effectif court', 'window.__sq=G.sq;G.sq=G.sq.slice(0,16)']]) {
   await prep(code); seen.add('forcé-' + nom); await check(`effectif forcé (${nom})`, 'club');
   if (nom === 'intérim, candidats') {
-    await clearOv(); await page.click('[data-tab="club"]'); await page.click('#cands'); seen.add('clic-#cands');
+    await clearOv(); await page.click('[data-tab="club"]');
+    // un seul tirage des candidats (le bouton était aussi traité par l’ancien gestionnaire de clics : deux tirages)
+    const want = await page.evaluate(() => { const g = JSON.parse(JSON.stringify(window.__G())); T.setRandom(T.srng(91)); T.proposerEntraineurs(g); T.setRandom(T.srng(91)); return JSON.stringify(g.cands); });
+    await page.click('#cands');
+    if (await page.evaluate(w => JSON.stringify(window.__G().cands) === w, want)) seen.add('clic-#cands'); else problems.push('Chercher un entraîneur : candidats différents d’un seul tirage');
     await check('candidats affichés', 'club');
     const before = await page.evaluate(() => window.__G().coach.n);
     await page.click('.pc button'); if (await page.evaluate(b => window.__G().coach.n !== b && !window.__G().cands, before)) seen.add('clic-engager'); else problems.push('Engager : entraîneur inchangé');

@@ -25,7 +25,7 @@ supporters, actionnaires, DNCG.
   joué 3 matchs), test de l'écran de création (`tests/creation.mjs` : réglages cliqués dans le vrai navigateur, repris
   dans la partie), test des onglets Svelte (`tests/onglets.mjs` : une saison jouée, graine fixée, plus des situations forcées et
   les boutons cliqués ; à chaque étape le HTML de chaque onglet Svelte doit être celui de son ancienne fonction, `bureau()`,
-  `finances()`…, et le cadre celui de `shell()`) ; échoue s'il y a une erreur
+  `finances()`…, et le cadre celui de `cadreRef()`, anciens écrans gardés dans `tests/ref/ui-screens.js`) ; échoue s'il y a une erreur
 - `npm run test:unit` : seulement les tests unitaires (≈ 1 min : les tests d'économie et de saison font d'abord
   jouer des parties au bot ; outil commun `tests/unit/game.ts`) ; `npm run typecheck` : seulement les types
 - `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
@@ -69,15 +69,15 @@ supporters, actionnaires, DNCG.
   club ; gestes `openSheet`, `fermerClub`), `Comparaison.svelte` (deux joueurs ; geste `fermerComparaison`),
   `Modale.svelte` (tutoriel, célébration, objectif et abonnements, bilan de fin de saison et appel DNCG, National 2, fin de mandat ;
   gestes `finirTuto`, `fermerCelebration`, `annoncerObjectif`, `lancerAbonnements`, `nouvelleSaison`, `faireAppel`, `saisonNationale2`,
-  `recommencer`). Toutes les fenêtres sont en Svelte ; les morceaux de `shell()` et les anciennes fonctions (`modalHTML`, `sheetHTML`…)
-  restent la référence du test. Ce que l'ancien cadre créait au premier affichage
+  `recommencer`). Tout l'affichage est en Svelte. Les anciens écrans (`bureau()`, `modalHTML()`, `sheetHTML()`, le cadre `cadreRef()`…)
+  ont quitté le jeu : figés dans `tests/ref/ui-screens.js`, assemblé seulement dans `dist/test.html` (après ui.js), ils restent la
+  référence de `tests/onglets.mjs`. Ce que l'ancien cadre créait au premier affichage
   (sponsors, stade, play-offs journée par journée, personnages) l'est par `completer()` (src/season/newgame.ts), appelé par
-  l'interface après une nouvelle partie et au chargement (pas par `newGame` ni `migrate` : le banc reste celui de l'original). Un onglet passé en
-  Svelte est listé dans `SVT` (ui.js) : `shell()` laisse sa place vide et App.svelte y met le composant (`Bureau.svelte`,
+  l'interface après une nouvelle partie et au chargement (pas par `newGame` ni `migrate` : le banc reste celui de l'original). App.svelte affiche
+  l'onglet ouvert (`Bureau.svelte`,
   `Finances.svelte`, `Effectif.svelte` pour l'onglet `club`, `Mercato.svelte`, `Stade.svelte`, `Sponsors.svelte`, `Tactique.svelte`, `Identite.svelte`, `Recherche.svelte`, `Recrutement.svelte` pour l'onglet `scout`, `Academie.svelte` pour l'onglet `acad`, `Infirmerie.svelte` pour l'onglet `med`, `Competitions.svelte` pour l'onglet `classement`, `Clubs.svelte`, `Actualite.svelte` pour l'onglet `monde`, `Personnages.svelte` pour l'onglet `perso`, `Histoire.svelte`, `Sauvegardes.svelte` pour l'onglet `saves`).
-  Pour passer un onglet : garder l'ancienne fonction comme référence, écrire le composant, un test qui compare leurs HTML
-  au fil d'une saison (l'ajouter à `TABS` dans `tests/onglets.mjs`, avec ses situations à couvrir et ses boutons), fausser
-  le composant pour vérifier que le test le voit, puis retirer l'ancienne fonction quand l'écran est validé. `render()` appelle `SV.draw` : `ui.ver` augmente (`state.svelte.js`) et l'affichage est redessiné tout de
+  et les fenêtres que `shell()` (ui.js) dit d'afficher. Modifier un écran : changer le composant et, si le changement est voulu,
+  l'ancienne fonction de `tests/ref/ui-screens.js` (sinon le test signale la différence). `render()` appelle `SV.draw` : `ui.ver` augmente (`state.svelte.js`) et l'affichage est redessiné tout de
   suite (`flushSync`). La partie et `setup` restent des objets ordinaires : un composant relit l'état à chaque `ui.ver`
   (`$derived.by(() => { ui.ver; … })`) et **copie** les objets de la partie qu'il garde (`{ ...G.last }`) : un objet
   modifié sur place garde la même identité, Svelte ne verrait pas le changement (`{@const x = G.last}` resterait figé).
@@ -86,9 +86,11 @@ supporters, actionnaires, DNCG.
   Les composants reçoivent de ui.js l'objet `UI` (type `Ctx` de `src/ui/main.ts`) : état en lecture, actions `A`,
   gestes de l'interface (emplacement, base, lancement ; objet `UIA` de ui.js : Bureau `go`, `choose`, `nextDossier`, `setLive`,
   `goTab` ; Finances `emprunter`, `rembourser`, `augmenterCapital`, `fixerPrix` ; Effectif `openSheet`,
-  `setFlt`, `renew`, `lend`, `release`, `proposeCoaches`, `hireCoach` ; Mercato `setMflt`, `negotiate` ; Stade `lancerChantier`, `agrandirTribune`, `couvrirTribune`, `racheterStade` ; Sponsors `signerSponsor`, `mettreEnConcurrence` ; Identité `choisirBlason`, `choisirCouleurs`, `changerDevise` ; Recherche `setSrch`, `sortBy`, `pageBy`, `toggleCmp`, `openCmp`, `clearCmp` ; Recrutement `proposerRecruteurs`, `embaucherRecruteur`, `renvoyerRecruteur`, `envoyerRecruteur`, `negocierRapport`, `retirerRapport` ; Académie `signerJeune`, `libererJeune` ; Infirmerie `ameliorerMedical`, `envoyerSpecialiste` ; Compétitions `setLtab` ; Clubs `openClub` ; Histoire `rendreHommage` ; Sauvegardes `chargerEmplacement`, `copierVers`, `supprimerEmplacement`, `exporterCode`, `telechargerPartie`, `copierCode`, `importerCode`, `importerFichier`, `nouvellePartie`, aussi appelés par les anciens gestionnaires de clics :
-  une seule version de chaque geste). Aides de l'ancien code : `ctx.F` (économie), `ctx.H` (joueurs, onze, entraîneurs). Ils gèrent leurs propres clics : ui.js ne lit plus leurs `data-…` (gardés pour les tests).
-- `src/legacy/ui.js` : les écrans pas encore en Svelte, le match en direct, gestion des clics. Un bouton qui modifie la partie appelle
+  `setFlt`, `renew`, `lend`, `release`, `proposeCoaches`, `hireCoach` ; Mercato `setMflt`, `negotiate` ; Stade `lancerChantier`, `agrandirTribune`, `couvrirTribune`, `racheterStade` ; Sponsors `signerSponsor`, `mettreEnConcurrence` ; Identité `choisirBlason`, `choisirCouleurs`, `changerDevise` ; Recherche `setSrch`, `sortBy`, `pageBy`, `toggleCmp`, `openCmp`, `clearCmp` ; Recrutement `proposerRecruteurs`, `embaucherRecruteur`, `renvoyerRecruteur`, `envoyerRecruteur`, `negocierRapport`, `retirerRapport` ; Académie `signerJeune`, `libererJeune` ; Infirmerie `ameliorerMedical`, `envoyerSpecialiste` ; Compétitions `setLtab` ; Clubs `openClub` ; Histoire `rendreHommage` ; Sauvegardes `chargerEmplacement`, `copierVers`, `supprimerEmplacement`, `exporterCode`, `telechargerPartie`, `copierCode`, `importerCode`, `importerFichier`, `nouvellePartie` ; fenêtres : voir plus haut). Aides de l'ancien code : `ctx.F` (économie),
+  `ctx.H` (joueurs, onze, entraîneurs). Chaque composant gère ses clics : ui.js n'écoute plus aucun clic (les `data-…` restent pour les tests ;
+  `tests/unit/actions.test.ts` traduit chaque ancien clic en son geste et compare au gestionnaire d'origine).
+- `src/legacy/ui.js` : l'état de l'écran, les gestes (`UIA`), l'objet `UI` donné aux composants, les fenêtres à afficher (`shell()`) et
+  quelques aides d'affichage (libellés du calendrier, alertes). Un geste qui modifie la partie appelle
   une **action nommée** de `src/actions.ts` (via l'objet `A` de bridge.js : `A.signerSponsor(k, id)`, `A.emprunter()`…),
   puis `act()` (bornes, sauvegarde, affichage). ui.js n'écrit directement que l'état de l'écran (onglet, fiche, tri,
   négociation affichée), la lecture du fichier CSV et le choix de l'emplacement de sauvegarde. Avant la partie, l'écran de
