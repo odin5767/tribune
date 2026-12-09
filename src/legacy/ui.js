@@ -50,8 +50,8 @@ function trophySVG(ic,sz){const g='#e9b949',d='#b8862b';const body={cup:`<path d
  return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">${body}<rect x="44" y="58" width="12" height="16" fill="${d}"/><rect x="30" y="74" width="40" height="8" rx="2" fill="${d}"/><rect x="24" y="82" width="52" height="10" rx="2" fill="#5b4320"/><path d="M38 20c2 10 4 16 8 20" stroke="#fff8" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`}
 function lineChart(arr,inv,lo,hi){if(!arr||arr.length<2)return '<p class="hint">Le graphique apparaîtra après quelques journées.</p>';const rg=hi-lo||1;
  return `<svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--c1)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${arr.map((v,i)=>`${(i/(arr.length-1)*100).toFixed(1)},${(inv?2+(v-lo)/rg*36:38-(v-lo)/rg*36).toFixed(1)}`).join(' ')}"/></svg>`}
-function clampAll(){G.actio=cl(G.actio);G.supp=cl(G.supp);G.media=cl(G.media);G.morale=cl(G.morale,-5,5);G.coach.conf=cl(G.coach.conf);G.price=Math.max(5,G.price);G.sq.forEach(p=>{p.mor=cl(p.mor)})}
-const act=()=>{if(G.forced&&!S(G.forced))G.forced=null;clampAll();save();render()};
+// après une action : joueur imposé parti, jauges bornées (act de src/events/dossiers.ts), puis sauvegarde et affichage
+const act=()=>{T.act(G);save();render()};
 // Gestes des composants Svelte (src/ui/) : chaque bouton appelle le sien (ui.js n'écoute plus aucun clic). Mêmes effets que les
 // anciens gestionnaires de clics (tests/unit/actions.test.ts). Bureau : dossiers, Continuer, direct, alertes
 const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDossier(i))act()},nextDossier:()=>{A.dossierSuivant();act()},setLive:on=>{A.matchsEnDirect(on);save()},
@@ -59,15 +59,15 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  emprunter:()=>{A.emprunter();act()},rembourser:()=>{A.rembourser();act()},augmenterCapital:()=>{A.augmenterCapital();act()},fixerPrix:p=>{A.fixerPrix(p);save();render()},
  // Effectif (et anciens écrans : fiche du joueur, autres listes) : fiche, filtre par ligne, prolonger, prêter, libérer, entraîneurs
  openSheet:(id,cid=null)=>{sheet={id,cid};clubSheet=null;render()},setFlt:k=>{flt=k;render()},
- renew:id=>{sheet=null;startNeg('ME',id);render()},lend:id=>{A.preterJoueur(id);act()},release:id=>{A.libererJoueur(id);sheet=null;act()},
- proposeCoaches:()=>{A.proposerEntraineurs();render()},hireCoach:i=>hire(i),
+ renew:id=>{sheet=null;A.ouvrirNegociation('ME',id);render()},lend:id=>{A.preterJoueur(id);act()},release:id=>{A.libererJoueur(id);sheet=null;act()},
+ proposeCoaches:()=>{A.proposerEntraineurs();render()},hireCoach:i=>{A.engagerEntraineur(i);save();render()},
  // Mercato (et fiche d'un joueur d'un autre club) : filtre par ligne, ouvrir une négociation
  // fiche du joueur : imposer sa titularisation ('0' : laisser le coach décider), liste des transferts, fermer
  // négociation : offre au club, au joueur, durée du contrat, paiement échelonné (sans redessiner), fermer (tout : clic à côté, la fiche aussi)
- offreClub:f=>{negClub(f);act()},offreJoueur:f=>{negPlayer(f);act()},dureeContrat:y=>{A.dureeContrat(y);render()},paiementEchelonne:on=>{A.paiementEchelonne(on)},
+ offreClub:f=>{A.offreAuClub(f);act()},offreJoueur:f=>{A.offreAuJoueur(f);act()},dureeContrat:y=>{A.dureeContrat(y);render()},paiementEchelonne:on=>{A.paiementEchelonne(on)},
  fermerNegociation:tout=>{if(tout)sheet=null;neg=null;render()},
  imposerTitulaire:id=>{A.imposerJoueur(id);act()},listeTransferts:id=>{A.listeTransferts(id);act()},fermerFiche:()=>{sheet=null;render()},
- setMflt:k=>{mflt=k;render()},negotiate:(cid,id)=>{sheet=null;startNeg(cid,id);render()},
+ setMflt:k=>{mflt=k;render()},negotiate:(cid,id)=>{sheet=null;A.ouvrirNegociation(cid,id);render()},
  // Stade : chantiers d'équipement, agrandir ou couvrir une tribune, racheter le stade
  lancerChantier:k=>{A.lancerChantier(k);act()},agrandirTribune:st=>{A.agrandirTribune(st);act()},couvrirTribune:st=>{A.couvrirTribune(st);act()},racheterStade:()=>{A.racheterStade();act()},
  // Sponsors : signer une offre, faire jouer la concurrence

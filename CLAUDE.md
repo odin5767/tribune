@@ -151,9 +151,12 @@ Le jeu tourne sur le portage TypeScript, un portage **fidèle** de l'ancien code
   mercato d'hiver, démission de l'entraîneur, révocation, nouveaux dossiers), sans sauvegarde ni affichage.
   `src/season/bot.ts` : le bot du banc en TypeScript (`botGame`, `botStep`) ; il joue des parties entières avec le portage seul,
   identiques à l'original clic par clic (`tests/unit/advance.test.ts`).
-- `src/actions.ts` : les 38 actions nommées des boutons (identité, sponsors, dossiers, objectif, abonnements, appel DNCG,
-  entraîneurs, effectif, recruteurs, académie, staff médical, emprunts, capital, chantiers, stade), plus celles de la
-  négociation affichée et les 9 de l'écran de création de partie (sur `Setup`).
+- `src/actions.ts` : les actions nommées, seul chemin des boutons pour modifier la partie : « Continuer » (`continuer`), identité,
+  sponsors, dossiers, objectif, abonnements, appel DNCG, entraîneurs (`engagerEntraineur`…), effectif, recruteurs, académie, staff
+  médical, emprunts, capital, chantiers, stade ; la négociation affichée (`ouvrirNegociation`, `offreAuClub`, `offreAuJoueur`, durée,
+  paiement échelonné) et les 9 de l'écran de création de partie (sur `Setup`). Après chaque action, ui.js appelle `act()` : `act` du
+  portage (joueur imposé parti, jauges bornées), sauvegarde et affichage. Tests : `actions.test.ts` (clics contre les gestionnaires
+  d'origine) et `actions-jeu.test.ts`.
 - `src/world/scouting.ts` : recruteurs (`genScout`) et leurs rapports (`scoutFind`) ;
   `src/economy/projects.ts` : chantiers (`projLabel`, `applyProj`).
 - `src/world/transfers.ts` : mercato des clubs IA (`aiWindow`), `findP`, `removeP`, `buyerFor`, vente d'un de nos
@@ -205,4 +208,4 @@ Règle : tout portage garde le même ordre de tirages au hasard, et ses tests d'
 - Effectifs des clubs IA : 21-25 joueurs
 
 ## Feuille de route
-Voir `docs/FEUILLE_DE_ROUTE.md`. Étape en cours : **étape 2**.
+Voir `docs/FEUILLE_DE_ROUTE.md`. Étape 3 (interface en Svelte, actions nommées) terminée ; prochaine : **étape 4** (application installable, mise en ligne). Restes de l’étape 2 : voir la feuille de route.

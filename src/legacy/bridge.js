@@ -108,19 +108,23 @@ const bestXI=(sq,f,me)=>T.bestXI(sq,f,me,me&&G?G.forced??null:null);
 // dossiers du président : mêmes champs qu'avant (from est lu comme une propriété)
 const E=Object.fromEntries(Object.entries(T.E).map(([k,d])=>[k,{w:d.w,t:d.t,get from(){return d.from(G)},mk:d.mk&&(()=>d.mk(G)),x:c=>d.x(G,c),ch:c=>d.ch(G,c)}]));
 // négociations : la négociation en cours reste dans la variable neg de l'interface
-const startNeg=(cid,id,disc)=>{const n=T.startNeg(G,cid,id,disc);if(n)neg=n};
+// négociation ouverte par un dossier du président (les boutons passent par A.ouvrirNegociation)
+const startNeg=(cid,id,disc)=>{neg=T.ouvrirNegociation(G,cid,id,neg,disc)};
+// anciens noms, pour les tests d'équivalence (tests/unit/bridge.test.ts) ; les boutons passent par A.offreAuClub et A.offreAuJoueur
 const negClub=f=>T.negClub(G,neg,f),negPlayer=f=>T.negPlayer(G,neg,f);
 T.onNeg(startNeg);
 const startSeason=()=>T.startSeason(G,DB);
 // fill : T.completer pour l'interface (le bot du banc ne l'utilise pas : ses parties restent celles du portage)
 function newGame(fill){if(setup.raw)buildDB();G=T.newGame(setup,DB);if(fill)fill(G);save();render()}
 // « Continuer » : comme l'original, sauvegarde et affichage seulement si l'étape a eu lieu
-function advance(){if(G.pending.length||G.over||G.modal||!G.cal[G.ci])return;T.advance(G,DB);save();render()}
+function advance(){if(A.continuer()){save();render()}}
 
 // --- Actions nommées (src/actions.ts) : seul chemin des boutons de l'interface pour modifier la partie ---
 const withS=f=>(...a)=>f(setup,...a);
 const A={choisirProfil:withS(T.choisirProfil),couleursDepart:withS(T.couleursDepart),choisirDifficulte:withS(T.choisirDifficulte),blasonDepart:withS(T.blasonDepart),nommerClub:withS(T.nommerClub),nommerVille:withS(T.nommerVille),ligueDeLaBase:withS(T.ligueDeLaBase),utiliserLaBase:withS(T.utiliserLaBase),clubDeDepart:withS(T.clubDeDepart),choisirBlason:withG(T.choisirBlason),choisirCouleurs:withG(T.choisirCouleurs),changerDevise:withG(T.changerDevise),matchsEnDirect:withG(T.matchsEnDirect),fixerPrix:withG(T.fixerPrix),finirTuto:withG(T.finirTuto),fermerCelebration:withG(T.fermerCelebration),rendreHommage:withG(T.rendreHommage),signerSponsor:withG(T.signerSponsor),mettreEnConcurrence:withG(T.mettreEnConcurrence),repondreDossier:withG(T.repondreDossier),dossierSuivant:withG(T.dossierSuivant),annoncerObjectif:withG(T.annoncerObjectif),lancerAbonnements:withG(T.lancerAbonnements),saisonNationale2:withG(T.saisonNationale2),faireAppel:withG(T.faireAppel),proposerEntraineurs:withG(T.proposerEntraineurs),preterJoueur:withG(T.preterJoueur),libererJoueur:withG(T.libererJoueur),imposerJoueur:withG(T.imposerJoueur),listeTransferts:withG(T.listeTransferts),proposerRecruteurs:withG(T.proposerRecruteurs),embaucherRecruteur:withG(T.embaucherRecruteur),renvoyerRecruteur:withG(T.renvoyerRecruteur),envoyerRecruteur:withG(T.envoyerRecruteur),retirerRapport:withG(T.retirerRapport),signerJeune:withG(T.signerJeune),libererJeune:withG(T.libererJeune),ameliorerMedical:withG(T.ameliorerMedical),envoyerSpecialiste:withG(T.envoyerSpecialiste),emprunter:withG(T.emprunter),rembourser:withG(T.rembourser),augmenterCapital:withG(T.augmenterCapital),lancerChantier:withG(T.lancerChantier),agrandirTribune:withG(T.agrandirTribune),couvrirTribune:withG(T.couvrirTribune),racheterStade:withG(T.racheterStade),
  nouvelleSaison:()=>T.nouvelleSaison(G,DB),
+ continuer:()=>T.continuer(G,DB),engagerEntraineur:withG(T.engagerEntraineur),
+ ouvrirNegociation:(cid,id)=>{neg=T.ouvrirNegociation(G,cid,id,neg)},offreAuClub:f=>T.offreAuClub(G,neg,f),offreAuJoueur:f=>T.offreAuJoueur(G,neg,f),
  negocierRapport:i=>{neg=T.negocierRapport(G,i,neg)},dureeContrat:y=>T.dureeContrat(neg,y),paiementEchelonne:on=>T.paiementEchelonne(neg,on)};
 
 // --- Base de vrais joueurs : lecture du fichier CSV (season.js) ---

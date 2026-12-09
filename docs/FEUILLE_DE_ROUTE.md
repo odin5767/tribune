@@ -55,7 +55,7 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   début de la saison suivante (champ facultatif : les anciennes sauvegardes s'affichent avec « — »)
 
 ## Étape 3 — Interface moderne
-- [ ] Svelte : un composant par écran, l'interface n'écrit jamais directement dans l'état
+- [x] Svelte : un composant par écran, l'interface n'écrit jamais directement dans l'état
   - [x] Assemblage (`scripts/svelte.mjs` : compilateur Svelte + rolldown, ≈ 67 Ko dans le fichier du jeu), racine
     `src/ui/App.svelte` qui affiche encore les anciens écrans tels quels
   - [x] Écran de création de partie (`src/ui/Creation.svelte`), testé dans le navigateur (`tests/creation.mjs`)
@@ -98,12 +98,17 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la
     version d'affichage de `interest` ne la garde plus). `migrate()` fixe le reste au chargement ; `tests/onglets.mjs` vérifie qu'un affichage ne
     change plus rien. Parties nouvelles inchangées (empreintes identiques)
-- [ ] Actions nommées (`signerSponsor`, `vendreJoueur`, `jouerJournee`…) : seul chemin pour modifier la partie
+- [x] Actions nommées (`signerSponsor`, `vendreJoueur`, `jouerJournee`…) : seul chemin pour modifier la partie
   - [x] `src/actions.ts` : 38 actions pour les boutons de ui.js (identiques aux gestionnaires d'origine, testées clic par clic)
   - [x] La négociation affichée (`neg` : durée, paiement échelonné, rapport de recruteur)
   - [x] L'écran de création de partie : 9 actions sur le paramétrage `setup` (profil, couleurs, difficulté, blason, nom,
     ville, championnats et club de la base). Restent dans l'interface : lecture du fichier CSV, choix de l'emplacement,
     effacement de la base (stockage et affichage seulement)
+  - [x] Les derniers gestes : « Continuer » (`continuer`), « Engager » (`engagerEntraineur`), ouvrir une négociation
+    (`ouvrirNegociation`), offres au club et au joueur (`offreAuClub`, `offreAuJoueur`) ; `act()` de ui.js passe par `act` du
+    portage. ui.js n'écrit plus dans la partie que pour la remplacer (charger, importer, nouvelle partie)
+  - [x] Corrigé : « Engager » un entraîneur ne sauvegardait plus et ne redessinait plus l'écran depuis le portage (l'ancien
+    `hire()` le faisait) ; `tests/onglets.mjs` le vérifie
 - [x] Sauvegardes dans IndexedDB (plus de limite des ≈ 5 Mo de localStorage) + export/import en fichier
   - au premier lancement, les parties de localStorage sont recopiées dans IndexedDB (marque `tribune-idb`) ;
     sans IndexedDB (navigateur ancien ou refusé), le jeu reste sur localStorage

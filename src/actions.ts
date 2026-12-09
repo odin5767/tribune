@@ -12,14 +12,26 @@ import { spTotal } from './economy/sponsors.ts';
 import { projLabel } from './economy/projects.ts';
 import { dm } from './economy/stadium.ts';
 import { leaveClub, log, S, setForm, signKid } from './world/ourclub.ts';
-import { genCoach } from './world/coach.ts';
+import { genCoach, hire } from './world/coach.ts';
 import { genScout } from './world/scouting.ts';
-import { loanOut, startNeg, type Neg } from './world/negotiation.ts';
+import { loanOut, negClub, negPlayer, startNeg, type Neg } from './world/negotiation.ts';
 import { rel } from './events/npc.ts';
 import { E, genEvents } from './events/dossiers.ts';
 import { startSeason, type Setup } from './season/newgame.ts';
 import { n2Season } from './season/seasonEnd.ts';
+import { advance } from './season/advance.ts';
 import type { Db } from './world/market.ts';
+
+// --- Le calendrier ---
+/**
+ * « Continuer » : joue la prochaine date du calendrier (advance). Rien tant qu'un dossier attend une réponse, qu'une
+ * fenêtre est ouverte (bilan, objectif…), que le mandat est fini ou que la saison n'a plus de date ; renvoie si l'étape a eu lieu.
+ */
+export function continuer(g: GameState, db: Db | null = null): boolean {
+  if (g.pending.length || g.over || g.modal || !g.cal![g.ci!]) return false;
+  advance(g, db);
+  return true;
+}
 
 // --- Identité du club ---
 /** Blason : forme (sh), motif (pat), symbole (sym)… */
@@ -102,6 +114,8 @@ export function faireAppel(g: GameState): void {
 
 // --- Entraîneur, effectif ---
 export function proposerEntraineurs(g: GameState): void { g.cands = [0, 1, 2].map(() => genCoach(g.div)); }
+/** Engage le i-ème candidat (l'entraîneur actuel est licencié) */
+export function engagerEntraineur(g: GameState, i: number): void { hire(g, i); }
 export function preterJoueur(g: GameState, id: string): void {
   const p = S(g, id);
   if (p) loanOut(g, p);
@@ -160,6 +174,17 @@ export function negocierRapport(g: GameState, i: number, cur: Neg | null): Neg |
   if (neg && neg.stage !== 'done') neg.msg = `Vraie note révélée pendant les discussions : ${x.p.r} (estimée ${x.rl}–${x.rh}).`;
   return neg;
 }
+/**
+ * Ouvre la négociation d'un joueur (cid : son club, 'ME' pour prolonger l'un des nôtres ; disc : remise du rapport d'un
+ * recruteur). Renvoie la négociation à afficher : l'actuelle si le joueur refuse de discuter ou n'est plus trouvable.
+ */
+export function ouvrirNegociation(g: GameState, cid: string, id: string, cur: Neg | null, disc?: number): Neg | null {
+  return startNeg(g, cid, id, disc) ?? cur;
+}
+/** Offre au club vendeur : f × le prix demandé (indemnité) */
+export function offreAuClub(g: GameState, neg: Neg, f: number): void { negClub(g, neg, f); }
+/** Offre au joueur : f × le salaire demandé */
+export function offreAuJoueur(g: GameState, neg: Neg, f: number): void { negPlayer(g, neg, f); }
 export function dureeContrat(neg: Neg, ans: number): void { neg.yrs = ans; }
 /** Indemnité payée en trois fois (40 % tout de suite) ou d'un coup */
 export function paiementEchelonne(neg: Neg, oui: boolean): void { neg.inst = oui; }

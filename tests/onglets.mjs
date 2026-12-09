@@ -291,7 +291,11 @@ for (const [nom, code] of [
     if (await page.evaluate(w => JSON.stringify(window.__G().cands) === w, want)) seen.add('clic-#cands'); else problems.push('Chercher un entraîneur : candidats différents d’un seul tirage');
     await check('candidats affichés', 'club');
     const before = await page.evaluate(() => window.__G().coach.n);
-    await page.click('.pc button'); if (await page.evaluate(b => window.__G().coach.n !== b && !window.__G().cands, before)) seen.add('clic-engager'); else problems.push('Engager : entraîneur inchangé');
+    await page.click('.pc button');
+    // le nouvel entraîneur : dans la partie, dans la sauvegarde et à l’écran tout de suite (l’ancien hire() sauvegardait et redessinait)
+    if (await page.evaluate(b => { const G = window.__G(), sv = JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot()));
+      return G.coach.n !== b && !G.cands && sv.coach.n === G.coach.n && !document.querySelector('main .pc button') && document.querySelector('main').textContent.includes(G.coach.n); }, before)) seen.add('clic-engager');
+    else problems.push('Engager : entraîneur inchangé, pas sauvegardé ou pas affiché');
     await check('après engagement', 'club');
   }
 }
