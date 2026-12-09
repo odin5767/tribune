@@ -2,5 +2,5 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { runWorld } from './balance-world.ts';
 
-const { seed, seasons } = workerData as { seed: number; seasons: number };
-parentPort!.postMessage(runWorld(seed, seasons));
+const { seed, seasons, offres } = workerData as { seed: number; seasons: number; offres: boolean };
+parentPort!.postMessage(runWorld(seed, seasons, offres));

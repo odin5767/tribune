@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { plain } from '../legacy.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState } from '../../src/types.ts';
-import { act, choose, clampAll, E, genEvents, onNeg, renewTerms } from '../../src/events/dossiers.ts';
+import { act, choose, clampAll, E, genEvents, onNeg, renewTerms , NOUVEAUX_DOSSIERS } from '../../src/events/dossiers.ts';
+/** Dossiers de l'original (ceux ajoutés depuis, comme « offreIA », ont leurs propres tests) */
+const ORIG = Object.keys(E).filter(k => !NOUVEAUX_DOSSIERS.includes(k));
 import { memTxt, nm, npcInit, rel, relLbl } from '../../src/events/npc.ts';
 import { fire, genCoach, hire, interim } from '../../src/world/coach.ts';
 import { demand } from '../../src/world/transfers.ts';
@@ -106,14 +108,14 @@ describe('Dossiers du président : identiques à l’original', { timeout: 400_0
 
   it('poids de chaque dossier, sur des parties réelles et les variantes', () => {
     [...BASE, ...SNAPS].forEach((g, i) => {
-      const [b, a] = same(g, 200 + i, () => Object.keys(L.E).map(k => L.E[k].w(game.getG())), G => Object.keys(E).map(k => E[k].w(G)), false);
+      const [b, a] = same(g, 200 + i, () => Object.keys(L.E).map(k => L.E[k].w(game.getG())), G => ORIG.map(k => E[k].w(G)), false);
       expect(b).toEqual(a);
     });
   });
 
   it('chaque dossier, chaque choix : texte, dénouement, négociations ouvertes, état de la partie', () => {
     const missing: string[] = [];
-    Object.keys(E).forEach((k, ki) => {
+    ORIG.forEach((k, ki) => {
       // 6 variantes où le dossier est possible ; chaque choix y est joué avec une graine différente (paris gagnés et perdus)
       const ok = SNAPS.filter(g => E[k].w(g) > 0).slice(0, 6);
       if (!ok.length) missing.push(k);
@@ -138,7 +140,7 @@ describe('Dossiers du président : identiques à l’original', { timeout: 400_0
   });
 
   it('paris : chaque choix risqué rejoué avec 40 graines (gagné et perdu, seuils exacts)', () => {
-    Object.keys(E).forEach((k, ki) => {
+    ORIG.forEach((k, ki) => {
       const g = SNAPS.find(x => E[k].w(x) > 0);
       if (!g) return;
       const h: GameState = plain(g);
@@ -198,7 +200,7 @@ describe('Dossiers du président : règles (sens)', { timeout: 120_000 }, () => 
   it('jamais deux fois le même dossier, au plus 2 par semaine, et seulement des dossiers possibles', () => {
     SNAPS.forEach((g, i) => {
       const h: GameState = plain(g); h.pending = [];
-      const before = Object.keys(E).filter(k => E[k].w(h) > 0);
+      const before = ORIG.filter(k => E[k].w(h) > 0);
       setRandom(srng(i)); genEvents(h); setRandom(Math.random);
       const ids = h.pending.map(e => e.id);
       expect(new Set(ids).size).toBe(ids.length);
@@ -208,7 +210,7 @@ describe('Dossiers du président : règles (sens)', { timeout: 120_000 }, () => 
   });
   it('après un choix : jauges entre 0 et 100, moral entre −5 et 5, billet à 5 € au moins, révocation si les actionnaires lâchent', () => {
     SNAPS.slice(0, 24).forEach((g, i) => {
-      for (const k of Object.keys(E)) {
+      for (const k of ORIG) {
         if (!E[k].w(g)) continue;
         const h: GameState = plain(g);
         setRandom(srng(i));

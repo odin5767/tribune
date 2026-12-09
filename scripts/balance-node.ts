@@ -14,13 +14,15 @@ const opt = (name: string) => { const i = args.indexOf(name); return i >= 0 ? +a
 const SEASONS = +(args.find((a, i) => /^\d+$/.test(a) && !/^--/.test(args[i - 1] ?? '')) || 30);
 const JOBS = Math.max(1, opt('--jobs') ?? 1);
 const seed0 = opt('--seed') ?? Math.floor(Math.random() * 1e9);
+// offres des clubs IA pour nos joueurs : actives comme dans le jeu, sauf avec --sans-offres (banc de l'original)
+const OFFRES = !args.includes('--sans-offres');
 const seeds = Array.from({ length: JOBS }, (_, k) => seed0 + k);
 
 const t0 = performance.now();
 const worlds: WorldResult[] = JOBS === 1
-  ? [runWorld(seed0, SEASONS)]
+  ? [runWorld(seed0, SEASONS, OFFRES)]
   : await Promise.all(seeds.map(seed => new Promise<WorldResult>((ok, ko) => {
-      const w = new Worker(new URL('./balance-worker.ts', import.meta.url), { workerData: { seed, seasons: SEASONS } });
+      const w = new Worker(new URL('./balance-worker.ts', import.meta.url), { workerData: { seed, seasons: SEASONS, offres: OFFRES } });
       w.once('message', ok);
       w.once('error', ko);
     })));

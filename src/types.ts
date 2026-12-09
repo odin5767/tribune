@@ -206,6 +206,8 @@ export interface GameState {
   pending: PendingEvent[];
   /** Consigne du président pour le match de l'étape ci du calendrier (facultatif : absente = aucune) */
   cons?: { ci: number; k: 'prud' | 'pres' | 'rot' };
+  /** Offres des clubs IA (réglage g.opt.offres) : joueur visé → étape du calendrier de la dernière offre (facultatif) */
+  bids?: Record<string, number>;
   /** La partie utilise la base de vrais joueurs importée (CSV) */
   useDb?: boolean;
   /** Personnages : maire, leader des ultras, agent, journaliste, président rival, actionnaire */

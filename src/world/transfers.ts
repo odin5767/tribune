@@ -2,7 +2,7 @@
 // Portage fidèle de core.js (aiWindow, findP, removeP, buyerFor, transferOut), même ordre de tirages au hasard.
 import type { Club, GameState, Player, StyleKey } from '../types.ts';
 import { DIV, EUC, LVL, STYLES } from '../data/football.ts';
-import { pick, random, RI, shuffle } from '../util/random.ts';
+import { pick, R, random, RI, shuffle } from '../util/random.ts';
 import { money } from '../economy/finances.ts';
 import { val, wageOf } from './players.ts';
 import { bestXI, chooseForm, clubStr } from './lineup.ts';
@@ -89,6 +89,42 @@ export function buyerFor(g: GameState, p: Player, minDiv: number): Club | null {
   const fee = val(p);
   const c = shuffle(Object.values(g.clubs).filter(c => c.div >= minDiv && c.bud * .15 >= fee * .9 && c.sq.length < 28));
   return c[0] || null;
+}
+
+/** Une offre d'un club IA pour un de nos joueurs : club, montant, prix maximum caché (au-delà, il ne suit pas) */
+export interface Bid { b: string; o: number; max: number }
+
+/**
+ * Offres des clubs IA pour nos joueurs (étape 5, réglage g.opt.offres ; appelé à chaque date de mercato par advance).
+ * Une offre à la fois, au plus une par date. Chance : 15 % + 4 % par point dont nos 3 meilleurs dépassent le niveau de notre
+ * division (60 % au plus). Joueur visé parmi nos 6 meilleurs (32 ans au plus, pas prêtés, pas visés depuis 6 dates), d'autant
+ * plus souvent qu'il dépasse ce niveau. Acheteurs : clubs de notre division ou au-dessus (pas notre rival), moins de 28 joueurs,
+ * budget d'au moins 4 fois sa valeur, et le joueur serait titulaire chez eux (note ≥ leur niveau − 3). Offre : valeur × 1 à 1,3
+ * (× 1,1 pour un club d'une division supérieure) ; prix maximum caché : offre × 1,1 à 1,5, et 30 % de leur budget au plus.
+ * Une fois sur trois, un deuxième club surenchérit (+5 à 25 %). Le dossier « offreIA » arrive au Bureau.
+ */
+export function aiBids(g: GameState): void {
+  if (g.pending.some(e => e.id === 'offreIA')) return;
+  const bids = (g.bids ??= {}), ci = g.ci!, recent = (k: string) => bids[k] != null && ci >= bids[k] && ci - bids[k] < 6;
+  for (const k of Object.keys(bids)) if (!recent(k)) delete bids[k];
+  const lvl = LVL[g.div], cands = g.sq.filter(p => !p.lo && p.age <= 32 && !recent(p.id));
+  if (!cands.length) return;
+  const exc = cands.map(p => Math.max(0, p.r - lvl)).sort((a, b) => b - a).slice(0, 3).reduce((a, b) => a + b, 0);
+  if (random() >= Math.min(.6, .15 + exc * .04)) return;
+  const top = [...cands].sort((a, b) => b.r - a.r).slice(0, 6), w = top.map(p => (Math.max(0, p.r - lvl) + 2) ** 2);
+  let x = random() * w.reduce((a, b) => a + b, 0), p = top[top.length - 1];
+  for (let i = 0; i < top.length; i++) { x -= w[i]; if (x <= 0) { p = top[i]; break; } }
+  const v = val(p);
+  const buyers = shuffle(Object.values(g.clubs).filter(c => c.div >= g.div && c.id !== g.rival && c.sq.length < 28 && c.bud * .25 >= v && p.r >= c.s - 3));
+  if (!buyers.length) return;
+  const mk = (c: Club, base: number): Bid => {
+    const o = Math.round(base / 1e4) * 1e4;
+    return { b: c.id, o, max: Math.max(o, Math.round(Math.min(c.bud * .3, o * R(1.1, 1.5)) / 1e4) * 1e4) };
+  };
+  const offers = [mk(buyers[0], v * R(1, 1.3) * (buyers[0].div > g.div ? 1.1 : 1))];
+  if (buyers[1] && random() < 1 / 3) offers.push(mk(buyers[1], offers[0].o * R(1.05, 1.25)));
+  bids[p.id] = ci;
+  g.pending.push({ id: 'offreIA', c: { id: p.id, offers, tour: 0 } });
 }
 
 /**

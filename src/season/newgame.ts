@@ -199,6 +199,10 @@ export function completer(g: GameState): GameState {
     cal.splice(pi, 1, ...[[1, 4], [2, 8], [3, 12], [4, 15]].map(([k, o]) => ({ t: 'P', k, d: l + o * 864e5 }) as CalEntry), { t: 'END', d: l + 18 * 864e5 } as CalEntry);
   }
   if (!g.npc) npcInit(g);
+  // offres des clubs IA pour nos joueurs (étape 5) : actives dans le jeu, nouvelles parties et anciennes sauvegardes. newGame ne
+  // les active pas : le banc des empreintes et les tests d'équivalence jouent la partie de l'original
+  const o = (g.opt ??= { live: true });
+  if (o.offres == null) o.offres = true;
   return g;
 }
 

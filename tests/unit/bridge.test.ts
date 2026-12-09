@@ -55,7 +55,8 @@ const CALLS = [
   '(()=>{startNeg("ME",G.sq[0].id);negPlayer(.9);negPlayer(1);return neg})()',
   '(()=>{const x=G.short[0];if(!x)return null;startNeg(x.cid,x.p.id,x.disc);negClub(1);negPlayer(1.15);return neg})()',
   // dossiers : affichage et choix
-  'Object.keys(E).map(k=>[k,E[k].t])',
+  // (dossiers de l'original : ceux ajoutés depuis, NOUVEAUX_DOSSIERS de dossiers.ts, ont leurs propres tests)
+  'Object.keys(E).filter(k=>!["offreIA"].includes(k)).map(k=>[k,E[k].t])',
   '(()=>{genEvents();return G.pending.map(e=>{const d=E[e.id];return [e.id,d.from,d.x(e.c),d.ch(e.c).map(c=>c.l)]})})()',
   '(()=>{genEvents();const e=G.pending[0];if(!e)return null;const c=E[e.id].ch(e.c);e.out=c[c.length-1].f(e.c)||"";act();return e.out})()',
   // entraîneur, effectif, académie, personnages, stade

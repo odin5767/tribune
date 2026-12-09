@@ -137,7 +137,15 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     match ; rotation = les 3 titulaires les plus fatigués (hors gardien et joueur imposé) soufflent
   - l'entraîneur perd 4 + ego/10 de confiance si la consigne contredit son style et que le match n'est pas gagné
   - le bot ne donne pas de consigne : empreintes et banc inchangés ; tests : `tests/unit/consignes.test.ts`, `tests/onglets.mjs`
-- [ ] Mercato de l'IA plus agressif : offres pour nos meilleurs joueurs, surenchères
+- [x] Mercato de l'IA plus agressif : offres pour nos meilleurs joueurs, surenchères
+  - `aiBids` (src/world/transfers.ts) : à chaque date de mercato, une offre au plus, d'autant plus probable et ciblée que nos
+    joueurs dépassent le niveau de la division ; acheteurs de notre division ou au-dessus, qui en ont les moyens et dont le joueur
+    serait titulaire ; une fois sur trois, un deuxième club surenchérit. Dossier « Offre de transfert » (`offreIA`) : vendre à
+    l'un ou l'autre, demander plus (prix maximum caché : accord, dernière offre ou retrait), refuser (le joueur fait la tête si
+    le club est d'une division supérieure). Remplace le dossier « Offre pour un titulaire ».
+  - réglage `G.opt.offres` : posé par `completer()` (nouvelles parties et anciennes sauvegardes), pas par `newGame` : empreintes
+    et tests d'équivalence inchangés ; le banc l'active (`--sans-offres` pour l'ôter). Banc (8 × 50 saisons, graine 100) : monde
+    inchangé (moyennes à ±0,6 M€). Notre club (bot, effectif au niveau de la division à +12) : 3,6 à 5,2 offres par saison
 - [ ] Contrats détaillés : primes, clauses libératoires, intéressement
 - [x] Budgets de Ligue 1 : l'inflation de la version 0.5 (≈ +2 M€ par saison) n'existe plus (vérifié, jeu inchangé)
   - mesuré sur 8 mondes × 100 saisons (graine 100) : la L1 monte de 123 à ≈ 135 M€ pendant les premières décennies (des

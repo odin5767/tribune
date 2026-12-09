@@ -10,7 +10,7 @@ import { money } from '../economy/finances.ts';
 import { dm, lv, sq2 } from '../economy/stadium.ts';
 import { spTotal } from '../economy/sponsors.ts';
 import { val, wageOf } from '../world/players.ts';
-import { buyerFor, demand, findP, transferOut } from '../world/transfers.ts';
+import { buyerFor, demand, findP, transferOut, type Bid } from '../world/transfers.ts';
 import { clubName, esc, kidRange, log, S, setForm, signKid, top, win, worstStarter, xi, xiIds } from '../world/ourclub.ts';
 import { genCoach, fire } from '../world/coach.ts';
 import { injure, nextOpp } from '../season/matchday.ts';
@@ -40,6 +40,8 @@ let startNeg: StartNeg = () => {};
 export function onNeg(f: StartNeg): void { startNeg = f; }
 
 /** Dossier devenu sans objet (le joueur est parti…) */
+/** Dossiers ajoutés après le portage (absents de l'original) : les tests d'équivalence (events, bridge) les mettent de côté */
+export const NOUVEAUX_DOSSIERS = ['offreIA'];
 export const gone: Choice[] = [{ l: 'Classer le dossier', h: '', f: () => 'Dossier sans objet.' }];
 
 const fixed = (s: string) => () => s;
@@ -79,13 +81,49 @@ export const E: Record<string, Dossier> = {
       { l: 'Refuser', h: 'Médias ▲ · Maire ▼', f: () => { g.media += 2; rel(g, 'maire', -15, 'Tu as refusé sa tribune'); return 'Le maire promet de « s’en souvenir ». Rassurant.'; } }],
   },
   offre: {
-    w: g => g.sq.length > 18 ? (win(g) ? 4 : .6) : 0, from: fixed('Agent de joueur'), t: 'Offre pour un titulaire',
+    // (remplacé par les offres des clubs IA, « offreIA », quand le réglage g.opt.offres est actif)
+    w: g => g.opt?.offres ? 0 : g.sq.length > 18 ? (win(g) ? 4 : .6) : 0, from: fixed('Agent de joueur'), t: 'Offre pour un titulaire',
     mk: g => { const p = pick(top(g, 3)), b = buyerFor(g, p, g.div); return { id: p.id, o: Math.round(val(p) * R(1.05, 1.5) / 1e4) * 1e4, b: b ? b.id : null, cl: b ? b.n : pick(EUC) }; },
     x: (g, c) => { const p = S(g, c.id); return p ? `${esc(c.cl)}${c.b ? ` (${DIV[g.clubs[c.b] ? g.clubs[c.b].div : 0].n})` : ' (étranger)'} propose ${money(c.o)} pour ${esc(p.n)} (${POS[p.pos].toLowerCase()}, ${p.age} ans, note ${p.r}). Valeur estimée : ${money(val(p))}. Paiement : 50 % maintenant, 50 % la saison prochaine.` : 'Le joueur n’est plus au club.'; },
     ch: (g, c) => !S(g, c.id) ? gone : [
       { l: 'Accepter l’offre', h: 'Caisse ▲▲ · Supporters ▼ · Coach ▼', f: () => { const p = S(g, c.id)!; transferOut(g, p, c.o, g.clubs[c.b]); g.supp -= 8; g.coach.conf -= 8; setForm(g); return `${p.n} part. Le chèque est encadré dans ton bureau.`; } },
       { l: 'Refuser', h: 'Pari', f: () => { const p = S(g, c.id)!; if (random() < .65) { g.morale += 1; return 'Il reste. Le kop scande son nom.'; } p.mor = cl(p.mor! - 25); return 'Il voulait partir. Son moral s’effondre.'; } },
       { l: 'Faire monter les enchères', h: 'Pari risqué', f: () => { if (random() < .45) { const p = S(g, c.id)!; transferOut(g, p, Math.round(c.o * 1.3 / 1e4) * 1e4, g.clubs[c.b]); g.supp -= 8; g.coach.conf -= 8; setForm(g); return `Ils ont craqué : ${money(c.o * 1.3)} !`; } S(g, c.id)!.mor! -= 10; return 'Ils se sont retirés. Le joueur fait la tête.'; } }],
+  },
+  // Offre d'un club IA (aiBids, transfers.ts), jamais tirée au sort : une ou deux offres (surenchère), demander plus (le club a
+  // un prix maximum caché : il accepte, fait une dernière offre ou se retire), refuser (le joueur fait la tête si le club est plus grand)
+  offreIA: {
+    w: () => 0, from: fixed('Directeur sportif'), t: 'Offre de transfert',
+    x: (g, c) => {
+      const p = S(g, c.id);
+      if (!p) return 'Le joueur n’est plus au club.';
+      const of = c.offers as Bid[], dv = (b: string) => g.clubs[b] ? g.clubs[b].div : g.div;
+      const l = of.map((o, i) => `${i ? ' Surenchère : ' : ''}<b>${esc(clubName(g, o.b))}</b> (${DIV[dv(o.b)].n}) ${i ? 'monte à' : 'propose'} ${money(o.o)}${i ? '.' : ` pour ${esc(p.n)} (${POS[p.pos].toLowerCase()}, ${p.age} ans, note ${p.r}).`}`).join('');
+      const big = Math.max(...of.map(o => dv(o.b))) > g.div;
+      return `${l} Valeur estimée : ${money(val(p))}.${c.tour ? ' C’est leur dernière offre.' : ''}${big ? ` ${esc(p.n)} rêve de jouer plus haut.` : ''}`;
+    },
+    ch: (g, c) => {
+      const p = S(g, c.id);
+      if (!p) return gone;
+      const of = c.offers as Bid[], dv = (b: string) => g.clubs[b] ? g.clubs[b].div : g.div, big = Math.max(...of.map(o => dv(o.b))) > g.div;
+      const sell = (o: Bid, fee: number) => {
+        const tit = xiIds(g).has(p.id);
+        transferOut(g, p, fee, g.clubs[o.b] || null); g.supp -= tit ? 5 : 2; if (tit) g.coach.conf -= 5; setForm(g);
+      };
+      const out: Choice[] = of.map(o => ({ l: `Vendre à ${clubName(g, o.b)} (${money(o.o)})`, h: 'Caisse ▲▲ · Supporters ▼', f: () => { sell(o, o.o); return `${p.n} part à ${clubName(g, o.b)}.`; } }));
+      if (!c.tour) out.push({ l: 'Demander plus (+20 %)', h: 'Ils ont un prix maximum', f: () => {
+        const o = of.reduce((a, b) => (b.o > a.o ? b : a)), ask = Math.round(o.o * 1.2 / 1e4) * 1e4, n = clubName(g, o.b);
+        if (ask <= o.max) { sell(o, ask); return `${n} accepte : ${p.n} part pour ${money(ask)}.`; }
+        if (o.max > o.o) { g.pending.push({ id: 'offreIA', c: { id: p.id, offers: [{ ...o, o: o.max }], tour: 1 } }); return `${n} ne monte pas jusque-là, mais promet une dernière offre.`; }
+        if (big) p.mor = cl(p.mor! - 10);
+        return `${n} se retire.${big ? ` ${p.n} est déçu.` : ''}`;
+      } });
+      out.push({ l: 'Refuser', h: big ? 'Moral du joueur ▼' : '—', f: () => {
+        if (big) { p.mor = cl(p.mor! - 15); return `${p.n} rêvait de jouer plus haut. Il fait la tête.`; }
+        return `${p.n} n’est pas à vendre.`;
+      } });
+      return out;
+    },
   },
   renfort: {
     w: g => win(g) && g.market && g.market.length ? 3 : 0, from: fixed('Bureau du coach'), t: 'Le coach veut un renfort',

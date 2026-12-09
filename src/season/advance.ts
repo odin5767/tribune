@@ -7,7 +7,7 @@ import { infInit, lv } from '../economy/stadium.ts';
 import { mkP } from '../world/players.ts';
 import { log, own, setForm, win } from '../world/ourclub.ts';
 import { interim } from '../world/coach.ts';
-import { aiWindow } from '../world/transfers.ts';
+import { aiBids, aiWindow } from '../world/transfers.ts';
 import { refreshMarket, type Db } from '../world/market.ts';
 import { genEvents } from '../events/dossiers.ts';
 import { cupMine, euMine, intlBreak, playCup, playEu, playLeague } from './matchday.ts';
@@ -63,4 +63,6 @@ export function advance(g: GameState, db: Db | null = null): void {
   }
   if (g.actio <= 0) { g.over = 'Les actionnaires ont voté ta révocation à l’unanimité moins une voix (la tienne).'; g.modal = { k: 'over' }; }
   else if (e.t !== 'I' || random() < .5) genEvents(g);
+  // offres des clubs IA pour nos joueurs pendant le mercato (réglage : rien sans lui, aucun tirage au hasard)
+  if (g.opt?.offres && !g.over && g.cal![g.ci!] && win(g)) aiBids(g);
 }

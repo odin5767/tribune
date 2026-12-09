@@ -37,6 +37,8 @@ supporters, actionnaires, DNCG.
   comme dans le navigateur) tourne dans `node:vm` et `scripts/bot.js` prend les mêmes décisions que le bot du navigateur. Chaque saison du monde est
   mesurée, y compris celles où notre club est en National 2.
   - `--seed N` rejoue exactement la même simulation (la graine est affichée à chaque lancement).
+  - Les offres des clubs IA pour nos joueurs (réglage `G.opt.offres`, actif dans le jeu) sont actives dans le banc ;
+    `--sans-offres` rejoue le banc de l'original. Les empreintes (`npm run fingerprint`) jouent toujours sans.
   - `--jobs 8` : 8 mondes indépendants en parallèle (graines consécutives), un résumé par monde et la
     moyenne (8 × 50 saisons ≈ 25 s). Un monde simulé en parallèle est identique au même monde seul.
   - Une seule partie est bruitée (budget moyen de L1 : 85 à 150 M€ selon la graine) : pour comparer
@@ -210,6 +212,8 @@ Règle : tout portage garde le même ordre de tirages au hasard, et ses tests d'
 ## Mercato
 - `interest(p, cid)` : intérêt du joueur (division, temps de jeu, standing, Europe, rival, âge). En dessous de 20, il refuse de discuter.
 - `floorFee` : prix plancher caché du club vendeur ; contre-offre si l'offre est à moins de 15 % du plancher ; les joueurs clés peuvent être « non transférables ».
+- `aiBids` (transfers.ts) : offres des clubs IA pour nos joueurs pendant le mercato (réglage `G.opt.offres`, posé par `completer()`),
+  dossier `offreIA` (vendre, demander plus face à un prix maximum caché, refuser).
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2
