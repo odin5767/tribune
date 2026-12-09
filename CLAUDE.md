@@ -25,7 +25,7 @@ supporters, actionnaires, DNCG.
   joué 3 matchs), test de l'écran de création (`tests/creation.mjs` : réglages cliqués dans le vrai navigateur, repris
   dans la partie), test des onglets Svelte (`tests/onglets.mjs` : une saison jouée, graine fixée, plus des situations forcées et
   les boutons cliqués ; à chaque étape le HTML de chaque onglet Svelte doit être celui de son ancienne fonction, `bureau()`,
-  `finances()`…) ; échoue s'il y a une erreur
+  `finances()`…, et le cadre celui de `shell()`) ; échoue s'il y a une erreur
 - `npm run test:unit` : seulement les tests unitaires (≈ 1 min : les tests d'économie et de saison font d'abord
   jouer des parties au bot ; outil commun `tests/unit/game.ts`) ; `npm run typecheck` : seulement les types
 - `node scripts/make-save.mjs <nom> [journée]` : gèle une sauvegarde dans `tests/saves/`.
@@ -61,8 +61,12 @@ supporters, actionnaires, DNCG.
   de l'interface (`G`, `neg`, `setup`, `DB`…), la sauvegarde et la lecture du fichier CSV de vrais joueurs.
 - `src/legacy/visuals.js` : blasons, maillots, portraits, graphiques (SVG générés)
 - `src/ui/` (Svelte, étape 3, écran par écran) : `App.svelte` possède `#app` ; sans partie, `Creation.svelte` (écran de
-  création) ; sinon le cadre, dont les morceaux encore en HTML viennent de `shell()` dans ui.js (en-tête, menu, jauges,
-  onglet, classement, fenêtres ; recréés entièrement à chaque `render()`, comme l'ancien `innerHTML`). Un onglet passé en
+  création) ; sinon le cadre : `Entete.svelte`, `Menu.svelte` (geste `goTab`), `Jauges.svelte` (jauges, avertissements),
+  `ClassementCourt.svelte` (colonne de droite) et l'onglet. Les fenêtres (match en direct, fin de saison, négociation, fiches,
+  comparaison) viennent encore de `shell()` dans ui.js (morceau `over`, recréé entièrement à chaque `render()`, comme l'ancien
+  `innerHTML`) ; ses autres morceaux restent la référence du test. Ce que l'ancien cadre créait au premier affichage
+  (sponsors, stade, play-offs journée par journée, personnages) l'est par `completer()` (src/season/newgame.ts), appelé par
+  l'interface après une nouvelle partie et au chargement (pas par `newGame` ni `migrate` : le banc reste celui de l'original). Un onglet passé en
   Svelte est listé dans `SVT` (ui.js) : `shell()` laisse sa place vide et App.svelte y met le composant (`Bureau.svelte`,
   `Finances.svelte`, `Effectif.svelte` pour l'onglet `club`, `Mercato.svelte`, `Stade.svelte`, `Sponsors.svelte`, `Tactique.svelte`, `Identite.svelte`, `Recherche.svelte`, `Recrutement.svelte` pour l'onglet `scout`, `Academie.svelte` pour l'onglet `acad`, `Infirmerie.svelte` pour l'onglet `med`, `Competitions.svelte` pour l'onglet `classement`, `Clubs.svelte`, `Actualite.svelte` pour l'onglet `monde`, `Personnages.svelte` pour l'onglet `perso`, `Histoire.svelte`, `Sauvegardes.svelte` pour l'onglet `saves`).
   Pour passer un onglet : garder l'ancienne fonction comme référence, écrire le composant, un test qui compare leurs HTML

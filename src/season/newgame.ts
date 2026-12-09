@@ -8,6 +8,8 @@ import { COLS, CUPAT, EUAT, EUKO, EUP, PROF } from '../data/economy.ts';
 import { pick, RI, random, shuffle, uid } from '../util/random.ts';
 import { money } from '../economy/finances.ts';
 import { spInit, spSeason } from '../economy/sponsors.ts';
+import { infInit } from '../economy/stadium.ts';
+import { npcInit } from '../events/npc.ts';
 import { genPlayer, genSquad, mkP, rl } from '../world/players.ts';
 import { chooseForm, clubStr } from '../world/lineup.ts';
 import { genClub } from '../world/clubs.ts';
@@ -180,6 +182,24 @@ export function startSeason(g: GameState, db: Db | null = null): void {
   g.dues = g.dues.filter(x => (x.s as number) > g.season); g.recv = g.recv.filter(x => (x.s as number) > g.season);
   if (dsum || rsum) log(g, `Échéances de transferts : ${money(rsum)} encaissés, ${money(dsum)} payés.`);
   g.modal = { k: 'obj' };
+}
+
+/**
+ * Ce qui manque à une partie neuve ou ancienne et que l'ancien cadre de l'écran (shell, ui.js) créait au premier affichage :
+ * sponsors, stade (4 tribunes), calendrier des play-offs joués journée par journée (sauvegardes d'avant : une seule date 'PO'),
+ * personnages. L'interface l'appelle après newGame et au chargement, juste avant le premier affichage : mêmes tirages au hasard,
+ * dans le même ordre. Ni newGame ni migrate ne l'appellent : le banc (Node) et les tests d'équivalence restent ceux de l'original.
+ */
+export function completer(g: GameState): GameState {
+  if (!g.spons) spInit(g);
+  if (!g.inf) infInit(g);
+  const cal = g.cal!, pi = cal.findIndex(x => x.t === 'PO');
+  if (pi >= 0 && g.ci! <= pi) {
+    const l = (cal[pi].d as number) - 9 * 864e5;
+    cal.splice(pi, 1, ...[[1, 4], [2, 8], [3, 12], [4, 15]].map(([k, o]) => ({ t: 'P', k, d: l + o * 864e5 }) as CalEntry), { t: 'END', d: l + 18 * 864e5 } as CalEntry);
+  }
+  if (!g.npc) npcInit(g);
+  return g;
 }
 
 /** Sauvegarde d'une version antérieure (v3) mise à niveau (v4) : options, bilans, saison, difficulté, tutoriel */

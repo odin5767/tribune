@@ -13,11 +13,12 @@ const GT={Actionnaires:'À zéro, tu es révoqué. Monte avec les résultats et 
 function render(){SV.draw($('#app'),UI);if(G&&liveQ.length)liveStart()}
 // Écrans passés en Svelte : le cadre laisse leur place vide (main: null), App.svelte y met le composant
 const SVT=['bureau','finances','club','mercato','stade','sponsors','tactique','identite','recherche','scout','acad','med','classement','clubs','monde','perso','histoire','saves'];
-// Le cadre des anciens écrans, en morceaux (App.svelte les assemble) : en-tête, menu, jauges et alertes, onglet, classement, fenêtres
+// Le cadre, en morceaux : en-tête, menu, jauges, onglet, classement, fenêtres. App.svelte n'en affiche plus que les fenêtres (over) ;
+// les autres morceaux sont en Svelte (Entete, Menu, Jauges, ClassementCourt) et restent ici comme référence de tests/onglets.mjs
 function shell(){
  document.documentElement.style.setProperty('--c1',G.club.c1);document.documentElement.style.setProperty('--c2',G.club.c2);
  const d=DIV[G.div],wide=['club','mercato','scout','acad','classement'].includes(tab),e=G.cal[Math.min(G.ci,G.cal.length-1)];
- if(!G.spons)spInit();if(!G.inf)infInit();{const pi=G.cal.findIndex(x=>x.t==='PO');if(pi>=0&&G.ci<=pi){const l=G.cal[pi].d-9*864e5;G.cal.splice(pi,1,...[[1,4],[2,8],[3,12],[4,15]].map(([k,o])=>({t:'P',k,d:l+o*864e5})),{t:'END',d:l+18*864e5})}}if(!G.npc)npcInit();const wide2=['perso','histoire','identite','stade','sponsors','club','mercato','scout','acad','classement','recherche','clubs','saves','tactique'].includes(tab);
+ const wide2=['perso','histoire','identite','stade','sponsors','club','mercato','scout','acad','classement','recherche','clubs','saves','tactique'].includes(tab);
  const head=`<header class="top"><div class="wrap">${myCrest(54)}<div><h1>${esc(G.club.name)}</h1>${G.club.motto?`<div class="sub" style="font-style:italic">« ${esc(G.club.motto)} »</div>`:''}<div class="sub">${d.n} · Saison ${G.year}-${G.year+1} · ${fmtD(e.d)}${win()?' · Mercato ouvert':''}</div></div>
  <div class="cash"><div class="sub">Trésorerie</div><div class="big">${money(G.cash)}</div></div></div></header>`;
  const nav=`${NAVG.map(([g,ks])=>`<div class="grp">${g}</div>`+ks.map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}">${ICO[k]||''}${TL.find(x=>x[0]===k)[1]}</button>`).join('')).join('')}`;
@@ -332,7 +333,6 @@ document.addEventListener('click',e=>{
  if(ds.saveto){UIA.copierVers(+ds.saveto);return}
  if(ds.del){UIA.supprimerEmplacement(+ds.del);return}
  if(b.id==='closeSheet'){sheet=null;render();return}
- if(ds.tab){tab=ds.tab;render();return}
  if(ds.flt){UIA.setFlt(ds.flt);return}if(ds.mflt){UIA.setMflt(ds.mflt);return}if(ds.lt){UIA.setLtab(+ds.lt);return}
  if(ds.obj!=null){A.annoncerObjectif(+ds.obj);act();return}
  if(ds.abo!=null){A.lancerAbonnements(+ds.abo);act();return}
@@ -404,8 +404,8 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  // renvoie le texte du bouton ; si le presse-papiers est refusé, le code est sélectionné dans sa zone
  copierCode:()=>navigator.clipboard.writeText(expTxt).then(()=>'Copié !').catch(()=>{const t=$('#exptxt');t.select();return 'Sélectionné : Ctrl+C'}),
  // renvoient le message d'erreur ('' si la partie est importée)
- importerCode:txt=>{try{const g=migrate(JSON.parse(txt));if(!g||!g.club||!g.sq)throw 0;G=g;save();tab='bureau';render();return ''}catch(x){return 'Code invalide.'}},
- importerFichier:f=>f.text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=g;save();tab='bureau';render();return ''}catch(e){return 'Fichier invalide.'}}),
+ importerCode:txt=>{try{const g=migrate(JSON.parse(txt));if(!g||!g.club||!g.sq)throw 0;G=T.completer(g);save();tab='bureau';render();return ''}catch(x){return 'Code invalide.'}},
+ importerFichier:f=>f.text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=T.completer(g);save();tab='bureau';render();return ''}catch(e){return 'Fichier invalide.'}}),
  nouvellePartie:()=>{G=null;tab='bureau';render()},
  // Histoire : hommage à une légende du Panthéon
  rendreHommage:i=>{A.rendreHommage(i);act()},
@@ -416,7 +416,7 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
 const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},get db(){return DB},get alert(){return alertMsg},
  slots:()=>[1,2,3].map(n=>readSlot(n)),A,refresh:()=>render(),
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
- dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(),
+ dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(T.completer),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

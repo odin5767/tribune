@@ -50,6 +50,7 @@ const compare = tab => page.evaluate(tab => {
       if (x[0] === '#' && a.length && a[a.length - 1][0] === '#') a[a.length - 1] += x.slice(1); else a.push(x); return a;
     }, []).map(x => x[0] === '#' ? '#' + x.slice(1).replace(/\s+/g, ' ').trim() : x).filter(x => x !== '#');
   };
+  window.__canon = canon;   // reprise par frame()
   const main = document.querySelector('main'); if (!main) return null;
   const ref = document.createElement('div'); ref.innerHTML = window.__legacy[tab]();
   const a = canon(ref), b = canon(main);
@@ -125,7 +126,28 @@ const compare = tab => page.evaluate(tab => {
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
 const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde', 'perso', 'histoire', 'saves'];
-const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`); };
+/** Le cadre autour de l'onglet affiché (en-tête, menu, jauges et avertissements, classement à droite, pleine largeur), comparé aux
+ *  morceaux de l'ancien shell() ; renvoie la première différence et ce qui était montré */
+const frame = () => page.evaluate(() => {
+  const canon = window.__canon, P = window.__legacy.cadre(), G = window.__G();
+  const html = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
+  const box = els => { const d = document.createElement('div'); els.forEach(e => d.appendChild(e.cloneNode(true))); return d; };
+  const cont = document.querySelector('.content'), grid = cont.querySelector(':scope > .grid'), aside = grid.querySelector(':scope > aside');
+  const parts = [['en-tête', html(P.head), box([...document.querySelectorAll('header.top')])], ['menu', html(P.nav), document.querySelector('nav.side')],
+    ['jauges', html(P.top), box([...cont.children].filter(e => e !== grid))], ['classement', html(P.aside ?? ''), aside || document.createElement('div')]];
+  let diff = grid.classList.contains('wide') !== !!P.wide2 ? `pleine largeur : ancien ${P.wide2}` : '';
+  for (const [k, r, x] of parts) {
+    if (diff) break;
+    const a = canon(r), b = canon(x);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `${k}, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
+  }
+  const head = document.querySelector('header.top').textContent, warn = [...cont.querySelectorAll(':scope > .warn')].map(w => w.textContent).join(' ');
+  return { diff, seen: [G.club.motto && 'devise', head.includes('Mercato ouvert') && 'mercato', warn.includes('Sauvegarde impossible') && 'erreur', G.dncg && (G.dncg.ban ? 'dncg-interdiction' : 'dncg'),
+    [G.actio, G.supp, G.media, G.coach.conf].some(v => v < 25) && 'jauge-basse', aside && aside.querySelector('.tag') && 'rival', aside && 'division-' + G.div, !aside && 'pleine-largeur']
+    .filter(Boolean).map(x => 'cadre:' + x) };
+});
+const check = async (where, tab) => { const c = await compare(tab); if (!c) return; n++; c.seen.forEach(s => seen.add(s)); if (c.diff) problems.push(`${where}, ${tab} : ${c.diff}`);
+  const fr = await frame(); fr.seen.forEach(s => seen.add(s)); if (fr.diff) problems.push(`${where}, ${tab}, cadre : ${fr.diff}`); };
 
 const problems = [], seen = new Set();
 let n = 0, stop = 'fin des 900 étapes';
@@ -629,6 +651,25 @@ if (hb[1] && await page.evaluate(s0 => { const G = window.__G(), sv = JSON.parse
   return G.legends[2].hon && !G.legends[1].hon && G.supp > s0 && sv.legends?.[2]?.hon; }, sup0)) seen.add('clic-histoire-hommage'); else problems.push('Histoire : hommage à la mauvaise légende');
 await check('après l’hommage', 'histoire');
 await prep('const o=window.__hi0;Object.assign(G,{troph:o.troph,rec:o.rec,legends:o.legends,alltime:o.alltime,hist:o.hist});G.club.motto=o.motto;G.sq.forEach((p,i)=>{const s=o.sq[i];if(s){p.tm=s[0];p.tg=s[1];p.y1=s[2]}})');
+// Cadre : situations forcées (devise, mercato ouvert, sauvegarde impossible, DNCG avec ou sans interdiction, jauge basse, les trois
+// divisions), vues avec un onglet à colonne de droite (bureau) et un onglet pleine largeur (club) ; puis un clic dans le menu
+await clearOv();
+{
+  const S0 = await page.evaluate(() => JSON.stringify(window.__G()));
+  const sits = [['devise', G => { G.club.motto = 'Toujours <plus> & loin'; }], ['mercato', G => { const i = G.cal.findIndex((e, k) => k > G.ci && e.t === 'L'); G.ci = i; }],
+    ['erreur', () => { window.__legacy.saveErr('Sauvegarde impossible : test <x> & co'); }], ['dncg', G => { G.dncg = { ban: 0, cap: 1234567 }; }],
+    ['dncg-interdiction', G => { G.dncg = { ban: 1, cap: 2345678 }; G.supp = 12; }], ['division-1', G => { G.div = 1; G.coach.conf = 5; }], ['division-2', G => { G.div = 2; G.actio = 0; G.club.motto = ''; }]];
+  for (const [k, fn] of sits) {
+    await page.evaluate(([sav, src]) => { window.__set(() => JSON.parse(sav)); window.__legacy.saveErr(''); (0, eval)('(' + src + ')')(window.__G()); window.__render(); }, [S0, fn.toString()]);
+    seen.add('forcé-cadre-' + k);
+    for (const t of ['bureau', 'club']) await check('cadre forcé ' + k, t);
+  }
+  await page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.saveErr(''); window.__legacy.tab('bureau'); window.__render(); }, S0);
+  await page.click('nav.side [data-tab="finances"]');
+  if (await page.evaluate(() => document.querySelector('nav.side button.on')?.dataset.tab === 'finances' && document.querySelector('main h2')?.textContent === (d => { d.innerHTML = window.__legacy.finances(); return d.querySelector('h2').textContent; })(document.createElement('div'))))
+    seen.add('clic-menu'); else problems.push('Menu : le clic n’ouvre pas l’onglet');
+  await check('après le clic dans le menu', 'finances');
+}
 // Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
 // les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
 // importer (code invalide, code valide, fichier invalide) et, en dernier, l'écran de création
@@ -715,6 +756,7 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['devise', 'sans-devise', 'trophées', 'sans-trophée', 'record-vide', 'records', 'légendes', 'sans-légende', 'hommage-rendu', 'hommage-possible', 'au-club', 'classements-pleins', 'saisons', 'première-saison', 'buteur'].map(x => 'histoire:' + x), 'clic-histoire-hommage',
   ...['vide', 'pleins', 'confirmer', 'code', 'sans-date'].map(x => 'sauvegardes:' + x),
   ...['copier', 'supprimer', 'charger', 'code', 'copier-code', 'fichier', 'import-invalide', 'import', 'nouvelle'].map(x => 'clic-sauvegardes-' + x),
+  ...['devise', 'mercato', 'erreur', 'dncg', 'dncg-interdiction', 'jauge-basse', 'rival', 'division-0', 'division-1', 'division-2', 'pleine-largeur'].map(x => 'cadre:' + x), 'clic-menu',
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',
   'mfiltre-G', 'clic-mfiltre', 'clic-fiche-mercato', 'clic-négocier', 'filtre-G', 'filtre-D', 'filtre-M', 'filtre-A', 'clic-#cands', 'clic-engager', 'clic-filtre', 'clic-fiche', 'clic-Prolonger', 'clic-Libérer'];

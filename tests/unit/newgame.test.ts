@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { plain } from '../legacy.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState } from '../../src/types.ts';
-import { buildCal, buildWorld, DEFAULT_SETUP, migrate, newGame, startSeason, type Setup } from '../../src/season/newgame.ts';
+import { buildCal, buildWorld, completer, DEFAULT_SETUP, migrate, newGame, startSeason, type Setup } from '../../src/season/newgame.ts';
 import type { Db, DbRow } from '../../src/world/market.ts';
 import { val } from '../../src/world/players.ts';
 import { cSty } from '../../src/world/ourclub.ts';
@@ -152,6 +152,26 @@ describe('Création d’une partie : règles (sens)', { timeout: 120_000 }, () =
     expect(JSON.stringify(g)).toBe(before);
     // une sauvegarde récente : migrate ne change rien
     const recent = plain(BASE[1]); expect(plain(migrate(plain(recent)))).toEqual(recent);
+  });
+  it('completer : sponsors, stade, play-offs journée par journée et personnages d’une vieille partie, une seule fois', () => {
+    // partie neuve (newGame ne crée ni le stade ni les personnages) mise au format d’une vieille sauvegarde : sans sponsors,
+    // play-offs en une seule date 'PO' (5 jours après le premier tour d’aujourd’hui)
+    setRandom(srng(3)); const old = plain(newGame(DEFAULT_SETUP)) as any; setRandom(Math.random); delete old.spons; delete old.inf; delete old.npc;
+    const ip = old.cal.findIndex((e: any) => e.t === 'P'), d0 = old.cal[ip].d, n0 = old.cal.length;
+    old.cal.splice(ip, 5, { t: 'PO', d: d0 + 5 * 864e5 });
+    setRandom(srng(7)); const g = completer(old) as any; setRandom(Math.random);
+    expect(Object.keys(g.spons.c).length).toBeGreaterThan(0);
+    expect(Object.keys(g.inf.st)).toEqual(['O', 'E', 'N', 'S']);
+    expect(Object.values(g.inf.st).reduce((a: number, x: any) => a + x.cap, 0)).toBe(g.cap);
+    expect(g.cal).toHaveLength(n0);
+    expect(g.cal.slice(ip).map((e: any) => e.t + (e.k || ''))).toEqual(['P1', 'P2', 'P3', 'P4', 'END']);
+    expect(g.cal[ip].d).toBe(d0); expect(g.cal[ip + 4].d - g.cal[ip].d).toBe(14 * 864e5);
+    expect(Object.keys(g.npc).length).toBeGreaterThan(3);
+    // une seconde fois, ou sur une partie récente : rien ne change, aucun tirage au hasard
+    let draws = 0; setRandom(() => { draws++; return .5; });
+    const a = JSON.stringify(g); completer(g);
+    setRandom(Math.random);
+    expect(draws).toBe(0); expect(JSON.stringify(g)).toBe(a);
   });
   it('18 clubs par division, notre club dans la sienne, 25 joueurs libres, académie selon le centre de formation', () => {
     for (let i = 0; i < 6; i++) {

@@ -38,7 +38,8 @@ let SLOT=1;
 const slotKey=n=>'tribune-slot-'+n;
 let saveErr='';const save=()=>{saveErr='';G.saved=Date.now();kvSet(slotKey(SLOT),JSON.stringify(G));kvSet('tribune-cur',SLOT)};
 const readSlot=n=>{try{let s=kvGet(slotKey(n));if(!s&&n===1){s=kvGet('tribune-v3');}return s?migrate(JSON.parse(s)):null}catch(e){return null}};
-const load=()=>readSlot(SLOT);
+// partie active : complétée avant son premier affichage (T.completer), jamais par l'affichage
+const load=()=>{const g=readSlot(SLOT);return g&&T.completer(g)};
 const rn=p=>ROLES[rl(p)][1];
 const roleTxt=p=>rl(p)+(p.r2?' / '+p.r2:'');
 const moy=p=>p.mj?(p.nt/p.mj).toFixed(1).replace('.',','):'—';
@@ -111,7 +112,8 @@ const startNeg=(cid,id,disc)=>{const n=T.startNeg(G,cid,id,disc);if(n)neg=n};
 const negClub=f=>T.negClub(G,neg,f),negPlayer=f=>T.negPlayer(G,neg,f);
 T.onNeg(startNeg);
 const startSeason=()=>T.startSeason(G,DB);
-function newGame(){if(setup.raw)buildDB();G=T.newGame(setup,DB);save();render()}
+// fill : T.completer pour l'interface (le bot du banc ne l'utilise pas : ses parties restent celles du portage)
+function newGame(fill){if(setup.raw)buildDB();G=T.newGame(setup,DB);if(fill)fill(G);save();render()}
 // « Continuer » : comme l'original, sauvegarde et affichage seulement si l'étape a eu lieu
 function advance(){if(G.pending.length||G.over||G.modal||!G.cal[G.ci])return;T.advance(G,DB);save();render()}
 

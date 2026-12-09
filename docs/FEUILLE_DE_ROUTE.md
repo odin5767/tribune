@@ -78,7 +78,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Personnages (`src/ui/Personnages.svelte` : relations et souvenirs des personnages), même test
   - [x] Histoire (`src/ui/Histoire.svelte` : trophées, records, Panthéon et hommage, meilleurs buteurs, saisons), même test
   - [x] Sauvegardes (`src/ui/Sauvegardes.svelte` : emplacements, export, import, nouvelle partie), même test
-  - [ ] Le cadre (en-tête, menu, jauges, colonne de droite, fenêtres), puis le cadre (en-tête, menu, jauges)
+  - [x] Le cadre : en-tête, menu, jauges et avertissements, classement de la colonne de droite (`Entete`, `Menu`, `Jauges`,
+    `ClassementCourt`), comparés à `shell()` dans le même test. Ce que `shell()` créait au premier affichage (sponsors, stade,
+    play-offs journée par journée, personnages) l'est par `completer()`, avant le premier affichage
+  - [ ] Les fenêtres (match en direct, fin de saison et dossiers en fenêtre, négociation, fiche joueur, comparaison, fiche club)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la
