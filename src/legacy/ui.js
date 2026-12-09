@@ -26,10 +26,10 @@ function shell(){
  ${saveErr?`<div class="warn">${esc(saveErr)}</div>`:''}${G.dncg?`<div class="warn">DNCG : ${G.dncg.ban?'interdiction de recruter à titre onéreux · ':''}masse salariale plafonnée à ${money(G.dncg.cap)} brut (actuelle : ${money(wageBill())}).</div>`:''}`;
  const main=SVT.includes(tab)?null:({club,mercato,scout,acad,med,finances,stade,classement,monde,tactique,recherche,clubs,saves,sponsors,identite,perso,histoire})[tab]();
  const aside=wide2?null:`<div class="panel"><h2>${d.n}</h2>${tableHTML(G.div,true)}</div>`;
- // fenêtres, dans l'ordre : fin de saison et dossiers (overA), négociation (Nego.svelte, si nego), fiche du joueur (Fiche.svelte, si
+ // fenêtres, dans l'ordre : tutoriel, célébration, objectif, fin de saison, National 2, fin de mandat (Modale.svelte, si modale), négociation (Nego.svelte, si nego), fiche du joueur (Fiche.svelte, si
  // fiche), comparaison et fiche club (plus bas). Une négociation en cours ou une fiche dont le joueur n'existe plus se ferme (comme le
  // faisaient negHTML et sheetHTML à leur affichage), avant de décider des fenêtres qui en dépendent
- const overA=liveQ.length?'':modalHTML(),nego=!!(!liveQ.length&&neg&&!G.modal);
+ const modale=!liveQ.length,nego=!!(!liveQ.length&&neg&&!G.modal);
  if(nego&&neg.stage!=='done'&&!(neg.cid==='ME'?S(neg.id):findP(neg.cid,neg.id)))neg=null;
  if(sheet&&!(sheet.cid?findP(sheet.cid,sheet.id):S(sheet.id)))sheet=null;
  const fiche=!!(!liveQ.length&&sheet&&!G.modal&&!neg);
@@ -39,7 +39,7 @@ function shell(){
  const cmpOn=!!(!liveQ.length&&cmpOpen&&!G.modal);
  if(!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg&&!G.clubs[clubSheet])clubSheet=null;
  const club=!!(!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg);
- return {head,nav,top,wide2,main,aside,overA,nego:!!(nego&&neg),fiche,cmp:cmpOn,club};
+ return {head,nav,top,wide2,main,aside,modale,nego:!!(nego&&neg),fiche,cmp:cmpOn,club};
 }
 function entryLabel(e){if(!e)return '';if(e.t==='L'){const o=nextOpp();return o?`${DIV[G.div].n}, J${e.r+1} : ${o.home?'reçoit':'se déplace à'} <b>${esc(o.n)}</b>${o.id===G.rival?' (derby)':''} · niveau ${Math.round(o.s)} contre ${Math.round(str())}`:''}
  if(e.t==='I')return 'Trêve internationale';if(e.t==='C')return cupMine(e)?`Coupe de France · ${CUPR[e.k]}`:`Coupe de France (${CUPR[e.k]}) : tu n’es pas concerné`;
@@ -329,21 +329,13 @@ document.addEventListener('click',e=>{
  if(!G)return; // écran de création : src/ui/Creation.svelte
  if(ds.cr){const [k,v]=ds.cr.split('|');UIA.choisirBlason(k,+v);return}
  if(ds.icol){UIA.choisirCouleurs(+ds.icol);return}
- if(b.id==='tutook'){A.finirTuto();act();return}
  if(ds.hon){UIA.rendreHommage(+ds.hon);return}
- if(b.id==='celebok'){A.fermerCelebration();act();return}
  if(ds.sp){const [k,id]=ds.sp.split('|');UIA.signerSponsor(k,id);return}
  if(ds.spc){UIA.mettreEnConcurrence(ds.spc);return}
  if(ds.load){UIA.chargerEmplacement(+ds.load);return}
  if(ds.saveto){UIA.copierVers(+ds.saveto);return}
  if(ds.del){UIA.supprimerEmplacement(+ds.del);return}
  if(ds.flt){UIA.setFlt(ds.flt);return}if(ds.mflt){UIA.setMflt(ds.mflt);return}if(ds.lt){UIA.setLtab(+ds.lt);return}
- if(ds.obj!=null){A.annoncerObjectif(+ds.obj);act();return}
- if(ds.abo!=null){A.lancerAbonnements(+ds.abo);act();return}
- if(b.id==='ok'){A.nouvelleSaison();act();return}
- if(b.id==='n2go'){A.saisonNationale2();act();return}
- if(b.id==='appeal'){A.faireAppel();act();return}
- if(b.id==='restart'){kvSet(slotKey(SLOT),null);G=null;tab='bureau';render();return}
  if(b.id==='cands'){UIA.proposeCoaches();return}
  if(ds.hire!=null){UIA.hireCoach(+ds.hire);return}
  if(ds.lend){UIA.lend(ds.lend);return}
@@ -410,6 +402,9 @@ const UIA={goTab:k=>{tab=k;render()},go:()=>advance(),choose:i=>{if(A.repondreDo
  importerCode:txt=>{try{const g=migrate(JSON.parse(txt));if(!g||!g.club||!g.sq)throw 0;G=T.completer(g);save();tab='bureau';render();return ''}catch(x){return 'Code invalide.'}},
  importerFichier:f=>f.text().then(x=>{try{const g=migrate(JSON.parse(x));if(!g||!g.club)throw 0;G=T.completer(g);save();tab='bureau';render();return ''}catch(e){return 'Fichier invalide.'}}),
  nouvellePartie:()=>{G=null;tab='bureau';render()},
+ finirTuto:()=>{A.finirTuto();act()},fermerCelebration:()=>{A.fermerCelebration();act()},annoncerObjectif:i=>{A.annoncerObjectif(i);act()},
+ lancerAbonnements:i=>{A.lancerAbonnements(i);act()},nouvelleSaison:()=>{A.nouvelleSaison();act()},saisonNationale2:()=>{A.saisonNationale2();act()},
+ faireAppel:()=>{A.faireAppel();act()},recommencer:()=>{kvSet(slotKey(SLOT),null);G=null;tab='bureau';render()},
  // Match en direct : match suivant (ou retour à l'écran)
  matchSuivant:()=>{liveQ.shift();render()},
  // Histoire : hommage à une légende du Panthéon
@@ -423,5 +418,5 @@ const UI={get G(){return G},get setup(){return setup},get slot(){return SLOT},ge
  chooseSlot:n=>{SLOT=n;render()},loadSlot:n=>{SLOT=n;G=load();kvSet('tribune-cur',SLOT);render()},
  dbClear:()=>{kvSet('tribune-db',null);DB=null;setup.st='';render()},importCSV:f=>importCSV(f),start:()=>newGame(T.completer),
  shell,tab:()=>tab,...UIA,get liveQ(){return liveQ},F:{eqShare,rent,medSal,scoutSal,acadCost,wageBill,infUpkeep,CH},
- H:{S,attrs,sheet:()=>sheet,neg:()=>neg,clubSheet:()=>clubSheet,srng,hsh,cl,NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
+ H:{S,attrs,aboSales,avgOppS,sheet:()=>sheet,neg:()=>neg,clubSheet:()=>clubSheet,srng,hsh,cl,NAVG,ICO,TL,GT,saveErr:()=>saveErr,flt:()=>flt,mflt:()=>mflt,srch:()=>srch,cmp:()=>cmp,allPlayers,REG,askFee,kidRange,acadCap,PS,MEDS,sq2,ltab:()=>ltab,NPCD,saveSlots:()=>[1,2,3].map(n=>n===SLOT?G:readSlot(n)),delAsk:()=>delAsk,expTxt:()=>expTxt,relLbl,CUPR,EUP,trophySVG,findP,interest,intLbl,clubName,LVL,xiIds,win,xi,xiAvg,loanedOut,playerWages,val,intl,rn,roleTxt,moy,portrait,short,rl,ntc,lineChart,cSty,chooseForm,bestXI,fitPct,styleFit,PO,POS,ROLES,STYL,lv,costOf,licOK,projLabel,ITEMS,LIC,SEAT,EXT,SLOTS,bonTxt,spTotal,spB2B,myJersey,LINES,ATN,jerseySVG},table,nextOpp,alerts,entryLabel,myCrest,crestOf,fmtD,str,E,crestSVG,initials,money,PROF,COLS,DIV,CRN:[['Forme du blason','sh',SHN],['Motif du blason','pat',PATN],['Emblème','sym',SYMN],['Motif du maillot','jp',JPN]]};
 storeInit().then(()=>{G=load();render()});

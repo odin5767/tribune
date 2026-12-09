@@ -89,7 +89,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     échelonné, prolongation, abandonner), même test
   - [x] Fiche club (`src/ui/FicheClub.svelte` : division, rang, budget, effectif, fiche d'un joueur), même test
   - [x] Comparaison (`src/ui/Comparaison.svelte` : deux joueurs, le meilleur en évidence), même test
-  - [ ] La dernière fenêtre : fin de saison et dossiers en fenêtre (`modalHTML`)
+  - [x] La dernière fenêtre (`src/ui/Modale.svelte` : tutoriel, célébration, objectif, abonnements, bilan, appel DNCG, National 2, fin
+    de mandat), même test ; chaque bouton comparé à l'action du jeu (même graine)
   - [x] Corrigé (original et portage) : afficher un écran modifiait la partie pour les sauvegardes anciennes. Un entraîneur
     sans style (`coach.sty`) le recevait au premier affichage (`cSty()`, tirage au hasard), un joueur sans poste (`ro`) aussi
     (`rl()`, sans hasard ; joueurs étrangers `G.abroad` compris), l'intérêt d'un joueur gardait son ambition (`p.amb` : la

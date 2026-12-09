@@ -116,6 +116,10 @@ const SVELTE = (t: string, tg: any): string => {
   if (t === 'click' && tg.dataset?.renew != null) return `UIA.renew(${JSON.stringify(tg.dataset.renew)})`;
   if (t === 'click' && tg.dataset?.tl != null) return `UIA.listeTransferts(${JSON.stringify(tg.dataset.tl)})`;
   if (t === 'click' && tg.dataset?.force != null) return `UIA.imposerTitulaire(${JSON.stringify(tg.dataset.force)})`;
+  // fenêtres du jeu (Modale.svelte) : tutoriel, célébration, objectif, abonnements, fin de saison, appel DNCG, National 2
+  if (t === 'click' && ['tutook', 'celebok', 'ok', 'n2go', 'appeal'].includes(tg.id)) return `UIA.${({ tutook: 'finirTuto', celebok: 'fermerCelebration', ok: 'nouvelleSaison', n2go: 'saisonNationale2', appeal: 'faireAppel' } as any)[tg.id]}()`;
+  if (t === 'click' && tg.dataset?.obj != null) return `UIA.annoncerObjectif(${+tg.dataset.obj})`;
+  if (t === 'click' && tg.dataset?.abo != null) return `UIA.lancerAbonnements(${+tg.dataset.abo})`;
   return '';
 };
 

@@ -141,6 +141,16 @@ const frame = () => page.evaluate(() => {
     const a = canon(r), b = canon(x);
     for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `${k}, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   }
+  // la fenêtre du jeu (tutoriel, célébration, objectif, fin de saison, National 2, fin de mandat : ancien modalHTML())
+  const xr = window.__legacy.modaleRef(), xo = document.querySelector('#tutook, #celebok, #ok, #n2go, #restart, [data-obj], [data-abo]')?.closest('.ov'), xt = xo ? xo.textContent : '';
+  if (!diff && (xr || xo)) {
+    const a = canon(html(xr)), b = canon(box(xo ? [xo] : []));
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `fenêtre, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
+  }
+  const xs = !xo ? [] : [xo.querySelector('#tutook') && 'tuto', xo.querySelector('#celebok') && 'célébration', xo.querySelector('[data-obj]') && 'objectif', xo.querySelector('[data-obj="2"]')?.textContent.startsWith('Podium') && 'podium',
+    xo.querySelector('[data-abo]') && 'abonnements', xt.includes('Tu joues la') && 'europe', xo.querySelector('#ok') && 'bilan', xo.querySelector('#appeal') && 'appel', xo.querySelector('#n2go') && 'national-2',
+    xt.includes('Fin de mandat') && 'fin', /Mandat : 1 saison[,.]/.test(xt) && 'une-saison', xt.includes(' titres') && 'titres', /1 titre[,.]/.test(xt) && 'un-titre', xt.includes('Coupes de France') && 'coupes', /1 Coupe de/.test(xt) && 'une-coupe']
+    .filter(Boolean).map(x => 'fenêtre:' + x);
   // la fiche du joueur, si elle est ouverte (ancien sheetHTML(), avec ses conditions d'affichage)
   const fr = window.__legacy.fiche(), so = document.querySelector('.modal.sheet')?.parentElement, ft = so ? so.textContent : '';
   if (!diff && (fr || so)) {
@@ -174,11 +184,11 @@ const frame = () => page.evaluate(() => {
   const ns = !no || !N ? [] : ['stage-' + N.stage, N.cid === 'ME' && 'prolongation', N.cid === 'FREE' && 'libre', N.cid === 'ABR' && 'étranger', N.nfs && N.stage === 'club' && 'hors-norme',
     N.inst && N.stage === 'club' && 'échelonné', N.tries && N.stage === 'club' && 'essai', N.msg && 'message', N.rival && N.stage !== 'done' && 'rival', nt.includes('Intérêt du joueur') && 'intérêt',
     nt.includes('(aussi ') && 'poste2', N.stage === 'done' && !nt.includes(' ans · note ') && 'fini-sans-joueur', N.stage === 'player' && 'durée-' + N.yrs].filter(Boolean).map(x => 'négo:' + x);
-  const fs = !so ? ns.concat(cs, ms) : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
+  const fs = !so ? ns.concat(cs, ms, xs) : [ft.includes('Dernières notes') ? 'nôtre' : 'autre', ft.includes('Titularisation imposée') && 'imposé', /Titulaire/.test(ft) && 'titulaire', ft.includes('En vente') && 'en-vente',
     /Blessé \d/.test(ft) && 'blessé', ft.includes('International') && 'international', ft.includes('formé au club') && 'formé', ft.includes('arrivé de') && 'arrivé', ft.includes(' · aussi ') && 'poste2',
     ft.includes(' · libre') && 'libre', ft.includes('Intérêt du joueur') && 'intérêt', so.querySelector('table') && 'historique', ft.includes('(rechute)') && 'rechute', ft.includes('Aucune blessure') && 'sans-blessure',
     so.querySelectorAll('.row').length === 8 && 'huit-blessures', ft.includes('ValeurPrêt') && 'prêt', ft.includes('Négocier') && 'négocier', ft.includes('Prolonger') && 'prolonger', ft.includes('Laisser le coach') && 'laisser',
-    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x).concat(ns, cs, ms);
+    so.querySelector('[data-force]:disabled') && 'imposer-désactivé', ft.includes('Retirer de la liste') && 'retirer'].filter(Boolean).map(x => 'fiche:' + x).concat(ns, cs, ms, xs);
   const head = document.querySelector('header.top').textContent, warn = [...cont.querySelectorAll(':scope > .warn')].map(w => w.textContent).join(' ');
   return { diff, seen: [G.club.motto && 'devise', head.includes('Mercato ouvert') && 'mercato', warn.includes('Sauvegarde impossible') && 'erreur', G.dncg && (G.dncg.ban ? 'dncg-interdiction' : 'dncg'),
     [G.actio, G.supp, G.media, G.coach.conf].some(v => v < 25) && 'jauge-basse', aside && aside.querySelector('.tag') && 'rival', aside && 'division-' + G.div, !aside && 'pleine-largeur']
@@ -908,6 +918,60 @@ try {
   if (await page.evaluate(() => !document.querySelector('#cmpclose') && window.__legacy.cmpOpenV() === false)) seen.add('clic-comparaison-fermer'); else problems.push('Comparaison : Fermer sans effet');
   await reset();
 } catch (e) { problems.push('Comparaison : ' + String(e.message || e).split('\n')[0]); }
+// Fenêtre du jeu : tutoriel (prioritaire), célébrations (chaque trophée, texte à échapper), objectif (L3, L1 avec Europe),
+// abonnements, bilan avec ou sans appel DNCG, National 2, fin de mandat (sans lignes, pluriels) ; puis chaque bouton cliqué, dont
+// le résultat doit être celui de l'action du jeu (même graine), sauvegardé, et « Nouvelle partie » qui efface l'emplacement
+await clearOv();
+try {
+  const S0 = await page.evaluate(() => JSON.stringify(window.__G()));
+  const reset = () => page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.sheet(null); window.__legacy.negV(null); window.__legacy.clubSheet(null); window.__legacy.cmpOpenS(false); window.__legacy.tab('bureau'); window.__render(); }, S0);
+  const set = code => page.evaluate(code => { new Function('G', code)(window.__G()); window.__render(); }, code);
+  const C = (t, ic) => `{t:${JSON.stringify(t)},ic:'${ic}',txt:'Le <b>kop</b> & la ville',y:'2027-2028'}`;
+  const sits = [
+    ['tuto', "G.tuto=1;G.modal={k:'obj'};G.celeb=[" + C('Montée', 'up') + "]"],
+    ['célébration coupe', "G.celeb=[" + C('Vainqueur de la Coupe de France', 'cup') + "," + C('Champion', 'league') + "]"],
+    ['célébration Europe', "G.celeb=[" + C('Vainqueur de la Ligue des champions', 'eu') + "]"], ['célébration montée', "G.celeb=[" + C('Montée en Ligue 2', 'up') + "];G.club.c1='#123456'"],
+    ['objectif', "G.modal={k:'obj'};G.aboStep=0;G.eu=null"], ['objectif L1 Europe', "G.div=2;G.modal={k:'obj'};G.aboStep=0;G.eu={comp:'LDC'}"], ['objectif L2 Europe', "G.div=1;G.modal={k:'obj'};G.aboStep=0;G.eu={comp:'LC'}"],
+    ['abonnements', "G.modal={k:'obj'};G.aboStep=1;G.supp=77"],
+    ['bilan', "G.modal={k:'season',lines:['Tu finis <b>3e</b>.','Ligne & deux']};G.dncg=null"], ['bilan appel', "G.modal={k:'season',lines:['DNCG']};G.dncg={ban:1,cap:1e6};G.dncgApp=0"],
+    ['bilan appel L1', "G.div=2;G.modal={k:'season',lines:[]};G.dncg={ban:1,cap:1e6};G.dncgApp=0"],
+    ['bilan appel fait', "G.modal={k:'season',lines:[]};G.dncg={ban:1,cap:1e6};G.dncgApp=1"],
+    ['National 2', "G.modal={k:'n2',lines:['Relégué <i>en N2</i>.']}"],
+    ['fin sans lignes', "G.modal={k:'over'};G.over='Révoqué <par> les actionnaires & co';G.hist=[{}];G.titles=0;G.cups=0"],
+    ['fin pluriels', "G.modal={k:'over',lines:['Une ligne']};G.over='Fin';G.hist=[{},{},{}];G.titles=2;G.cups=3"], ['fin singuliers', "G.modal={k:'over',lines:[]};G.over='Fin';G.hist=[{},{}];G.titles=1;G.cups=1"],
+    ['rien', "G.modal=null;G.celeb=[];G.tuto=0"]];
+  for (const [k, code] of sits) { await reset(); await set(code); seen.add('forcé-fenêtre-' + k); for (const t of ['bureau', 'finances']) await check('fenêtre forcée ' + k, t); }
+  /** Clique un bouton de la fenêtre : la partie doit être celle de l'action du jeu (même graine, bornes, sauvegarde), et sauvegardée */
+  const click = async (code, sel, fn, ...a) => {
+    await reset(); await set(code);
+    const want = await page.evaluate(([fn, a]) => { const sav = JSON.stringify(window.__G()); T.setRandom(T.srng(77)); window.__legacy.doA(fn, ...a);
+      const g = JSON.parse(JSON.stringify(window.__G())); delete g.saved; window.__set(() => JSON.parse(sav)); window.__render(); return JSON.stringify(g); }, [fn, a]);
+    const sv0 = await page.evaluate(() => JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot())).saved);
+    await page.evaluate(() => T.setRandom(T.srng(77))); await page.click(sel);
+    const got = await page.evaluate(() => { const g = JSON.parse(JSON.stringify(window.__G())); delete g.saved; return JSON.stringify(g); });
+    const sv = await page.evaluate(() => JSON.parse(window.__kv('tribune-slot-' + window.__legacy.slot())).saved);
+    if (got === want && sv !== sv0) seen.add('clic-fenêtre-' + fn + a.join('')); else problems.push(`Fenêtre : le bouton ${sel} ne fait pas ${fn}(${a})`);
+  };
+  await click("G.tuto=1", '#tutook', 'finirTuto');
+  await click("G.celeb=[" + C('Montée', 'up') + "," + C('Champion', 'league') + "]", '#celebok', 'fermerCelebration');
+  for (const i of [0, 1, 2]) await click("G.modal={k:'obj'};G.aboStep=0", `[data-obj="${i}"]`, 'annoncerObjectif', i);
+  for (const i of [0, 1, 2]) await click("G.modal={k:'obj'};G.aboStep=1", `[data-abo="${i}"]`, 'lancerAbonnements', i);
+  await click("G.modal={k:'season',lines:[]};G.dncg={ban:1,cap:1e6};G.dncgApp=0;G.actio=60;G.cash=5e5", '#appeal', 'faireAppel');
+  // (en National 2, notre club ne joue plus en Ligue 3 : un club monté du National 2 prend sa place, comme après une vraie relégation)
+  await click("G.modal={k:'n2',lines:[]};G.n2=1;const c=JSON.parse(JSON.stringify(G.clubs[G.L[0].find(x=>x!=='ME')]));c.id='n2x';c.n='Promu de N2';c.sq.forEach((p,i)=>{p.id='n2x'+i});G.clubs.n2x=c;G.L[0][G.L[0].indexOf('ME')]='n2x'", '#n2go', 'saisonNationale2');
+  // « Passer à l'intersaison » : le vrai bilan d'une saison finie
+  const fin = await page.evaluate(() => { const G = window.__G(); return G.cal.findIndex(e => e.t === 'END'); });
+  await click(`G.ci=${fin};G.modal={k:'season',lines:[]}`, '#ok', 'nouvelleSaison');
+  // « Démissionner » (National 2) et « Nouvelle partie » (fin de mandat) : emplacement effacé, écran de création
+  for (const [k, code] of [['national-2', "G.modal={k:'n2',lines:[]}"], ['fin', "G.modal={k:'over'};G.over='Fin';G.hist=[]"]]) {
+    await reset(); await set(code); const key = await page.evaluate(() => 'tribune-slot-' + window.__legacy.slot()), kv0 = await page.evaluate(k => window.__kv(k), key);
+    await page.click('#restart');
+    if (await page.evaluate(k => window.__G() === null && window.__kv(k) == null && !!document.querySelector('.creation, #app') && !document.querySelector('header.top'), key)) seen.add('clic-fenêtre-recommencer-' + k);
+    else problems.push('Fenêtre : « ' + k + ' » ne recommence pas la partie');
+    await page.evaluate(([k, v]) => window.__legacy.kv(k, v), [key, kv0]);
+  }
+  await reset();
+} catch (e) { problems.push('Fenêtre : ' + String(e.message || e).split('\n')[0]); }
 const LIVE_SAV = await page.evaluate(() => JSON.stringify(window.__G()));
 // Sauvegardes : emplacements vides ou pleins (partie sans date d'enregistrement), suppression à confirmer, code exporté ; puis
 // les gestes dans l'onglet Svelte : copier la partie ailleurs, supprimer (deux clics), charger, exporter (code, copie, fichier),
@@ -1051,6 +1115,8 @@ const need = ['dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match'
   ...['échelonné', 'échelonné-retiré', 'offre-club', 'hors-norme', 'durée', 'offre-joueur', 'abandonner', 'à-côté', 'à-côté-en-cours'].map(x => 'clic-négo-' + x),
   ...['ouverte', 'rival', 'prêté', 'titulaire', 'div-0', 'div-1', 'div-2', 'disparu'].map(x => 'fiche-club:' + x), 'clic-fiche-club-joueur', 'clic-fiche-club-fermer',
   ...['ouverte', 'attributs-différents', 'meilleur', 'égalité', 'un-an', 'disparu'].map(x => 'comparaison:' + x), 'clic-comparaison-fermer',
+  ...['tuto', 'célébration', 'objectif', 'podium', 'abonnements', 'europe', 'bilan', 'appel', 'national-2', 'fin', 'une-saison', 'titres', 'un-titre', 'coupes', 'une-coupe'].map(x => 'fenêtre:' + x),
+  ...['finirTuto', 'fermerCelebration', 'annoncerObjectif0', 'annoncerObjectif1', 'annoncerObjectif2', 'lancerAbonnements0', 'lancerAbonnements1', 'lancerAbonnements2', 'faireAppel', 'saisonNationale2', 'nouvelleSaison', 'recommencer-national-2', 'recommencer-fin'].map(x => 'clic-fenêtre-' + x),
   ...['imposer', 'laisser', 'liste', 'prolonger', 'fermer', 'à-côté', 'négocier'].map(x => 'clic-fiche-' + x),
   'recherche-multiple-de-40', ...['poste', 'âge min', 'âge max', 'note min', 'valeur max', 'championnat', 'nationalité', 'fin de contrat', 'tri', 'tri-inverse', 'page-suivante', 'page-précédente', 'comparer', 'décocher', 'vider', 'fiche', 'négocier'].map(x => 'clic-recherche-' + x),
   'clic-signer', 'clic-concurrence', 'clic-stade-équipement', 'clic-stade-agrandir', 'clic-stade-couvrir', 'clic-stade-racheter',

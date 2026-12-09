@@ -18,7 +18,7 @@ export interface Ctx {
   refresh(): void;
   chooseSlot(n: number): void; loadSlot(n: number): void; dbClear(): void; importCSV(f: File): void; start(): void;
   /** Le cadre des anciens écrans, en morceaux de HTML ; main est null pour un onglet passé en Svelte */
-  shell(): { head: string; nav: string; top: string; wide2: boolean; main: string | null; aside: string | null; overA: string; nego: boolean; fiche: boolean; cmp: boolean; club: boolean };
+  shell(): { head: string; nav: string; top: string; wide2: boolean; main: string | null; aside: string | null; modale: boolean; nego: boolean; fiche: boolean; cmp: boolean; club: boolean };
   /** Onglet ouvert */
   tab(): string;
   /** Matchs à montrer en direct (file d'attente) */
@@ -40,6 +40,8 @@ export interface Ctx {
   ameliorerMedical(k: string): void; envoyerSpecialiste(id: string): void;
   setLtab(d: number): void; openClub(id: string): void; rendreHommage(i: number): void;
   matchSuivant(): void;
+  finirTuto(): void; fermerCelebration(): void; annoncerObjectif(i: number): void; lancerAbonnements(i: number): void; nouvelleSaison(): void;
+  faireAppel(): void; saisonNationale2(): void; recommencer(): void;
   offreClub(f: number): void; offreJoueur(f: number): void; dureeContrat(y: number): void; paiementEchelonne(on: boolean): void; fermerNegociation(tout: boolean): void;
   imposerTitulaire(id: string): void; fermerClub(): void; fermerComparaison(): void; listeTransferts(id: string): void; fermerFiche(): void;
   chargerEmplacement(n: number): void; copierVers(n: number): void; supprimerEmplacement(n: number): void; exporterCode(): void; telechargerPartie(): void;
