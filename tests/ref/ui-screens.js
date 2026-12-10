@@ -262,7 +262,7 @@ function tutoHTML(){return `<div class="ov"><div class="modal" role="dialog" ari
 function liveHTML(){const L=liveQ[0];return `<div class="ov"><div class="modal live" role="dialog" aria-label="Match en direct"><p class="hint" style="margin:0">${esc(L.label)}${L.att?' · '+L.att.toLocaleString('fr-FR')+' spectateurs':''}</p>
  <div class="board"><div class="tn">${L.home?myCrest(40):crestOf(L.oid,40)}<br>${esc(L.hn)}</div><div class="sc" id="lvs">0 – 0</div><div class="tn">${L.home?crestOf(L.oid,40):myCrest(40)}<br>${esc(L.an)}</div></div>
  <div class="lvm"><span id="lvm">0'</span><div class="bar"><i id="lvb" style="width:0%;background:var(--c1)"></i></div></div>
- <div class="lpitch"><div class="lline"></div><div class="lcirc"></div><div class="lbox l"></div><div class="lbox r"></div><span class="lside l">${esc(L.hn)}</span><span class="lside r">${esc(L.an)}</span><div id="ball"></div><div id="lgoal" hidden></div></div><ul class="feed" id="lvf"></ul><div id="lvst"></div>
+ <div class="lpitch"><div class="lline"></div><div class="lcirc"></div><div class="lbox l"></div><div class="lbox r"></div><span class="lside l">${esc(L.hn)}</span><span class="lside r">${esc(L.an)}</span><div id="ball"></div><div id="lgoal" hidden></div></div>${L.mx?'<div id="lvmx"></div>':''}<ul class="feed" id="lvf"></ul><div id="lvst"></div>
  <div class="next"><button class="ghost" id="lvfast">Accélérer</button><button class="ghost" id="lvskip">Aller au coup de sifflet</button><button id="lvnext" hidden>${liveQ.length>1?'Match suivant':'Continuer'}</button></div></div></div>`}
 // Match en direct : src/ui/Live.svelte. liveHTML() et liveDraw() restent la référence de tests/onglets.mjs (crochet liveRef de build.mjs)
 function liveDraw(){const L=live.q,m=live.m,ev=L.evs.filter(e=>e.m<=m),gu=ev.filter(e=>e.t==='goal'&&e.me).length,gt=ev.filter(e=>e.t==='goal'&&!e.me).length;const el=$('#lvs');if(!el)return;
@@ -274,7 +274,8 @@ function liveDraw(){const L=live.q,m=live.m,ev=L.evs.filter(e=>e.m<=m),gu=ev.fil
  $('#lvf').innerHTML=ev.slice().reverse().map(e=>`<li class="${e.t} ${e.me?'me':''}"><b>${e.m}'</b> <span class="side" style="background:${e.me?G.club.c1:'#8a8f98'}" title="${esc(e.me?G.club.name:L.home?L.an:L.hn)}"></span><span class="tag">${ic[e.t]}</span> ${esc(e.txt)}</li>`).join('');
  if(m>=90){const s=L.st,row=(l,a,b)=>`<div class="row"><span class="r">${a}</span><span>${l}</span><span class="r">${b}</span></div>`,h=L.home;
   $('#lvst').innerHTML=`<h3 style="font-size:20px;margin:10px 0 4px">Statistiques</h3>${row('Possession',(h?s.poss:100-s.poss)+' %',(h?100-s.poss:s.poss)+' %')}${row('Tirs',h?s.shU:s.shT,h?s.shT:s.shU)}${row('Tirs cadrés',h?s.sotU:s.sotT,h?s.sotT:s.sotU)}${L.motm?`<p class="hint">Homme du match : ${esc(L.motm)}</p>`:''}`;
-  $('#lvnext').hidden=false;$('#lvfast').hidden=true;$('#lvskip').hidden=true}}
+  $('#lvnext').hidden=false;$('#lvfast').hidden=true;$('#lvskip').hidden=true}
+ if(L.mx){const X=T.multiplexVue(L.mx,m);$('#lvmx').innerHTML='<h3 class=\"mxh\">Multiplex · dernière journée · '+esc(X.etat)+'</h3><div class=\"mxg\"><ul class=\"mxm\">'+X.matches.map(x=>`<li class="${x.me?'me':''} ${x.goal?'gl':''}"><span>${esc(x.h)}</span><b>${x.x} – ${x.y}</b><span>${esc(x.a)}</span></li>`).join('')+'</ul><table class="mxt"><tbody>'+X.rows.map(r=>`<tr class="${r.cls} ${r.me?'me':''}"><td>${r.rk}</td><td>${esc(r.n)}</td><td>${r.diff}</td><td><b>${r.pts}</b></td><td class="mv">${r.mv}</td></tr>`).join('')+'</tbody></table></div>'}}
 
 // L'ancien cadre (en-tête, menu, jauges, onglet, classement), en HTML, avec les fenêtres à afficher de shell()
 function cadreRef(){

@@ -30,3 +30,4 @@ export * from './events/dossiers.ts';
 export * from './actions.ts';
 export * from './season/palmares.ts';
 export { tribunesVue, grpInit } from './events/supporters.ts';
+export { multiplexVue } from './season/multiplex.ts';

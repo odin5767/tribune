@@ -189,3 +189,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   fumigènes (amende) dans le match en direct, grève des encouragements. Revendications (prix, tribune debout, garder le joueur
   emblématique, confort, déplacements, résultats) : recevoir, accorder ou refuser. Panneau Tribunes dans l'onglet Personnages.
   Empreintes inchangées ; banc (graine 100, 8 × 50) : budget moyen L1 121,9 → 127,6 M€, dans le bruit
+
+## Étape 7 — Moments forts
+- [x] Multiplex de la dernière journée (`src/season/multiplex.ts`) : pendant notre match en direct, les autres matchs de la
+  division et le classement minute par minute (zones, flèches, place en direct). Aucun tirage : empreintes et banc inchangés
+- [ ] Dernier jour du mercato, heure par heure

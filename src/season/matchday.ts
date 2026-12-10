@@ -17,12 +17,15 @@ import { grpAmbiance, grpMatch } from '../events/supporters.ts';
 import type { Db } from '../world/market.ts';
 import { aiM, pens } from './fastmatch.ts';
 import { rec, table } from './standings.ts';
+import { multiplex, type Multiplex } from './multiplex.ts';
 
 /** Match à rejouer en direct à l'écran (l'original le range dans la file globale liveQ) */
 export interface LiveMatch {
   label: string; home: boolean; oid: string; hn: string; an: string; us: number; th: number; att: number; motm: string;
   evs: { m: number; t: string; me: number; txt: string }[];
   st: { poss: number; shU: number; shT: number; sotU: number; sotT: number };
+  /** Dernière journée : les autres matchs de la division et le classement en direct */
+  mx?: Multiplex;
 }
 /** File des matchs à montrer en direct (remplie seulement si g.opt.live) */
 export const liveQ: LiveMatch[] = [];
@@ -184,6 +187,10 @@ export function nextOpp(g: GameState) {
  * db : base de vrais joueurs (facultative) pour les rapports des recruteurs.
  */
 export function playLeague(g: GameState, e: { r: number }, db: Db | null = null): void {
+  // dernière journée montrée en direct : multiplex (classement d'avant, résultats de la division ; aucun tirage)
+  const mxOn = !!(g.opt && g.opt.live) && e.r === g.fix![g.div].length - 1, q0 = liveQ.length;
+  const mxRows = mxOn ? table(g, g.div).map(t => ({ id: t.id, n: t.id === 'ME' ? g.club.name : clubName(g, t.id) || t.id, pts: t.pts, F: t.F, A: t.A })) : [];
+  const mxRes: [string, string, number, number][] = [];
   for (let d = 0; d < 3; d++) g.fix![d][e.r].forEach(([a, b]) => {
     const A = g.L[d][a], B = g.L[d][b];
     if (A === 'ME' || B === 'ME') {
@@ -191,8 +198,14 @@ export function playLeague(g: GameState, e: { r: number }, db: Db | null = null)
       const res = ourMatch(g, opp, g.clubs[opp].s, home, 'L', `${DIV[d].n} · J${e.r + 1}${opp === g.rival ? ' · Derby' : ''}`);
       const x = home ? res.us : res.th, y = home ? res.th : res.us;
       rec(g.tab![d], A, B, x, y);
-    } else { const [x, y] = aiM(g, A, B); rec(g.tab![d], A, B, x, y); }
+      if (mxOn && d === g.div) mxRes.push([A, B, x, y]);
+    } else { const [x, y] = aiM(g, A, B); rec(g.tab![d], A, B, x, y); if (mxOn && d === g.div) mxRes.push([A, B, x, y]); }
   });
+  const lq = mxOn ? liveQ[q0] : undefined;
+  if (lq) {
+    const gm = (me: number) => lq.evs.filter(v => v.t === 'goal' && v.me === me).map(v => v.m);
+    lq.mx = multiplex(g, g.div, mxRows, mxRes, lq.home ? [gm(1), gm(0)] : [gm(0), gm(1)]);
+  }
   g.week = e.r + 1;
   if (g.sea) {
     ((g.sea.rk = (g.sea.rk as number[]) || []) as number[]).push(table(g, g.div).findIndex(t => t.id === 'ME') + 1);

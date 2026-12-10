@@ -236,6 +236,9 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
   associations. `grpMatch` après notre match (humeurs, banderoles et fumigènes dans le fil du direct, type d'événement `fan`, grève),
   `grpAmbiance` (avantage du terrain), affluence (`attendance`), `revendications` dans `advance` (dossier `grp`), panneau Tribunes
   de l'onglet Personnages (`tribunesVue`). Le banc active ces trois réglages (`balance-world.ts`) ; `--sans-offres` les ôte.
+- `src/season/multiplex.ts` : multiplex de la dernière journée (`playLeague` range `mx` dans le match en direct : classement d'avant,
+  résultats, minutes des buts tirées d'un générateur propre, aucun tirage de la partie) ; `multiplexVue(mx, minute)` sert à Live.svelte
+  et à l'écran de référence.
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2

@@ -209,7 +209,7 @@ const liveCmp = (m, skip) => page.evaluate(([m, skip]) => {
   for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) { diff = `minute ${m}, élément ${i} : ancien ${JSON.stringify(a[i])} / Svelte ${JSON.stringify(b[i])} (avant : ${JSON.stringify(a.slice(Math.max(0, i - 3), i))})`; break; }
   const Q = window.__legacy.liveQ(), L = Q[0], ev = L.evs.filter(e => e.m <= m), has = (t, me) => ev.some(e => e.t === t && (me == null || !!e.me === me));
   return { diff, seen: [L.home ? 'domicile' : 'extérieur', L.att ? 'spectateurs' : 'sans-spectateurs', m >= 90 && L.motm && 'homme-du-match', Q.length > 1 ? 'suivant' : 'continuer',
-    has('goal', true) && 'but-pour', has('goal', false) && 'but-contre', has('yel') && 'carton', has('sub') && 'changement', has('chance') && 'occasion', (has('red') || has('inj')) && 'rouge-ou-blessure']
+    has('goal', true) && 'but-pour', has('goal', false) && 'but-contre', has('yel') && 'carton', has('sub') && 'changement', has('chance') && 'occasion', (has('red') || has('inj')) && 'rouge-ou-blessure', L.mx && 'multiplex']
     .filter(Boolean).map(x => 'live:' + x) };
 }, [m, skip]);
 const liveCheck = async (where, m, skip) => { const c = await liveCmp(m, skip); n++; c.seen.forEach(x => seen.add(x)); if (c.diff) problems.push(`${where}, match en direct : ${c.diff}`); };
@@ -220,6 +220,9 @@ for (let i = 0; i < 900; i++) {
   if (problems.length >= 3) { stop = 'trop de différences'; break; }
   // un pas sur trois : matchs en direct coupés ou remis (les deux états de la case)
   if (i % 3 === 0) await page.evaluate(i => { const G = window.__G(); if (G) { G.opt.live = i % 6 !== 0; window.__render(); } }, i);
+  // la saison doit aller à son terme (dernière journée en multiplex) : pas de révocation en route (l'écran de renvoi est vérifié
+  // plus bas, dans une situation forcée) ; l'ordre des clics n'étant pas tout à fait reproductible, la confiance peut s'effondrer
+  await page.evaluate(() => { const G = window.__G(); if (G && !G.over && G.actio < 15) G.actio = 30; });
   if (await page.$('main')) for (const t of TABS) await check(`étape ${i}`, t);
   // match en direct arrêté au coup de sifflet demandé (le clic du pas précédent) : comparé à l'ancien, puis gardé pour la fin
   if (await page.$('.modal.live #lvnext:not([hidden])')) {
@@ -228,7 +231,7 @@ for (let i = 0; i < 900; i++) {
   }
   await page.evaluate(() => { window.__legacy.tab('bureau'); window.__render(); });
   const hit = await page.evaluate(order => { for (const s of order) { const el = document.querySelector(s); if (el && !el.disabled) { el.click(); return s; } } return null; }, order);
-  if (!hit) { stop = 'plus rien à cliquer : ' + await page.evaluate(() => [...document.querySelectorAll('.modal button, .ov button')].map(b => b.id || JSON.stringify(b.dataset)).join(' ')); break; }
+  if (!hit) { stop = 'plus rien à cliquer : ' + await page.evaluate(() => [...document.querySelectorAll('.modal button, .ov button')].map(b => b.id || JSON.stringify(b.dataset)).join(' ') + (window.__G()?.over ? ' (partie finie : ' + window.__G().over + ', saison ' + window.__G().season + ')' : '')); break; }
   if (hit.startsWith('#lvskip')) await page.waitForTimeout(30);
   if (await page.evaluate(() => window.__G()?.season > 1 && window.__G()?.week > 3)) { stop = 'saison suivante commencée'; break; }
 }
@@ -1171,7 +1174,7 @@ const need = ['forcé-fiche-club-titré', 'forcé-primes de match versées', 'fo
   ...['vide', 'pleins', 'confirmer', 'code', 'sans-date'].map(x => 'sauvegardes:' + x),
   ...['copier', 'supprimer', 'charger', 'code', 'copier-code', 'fichier', 'import-invalide', 'import', 'nouvelle'].map(x => 'clic-sauvegardes-' + x),
   ...['devise', 'mercato', 'erreur', 'dncg', 'dncg-interdiction', 'jauge-basse', 'rival', 'division-0', 'division-1', 'division-2', 'pleine-largeur'].map(x => 'cadre:' + x), 'clic-menu',
-  ...['domicile', 'extérieur', 'spectateurs', 'homme-du-match', 'suivant', 'continuer', 'but-pour', 'but-contre', 'carton', 'changement', 'occasion', 'flash', 'rendu'].map(x => 'live:' + x),
+  ...['domicile', 'extérieur', 'spectateurs', 'homme-du-match', 'suivant', 'continuer', 'but-pour', 'but-contre', 'carton', 'changement', 'occasion', 'flash', 'rendu', 'multiplex'].map(x => 'live:' + x),
   ...['suivant', 'continuer', 'accélérer', 'sifflet'].map(x => 'clic-live-' + x),
   ...['nôtre', 'autre', 'imposé', 'titulaire', 'en-vente', 'blessé', 'international', 'formé', 'arrivé', 'poste2', 'libre', 'intérêt', 'historique', 'rechute', 'sans-blessure', 'huit-blessures', 'prêt', 'négocier', 'prolonger', 'laisser', 'imposer-désactivé', 'retirer', 'disparu-fiche-club', 'intérêt-haut', 'intérêt-moyen', 'intérêt-bas', 'intérêt-50-54', 'intérêt-neutre'].map(x => 'fiche:' + x),
   ...['stage-club', 'stage-player', 'stage-done', 'prolongation', 'libre', 'hors-norme', 'échelonné', 'essai', 'message', 'rival', 'intérêt', 'poste2', 'fini-sans-joueur', 'durée-1', 'durée-3', 'durée-4', 'disparu'].map(x => 'négo:' + x),
