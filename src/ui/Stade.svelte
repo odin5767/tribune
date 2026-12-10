@@ -26,7 +26,7 @@
       proj: G.proj.map((p: any) => ({ l: H.projLabel(p), w: p.w, pct: 100 - p.w / p.tot * 100 })),
       groups: ['Stade', 'Entraînement', 'Formation'].map(g => ({ h: g === 'Stade' ? 'Équipements du stade' : g === 'Entraînement' ? 'Centre d’entraînement' : 'Formation',
         items: Object.keys(ITEMS).filter(k => ITEMS[k].g === g).map(item) })),
-      own: !!I.own, rent: ctx.F.rent(), buy: G.cap * 800, cash: G.cash, upkeep: ctx.F.infUpkeep(),
+      svg: H.stadeSVG(), own: !!I.own, rent: ctx.F.rent(), buy: G.cap * 800, cash: G.cash, upkeep: ctx.F.infUpkeep(),
     };
   });
 </script>
@@ -37,7 +37,7 @@
 {/snippet}
 
 <div class="panel"><h2>Le stade · {fr(V.cap)} places</h2>
-  <div class="stadium">{@render stand(V.N)}{@render stand(V.O)}<div class="spitch"><span>{V.name}</span></div>{@render stand(V.E)}{@render stand(V.S)}</div>
+  {@html V.svg}<div class="stadium">{@render stand(V.N)}{@render stand(V.O)}<div class="spitch"><span>{V.name}</span></div>{@render stand(V.E)}{@render stand(V.S)}</div>
   <p class="hint">Agrandir coûte environ {fr(H.SEAT)} € par place (26 semaines de travaux). Une tribune couverte attire un peu plus de monde. Deux chantiers maximum en même temps, payés au lancement. Montants estimés.</p></div>
 <div class="panel" style="margin-top:18px"><h2>Licence club : {V.div}</h2>{#if V.ok}<p class="hi"><b>Ton stade respecte le cahier des charges.</b></p>{:else}<div class="warn">Cahier des charges non respecté : tes matchs à domicile sont délocalisés (30 % de places en moins, supporters mécontents).</div>{/if}
   {#each V.lic as L}<div class="row"><span><b>{L.n}</b> : {L.cap ? fr(L.cap) + ' places minimum' : 'pas de minimum de places'}{L.ecl ? ', éclairage qualité TV' : ''}{L.pel ? ', pelouse hybride' : ''}</span><span class="r {L.ok ? 'hi' : 'lo'}">{L.ok ? 'Conforme' : 'Non conforme'}</span></div>{/each}

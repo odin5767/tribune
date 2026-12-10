@@ -199,3 +199,5 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [x] Choix de la ville (`data/villes.json`, `src/world/villes.ts`) : 43 vraies villes sur une carte de France à la création
   (ou une ville inventée, sans effet). Public potentiel (population, ferveur : affluence et abonnements), région, rival de
   départ au nom de la ville voisine. Aperçu du blason et du maillot en grand. Partie par défaut inchangée (empreintes)
+- [x] Stade dessiné (`src/economy/stadeDessin.ts`, onglet Stade) : vue du ciel qui grandit avec les travaux (profondeur des
+  tribunes, toits, éclairage, écran géant, loges, boutique, tribune debout, pelouse chauffée)
