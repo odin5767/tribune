@@ -207,3 +207,6 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   et tribunes qui sautent ; correction : le panneau du but, caché, voilait la pelouse
 - [x] Avant-match et résumé du match en images (`src/season/avantMatch.ts`, Bureau) : onze probable, absents, météo, affluence
   attendue, cotes ; actions clés du dernier match dessinées (réglage `G.opt.res`, actions gardées dans `G.last.ev`)
+- [x] Une du journal local après chaque match (`src/season/une.ts`, Bureau) : journal de la ville, titre selon le score et le
+  contexte (derby, coupe, Europe, play-offs, série de victoires ou de défaites, leader), chapeau (lieu, affluence, place au
+  classement), photo dessinée aux couleurs du club. Aucun tirage : empreintes inchangées

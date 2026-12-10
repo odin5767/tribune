@@ -248,6 +248,8 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
 - `src/season/avantMatch.ts` : avant-match du Bureau (`avantMatch` : onze probable, absents, météo `meteo`, affluence attendue
   `attendanceAt(g, opp, kind, 1)`, cotes `cotes`) et résumé du dernier match en images (`resumeHTML` ; réglage `G.opt.res` posé par
   `completer()` : `ourMatch` garde les actions clés dans `G.last.ev`, `actionsCles`). Aucun tirage de la partie.
+- `src/season/une.ts` : une du journal local après notre dernier match (Bureau, `uneHTML`) : journal de la ville (`journal`),
+  surtitre et titre selon le contexte (derby, coupe, Europe, play-offs, série, leader, score), chapeau, photo dessinée. Pur.
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2

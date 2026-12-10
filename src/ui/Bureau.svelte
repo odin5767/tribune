@@ -23,7 +23,7 @@
     return {
       G, ev, L: L ? { ...L } : null, stats: G.lastStats ? { ...G.lastStats } : null, e: e ? { ...e } : null, me: me ? { ...me } : null, rk, o: o ? { ...o } : null, title, al: ctx.alerts(), E_, str: o ? ctx.str() : 0,
       dossier: ev && E_ ? { from: E_.from, t: E_.t, x: E_.x(ev.c), ch: ev.out == null ? E_.ch(ev.c) : null } : null,
-      lastShown: !!(L && L.us != null && !ctx.liveQ.length), gros, cons, contre, AF: ctx.H.affiche(), avant: ctx.H.avant(), resume: ctx.H.resume(),
+      lastShown: !!(L && L.us != null && !ctx.liveQ.length), gros, cons, contre, AF: ctx.H.affiche(), avant: ctx.H.avant(), resume: ctx.H.resume(), une: ctx.H.une(),
     };
   });
 </script>
@@ -88,7 +88,7 @@
     {@const L = V.L}
     {@const stats = V.stats}
     {@const G = { club: { name: V.G.club.name }, cap: V.G.cap }}
-    <h2>Dernier match · {L.label}</h2>
+    <h2>Dernier match · {L.label}</h2>{@html V.une}
     <div class="board">
       <div class="tn">{@html L.home ? ctx.myCrest(40) : ctx.crestOf(L.oid, 40)}<br>{L.home ? G.club.name : L.opp}</div>
       <div class="sc">{L.home ? L.us : L.th} – {L.home ? L.th : L.us}</div>
