@@ -10,7 +10,7 @@
     st: { poss: number; shU: number; shT: number; sotU: number; sotT: number } };
   let { ctx, L, more }: { ctx: Ctx; L: Match; more: boolean } = $props();
   const H = ctx.H, G = ctx.G as any;
-  const IC: Record<string, string> = { goal: 'BUT', yel: 'Carton', red: 'Rouge', inj: 'Blessure', chance: 'Occasion', sub: 'Changement' };
+  const IC: Record<string, string> = { goal: 'BUT', yel: 'Carton', red: 'Rouge', inj: 'Blessure', chance: 'Occasion', sub: 'Changement', fan: 'Tribune' };
   // fixés à l'ouverture, comme l'ancien HTML (recréé seulement par render())
   const crH = L.home ? ctx.myCrest(40) : ctx.crestOf(L.oid, 40), crA = L.home ? ctx.crestOf(L.oid, 40) : ctx.myCrest(40);
   const c1 = G.club.c1 as string, me = G.club.name as string;

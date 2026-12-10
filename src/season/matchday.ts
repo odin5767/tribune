@@ -13,6 +13,7 @@ import { atv, short, val, wageOf } from '../world/players.ts';
 import { bestXI } from '../world/lineup.ts';
 import { celebrate, clubName, cSty, curD, fmtDs, intl, log, setRec, str, worstStarter, xi, xiAvg } from '../world/ourclub.ts';
 import { scoutFind } from '../world/scouting.ts';
+import { grpAmbiance, grpMatch } from '../events/supporters.ts';
 import type { Db } from '../world/market.ts';
 import { aiM, pens } from './fastmatch.ts';
 import { rec, table } from './standings.ts';
@@ -63,7 +64,7 @@ export function ourMatch(g: GameState, opp: string, oppS: number, home: boolean,
   };
   const op = oppSide(opp, oppS, g.clubs, g.club.name);
   op.bonus += R(-2, 2);
-  const A = home ? me : op, B = home ? op : me, hb = neutral ? 0 : home ? 1.2 + 2.5 * fill + .4 * lv(g, 'pel') : 2.5;
+  const A = home ? me : op, B = home ? op : me, hb = neutral ? 0 : home ? 1.2 + 2.5 * fill + .4 * lv(g, 'pel') + grpAmbiance(g) : 2.5;
   const r = engine(A, B, hb), M = home ? r.A : r.B, T = home ? r.B : r.A, us = M.g, th = T.g, rs = us > th ? 1 : us < th ? -1 : 0;
   const gl: Record<string, number> = {}, as: Record<string, number> = {}, sv: Record<string, number> = {}, sc: string[] = [];
   r.ev.forEach((e: MatchEvent) => {
@@ -121,10 +122,12 @@ export function ourMatch(g: GameState, opp: string, oppS: number, home: boolean,
     if (th > us) setRec(g, 'loss', th - us + th / 100, tx);
     if (home) setRec(g, 'att', att, `${att.toLocaleString('fr-FR')} spectateurs contre ${on} (${g.year}-${g.year + 1})`);
   }
+  // groupes de supporters (réglage : rien sans lui) : humeurs, banderoles, fumigènes, grève
+  const fan = g.opt?.grp ? grpMatch(g, home && !neutral, rs, opp) : [];
   if (g.opt && g.opt.live) {
     const meN = g.club.name, opN = g.last.opp as string, pm = home ? r.poss : 100 - r.poss;
     liveQ.push({ label, home, oid: opp, hn: home ? meN : opN, an: home ? opN : meN, us, th, att, motm: g.last.motm as string,
-      evs: r.ev.map(e => ({ m: Math.min(e.m, 90), t: e.t, me: e.me, txt: e.txt })), st: { poss: pm, shU: M.sh, shT: T.sh, sotU: M.sot, sotT: T.sot } });
+      evs: r.ev.map(e => ({ m: Math.min(e.m, 90), t: e.t as string, me: e.me as number, txt: e.txt })).concat(fan).sort((a, b) => a.m - b.m), st: { poss: pm, shU: M.sh, shT: T.sh, sotU: M.sot, sotT: T.sot } });
   }
   const derby = opp === g.rival ? 2 : 1;
   g.supp = cl(g.supp + derby * (rs > 0 ? 1.6 : rs < 0 ? -1.6 : .2));

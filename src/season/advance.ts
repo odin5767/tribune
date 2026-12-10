@@ -11,6 +11,7 @@ import { aiBids, leverClauses, aiWindow } from '../world/transfers.ts';
 import { refreshMarket, type Db } from '../world/market.ts';
 import { genEvents } from '../events/dossiers.ts';
 import { conferences, promesses } from '../events/presse.ts';
+import { revendications } from '../events/supporters.ts';
 import { cupMine, euMine, intlBreak, playCup, playEu, playLeague } from './matchday.ts';
 import { playoffs, playPO, poInvolved } from './playoffs.ts';
 import { seasonEnd } from './seasonEnd.ts';
@@ -71,4 +72,5 @@ export function advance(g: GameState, db: Db | null = null): void {
   // conférences de presse (réglage : rien sans lui) ; promesses dont l'échéance est passée (mercato fermé…)
   if (g.prom) promesses(g, null);
   conferences(g);
+  revendications(g);
 }

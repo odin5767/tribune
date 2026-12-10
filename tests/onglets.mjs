@@ -122,7 +122,7 @@ const compare = tab => page.evaluate(tab => {
       txt.includes('Buteur') && 'buteur', txt.includes('Meilleure moyenne') && 'moyenne'].filter(Boolean).map(x => 'effectif:' + x) }; }
   if (tab === 'finances') return { diff, seen: [G.fin.length ? 'historique' : '', (G.sea?.cash || []).length > 1 ? 'courbe' : 'sans-courbe', G.abo ? 'abonnés' : '',
     G.debt > 0 ? 'dette' : 'sans-dette', main.querySelector('#repay:not([disabled])') ? 'remboursable' : '', G.capRaise ? 'capital-levé' : '', G.dncg ? 'dncg' : '', G.inf && !G.inf.own ? 'loyer' : 'propriétaire'].filter(Boolean).map(x => 'finances:' + x) };
-  return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', G.pending[0]?.id === 'conf' ? 'dossier-conférence' : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
+  return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', G.pending[0]?.id === 'conf' ? 'dossier-conférence' : '', G.pending[0]?.id === 'grp' ? 'dossier-supporters' : '', G.pending[0]?.id === 'ag' ? 'dossier-assemblée' : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
 const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde', 'perso', 'histoire', 'saves'];

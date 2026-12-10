@@ -184,4 +184,8 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   pour qu'un président moyen passe : il faut une confiance des actionnaires effondrée deux ans de suite pour être renvoyé.
   Banc (graine 100, 8 × 50) : budget moyen L1 132,8 → 121,9 M€ (95 à 145 selon le monde), L2 23,4 → 22,7 ; le bot du banc,
   président faible, est renvoyé 0 à 3 fois par monde et chaque renvoi recommence un monde neuf
-- [ ] Groupes de supporters (ultras, familles, associations) : humeur, revendications, ambiance
+- [x] Groupes de supporters (`src/events/supporters.ts`, réglage `G.opt.grp`) : ultras du kop, familles et abonnés, associations,
+  chacun son humeur (résultats, derbys, prix des places). Effets : affluence, ambiance (avantage du terrain), banderoles et
+  fumigènes (amende) dans le match en direct, grève des encouragements. Revendications (prix, tribune debout, garder le joueur
+  emblématique, confort, déplacements, résultats) : recevoir, accorder ou refuser. Panneau Tribunes dans l'onglet Personnages.
+  Empreintes inchangées ; banc (graine 100, 8 × 50) : budget moyen L1 121,9 → 127,6 M€, dans le bruit

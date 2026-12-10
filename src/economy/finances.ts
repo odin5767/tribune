@@ -40,6 +40,8 @@ export function attendance(g: GameState, oppId: string, kind: 'L' | 'C' | 'E'): 
   let dem = d.dem * (.55 + g.supp / 90) * (1 + formB(g) / 6) * (1 + .02 * covN(g) + .04 * lv(g, 'ecr'));
   const capE = licOK(g, g.div) ? g.cap : Math.round(g.cap * .7);
   if (oppId === g.rival) dem *= 1.3;
+  // groupes de supporters (src/events/supporters.ts) : les familles remplissent (ou boudent) le stade, la tribune debout attire
+  if (g.opt?.grp && g.grp) dem *= 1 + (g.grp.f - 50) / 250 + (g.grp.deb ? .03 : 0);
   if (kind === 'C') dem *= .8;
   if (kind === 'E') dem *= 1.4;
   const abo = g.abo ? g.abo.n : 0;

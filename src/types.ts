@@ -56,6 +56,10 @@ export interface Player {
 }
 
 /** Une saison du palmarès : champions de L3, L2, L1 (identifiant et nom à l'époque), vainqueur de la Coupe de France */
+/** Groupes de supporters (réglage g.opt.grp) : humeurs des ultras (u), des familles (f), des associations (a) ; grv : matchs de
+ * grève des encouragements restants ; deb : tribune debout ; dc : étape de la dernière revendication ; keep : joueur promis aux ultras */
+export interface Tribunes { u: number; f: number; a: number; grv?: number; deb?: number; dc?: number; keep?: { id: string; n: string; s: number } }
+
 /** Promesse faite en conférence de presse : gagner le match de l'étape ci ('win'), garder l'entraîneur n jusqu'à l'étape ci
  * ('coach'), recruter avant la fin du mercato ('renf' : ids = effectif au moment de la promesse) ; s : saison */
 export interface Promesse { k: 'win' | 'coach' | 'renf'; ci: number; s: number; o?: string; n?: string; ids?: string[] }
@@ -237,6 +241,7 @@ export interface GameState {
   pci?: number;
   /** Assemblée générale (réglage g.opt.ag) : votes perdus de suite, poids de l'actionnaire principal (recapitalisations) */
   agl?: number;
+  grp?: Tribunes;
   agp?: number;
   pcw?: number;
   prom?: Promesse[];

@@ -57,7 +57,7 @@ textarea{resize:vertical;font-size:13px;font-family:ui-monospace,monospace}
 .trow{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}.tro{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:120px;font-size:13px}
 .npcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.npc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px}
 .mem{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.mem li{padding:2px 0 2px 8px;border-left:3px solid var(--line)}.mem li.hi{border-color:var(--ok);color:inherit}.mem li.lo{border-color:var(--ko);color:inherit}
-.feed li.sub .tag{background:#2b6cb0;color:#fff}
+.feed li.sub .tag{background:#2b6cb0;color:#fff}.feed li.fan .tag{background:#6b46c1;color:#fff}.feed li.fan{font-style:italic}
 .feed .side{display:inline-block;width:4px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
 .intr{border:1px solid var(--line,#e2e2e2);border-radius:10px;padding:10px 12px;margin:10px 0}
 .intr .ok,.why .ok,.stybox .ok{color:var(--ok)}.intr .ko,.why .ko,.stybox .ko{color:var(--ko)}

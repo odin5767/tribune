@@ -29,3 +29,4 @@ export * from './events/npc.ts';
 export * from './events/dossiers.ts';
 export * from './actions.ts';
 export * from './season/palmares.ts';
+export { tribunesVue, grpInit } from './events/supporters.ts';

@@ -232,6 +232,10 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
   (`G.prom` : victoire, garder l'entraîneur, recruter) vérifiées par `promesses()` dans `advance`.
 - `src/events/assemblee.ts` : assemblée générale (réglage `G.opt.ag`) appelée par `seasonEnd` : vote sur la gestion (`G.agl` votes
   perdus de suite, révocation au deuxième), dossier `ag` (dividende, recapitalisation : `G.agp` poids de l'actionnaire principal, projet).
+- `src/events/supporters.ts` : groupes de supporters (réglage `G.opt.grp`, humeurs `G.grp` posées par `completer()`) : ultras, familles,
+  associations. `grpMatch` après notre match (humeurs, banderoles et fumigènes dans le fil du direct, type d'événement `fan`, grève),
+  `grpAmbiance` (avantage du terrain), affluence (`attendance`), `revendications` dans `advance` (dossier `grp`), panneau Tribunes
+  de l'onglet Personnages (`tribunesVue`). Le banc active ces trois réglages (`balance-world.ts`) ; `--sans-offres` les ôte.
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2

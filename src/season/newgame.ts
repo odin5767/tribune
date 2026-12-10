@@ -10,6 +10,7 @@ import { money } from '../economy/finances.ts';
 import { spInit, spSeason } from '../economy/sponsors.ts';
 import { infInit } from '../economy/stadium.ts';
 import { npcInit } from '../events/npc.ts';
+import { grpInit } from '../events/supporters.ts';
 import { genPlayer, genSquad, mkP, rl } from '../world/players.ts';
 import { chooseForm, clubStr } from '../world/lineup.ts';
 import { genClub } from '../world/clubs.ts';
@@ -209,6 +210,9 @@ export function completer(g: GameState): GameState {
   if (o.presse == null) o.presse = true;
   // assemblée générale des actionnaires en fin de saison (étape 6)
   if (o.ag == null) o.ag = true;
+  // groupes de supporters (étape 6) : humeurs de départ d'après l'humeur générale
+  if (o.grp == null) o.grp = true;
+  if (o.grp && !g.grp) g.grp = grpInit(g);
   return g;
 }
 
