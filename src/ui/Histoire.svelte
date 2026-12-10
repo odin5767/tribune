@@ -21,7 +21,7 @@
     return { crest: ctx.myCrest(64), name: G.club.name, motto: G.club.motto, troph: (G.troph || []).map((t: any) => ({ svg: H.trophySVG(t.ic, 56), t: t.t, y: t.y })),
       recs: RECS.map(([l, k]) => ({ l, txt: R[k] ? R[k].txt : '—' })),
       leg: (G.legends || []).map((l: any) => ({ face: H.portrait({ id: l.id, n: l.n, age: 30 }, 48), n: l.n, pos: H.POS[l.pos], y1: l.y1, y2: l.y2, tm: l.tm, tg: l.tg, hon: !!l.hon })),
-      ts, tm, hist: G.hist.slice().reverse().map((h: any) => ({ ...h })), W: H.histoireVue() };
+      ts, tm, hist: G.hist.slice().reverse().map((h: any) => ({ ...h })), W: H.histoireVue(), succes: H.succes() };
   });
 </script>
 
@@ -35,3 +35,4 @@
 <div class="panel" style="margin-top:18px"><h2>Saison par saison</h2>{#each V.hist as h}<div class="row"><span>{h.y}-{h.y + 1} · {h.d}{#if h.b}<br><span class="hint">Buteur : {h.b}</span>{/if}</span><span class="r">{h.r}e</span></div>{:else}<p class="hint">Première saison en cours.</p>{/each}</div>
 <div class="panel" style="margin-top:18px"><h2>Palmarès du football français</h2>{#if V.W.saisons.length}<div class="scroll"><table class="sq"><thead><tr><th>Saison</th><th>Ligue 1</th><th>Ligue 2</th><th>Ligue 3</th><th>Coupe de France</th></tr></thead><tbody>{#each V.W.saisons as w}<tr><td>{w.y}-{w.y + 1}</td>{#each w.ch as c}<td>{#if c.me}<b>{c.n}</b>{:else}{c.n}{/if}</td>{/each}<td>{#if w.cdf.me}<b>{w.cdf.n}</b>{:else}{w.cdf.n}{/if}</td></tr>{/each}</tbody></table></div>
   <h3 style="margin:14px 0 4px;font-size:20px">Clubs les plus titrés</h3><div class="scroll"><table class="sq"><thead><tr><th>Club</th><th>Ligue 1</th><th>Coupe de France</th><th>Ligue 2</th><th>Ligue 3</th></tr></thead><tbody>{#each V.W.top as c}<tr class={c.me ? 'me' : ''}><td>{c.n}</td>{#each c.t as t}<td>{t || '—'}</td>{/each}</tr>{/each}</tbody></table></div>{:else}<p class="hint">Le palmarès s’écrira à la fin de la première saison.</p>{/if}</div>
+{@html V.succes}

@@ -229,6 +229,8 @@ export function completer(g: GameState): GameState {
   if (o.res == null) o.res = true;
   // trophées de fin de saison dans le bilan (joueur de la saison, équipe type de la division)
   if (o.troph == null) o.troph = true;
+  // succès du président (onglet Histoire)
+  if (o.succ == null) o.succ = true;
   return g;
 }
 

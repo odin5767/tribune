@@ -223,6 +223,8 @@ export interface GameState {
   celeb?: { t: string; ic: string; txt: string; y: string }[];
   troph?: { t: string; ic: string; y: string }[];
   rec?: Record<string, { v: number; txt: string }>;
+  /** Succès du président débloqués : id → saison (src/events/succes.ts ; réglage opt.succ) */
+  succ?: Record<string, string>;
   alltime?: Record<string, Legend>;
   legends?: (Legend & { id: string })[];
   over?: string | null;

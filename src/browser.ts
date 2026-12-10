@@ -35,4 +35,5 @@ export { stadeSVG } from './economy/stadeDessin.ts';
 export { affiche } from './season/affiche.ts';
 export { avantMatch, resumeHTML, meteo, cotes } from './season/avantMatch.ts';
 export { une, uneHTML, journal } from './season/une.ts';
+export { succesVue, verifierSucces, SUCCES } from './events/succes.ts';
 export { CARTE, projeter, publicVille, villeNommee, voisine } from './world/villes.ts';

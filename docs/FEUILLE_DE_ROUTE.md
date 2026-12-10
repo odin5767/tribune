@@ -213,3 +213,5 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [x] Trophées de fin de saison (`src/season/trophees.ts`, bilan, réglage `G.opt.troph`) : joueur et jeune de la saison du club,
   équipe type de la division (chaque joueur jugé par rapport à son club, puis selon le classement final : le champion y place
   plusieurs joueurs), joueur de l'année. Aucun tirage : empreintes inchangées
+- [x] Succès du président (`src/events/succes.ts`, onglet Histoire, réglage `G.opt.succ`) : 22 objectifs en quatre familles
+  (ascension, terrain, gestion, durée), débloqués une fois, annoncés dans le journal. Aucun tirage : empreintes inchangées

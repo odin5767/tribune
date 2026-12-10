@@ -253,6 +253,9 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
 - `src/season/trophees.ts` : trophées de fin de saison (réglage `G.opt.troph` posé par `completer()`), ajoutés au bilan par `seasonEnd` :
   joueur et jeune de la saison du club (note moyenne), équipe type de la division (`equipeType` : 4-3-3, écart du joueur à son club
   plus le classement final) et joueur de l'année. Aucun tirage. Classes CSS préfixées `tf-`.
+- `src/events/succes.ts` : succès du président (réglage `G.opt.succ` posé par `completer()`) : 22 objectifs (`SUCCES`) vérifiés par
+  `act()` (`verifierSucces`) à partir de l'état (records, trophées, saisons, finances, stade), gardés dans `G.succ` (id → saison),
+  annoncés dans le journal ; panneau de l'onglet Histoire (`succesVue`). Aucun tirage.
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2

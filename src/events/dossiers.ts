@@ -19,6 +19,7 @@ import { confDossier } from './presse.ts';
 import { agDossier } from './assemblee.ts';
 import { grpDossier } from './supporters.ts';
 import { dlDossier } from './deadline.ts';
+import { verifierSucces } from './succes.ts';
 
 /** Un choix : libellé, effets annoncés, conséquence (renvoie le texte du dénouement) */
 export interface Choice { l: string; h: string; f: (c?: Ctx) => string | void }
@@ -485,6 +486,8 @@ export function clampAll(g: GameState): void {
 export function act(g: GameState): void {
   if (g.forced && !S(g, g.forced)) g.forced = null;
   clampAll(g);
+  // succès du président (réglage : rien sans lui)
+  verifierSucces(g);
 }
 
 /** Choix i pour le premier dossier en attente ; les actionnaires peuvent te révoquer */
