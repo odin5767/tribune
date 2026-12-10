@@ -2,7 +2,7 @@
 // prolongations, prêts. Portage fidèle de season.js (playTime, myRank, interest, intLbl, floorFee, askFee, startNeg,
 // negClub, negPlayer, loanOut, loanedOut), même ordre de tirages au hasard.
 // L'original garde la négociation en cours dans une variable globale (neg) : ici, startNeg la renvoie.
-import type { Club, GameState, Player, Role } from '../types.ts';
+import type { Club, Contrat, GameState, Player, Role } from '../types.ts';
 import { DIV, LVL } from '../data/football.ts';
 import { cl, hsh, pick, random, shuffle, srng } from '../util/random.ts';
 import { money, wageBill } from '../economy/finances.ts';
@@ -134,7 +134,34 @@ export interface Neg {
   /** Non transférable */ nfs?: number;
   /** Club concurrent sur le coup */ rival?: string;
   /** Indemnité convenue avec le club */ fee?: number;
+  // ---- Clauses facultatives (absentes : contrat comme avant) ----
+  /** Intéressement à la revente cédé au club vendeur (part de la plus-value) : indemnité plus basse */ rv?: number;
+  /** Part variable du salaire (0,1 ou 0,2), payée en primes par match joué */ pv?: number;
+  /** Clause de descente, prime de montée, clause libératoire */ cd?: boolean; pu?: boolean; lib?: boolean;
 }
+
+/** Baisse de l'indemnité contre un intéressement à la revente (20 % de la plus-value : −12 %) */
+export const rvRemise = (neg: Neg): number => 1 - (neg.rv || 0) * .6;
+/** Salaire fixe demandé selon les clauses : part variable en moins, clause de descente +6 %, prime de montée −2 à −5 %,
+ * clause libératoire −8 % */
+export function fixeK(neg: Neg, p: Player): number {
+  let k = 1 - (neg.pv || 0);
+  if (neg.cd) k *= 1.06;
+  if (neg.pu) k *= (p.amb ?? 10) >= 12 ? .95 : .98;
+  if (neg.lib) k *= .92;
+  return k;
+}
+/** Clauses du contrat pour un salaire fixe w (montants) ; undefined si aucune */
+export function clauses(g: GameState, neg: Neg, p: Player, w: number): Contrat | undefined {
+  const k: Contrat = {}, w0 = w / (1 - (neg.pv || 0));
+  if (neg.pv) k.pm = Math.round(w0 * neg.pv * 1.1 / 30 / 100) * 100;
+  if (neg.cd) k.cd = 1;
+  if (neg.pu && g.div < 2) k.pu = Math.round(w0 * .3 / 1e3) * 1e3;
+  if (neg.lib) k.cl = Math.round(Math.max(val(p) * 1.8, (neg.fee || 0) * 1.5) / 1e5) * 1e5;
+  return Object.keys(k).length ? k : undefined;
+}
+/** Le joueur rechigne aux clauses qui le privent de sécurité (part variable, clause de descente), sauf s'il tient beaucoup à venir */
+const clauseFrein = (neg: Neg): number => neg.I.s >= 60 ? 0 : (neg.pv || 0) * .6 + (neg.cd ? .06 : 0);
 
 /** Ouvre une négociation (undefined si le joueur n'existe plus ; l'original garde alors la négociation précédente) */
 export function startNeg(g: GameState, cid: string, id: string, disc?: number): Neg | undefined {
@@ -167,19 +194,19 @@ export function startNeg(g: GameState, cid: string, id: string, disc?: number): 
 
 /** Offre au club vendeur : f fois le prix demandé (contre-proposition possible, trois refus et c'est fini) */
 export function negClub(g: GameState, neg: Neg, f: number): void {
-  const fee = Math.round(neg.ask * f / 1e4) * 1e4;
+  const m = rvRemise(neg), fee = Math.round(neg.ask * m * f / 1e4) * 1e4;
   if (g.dncg && g.dncg.ban && fee > 0) { neg.msg = 'La DNCG t’interdit de recruter à titre onéreux.'; return; }
-  if (neg.nfs && fee < neg.floor * 1.5) {
+  if (neg.nfs && fee < neg.floor * 1.5 * m) {
     neg.tries++;
-    neg.msg = neg.tries >= 3 ? 'Le club met fin aux discussions : il n’est pas vendeur.' : `« Il n’est pas à vendre. » Seule une offre hors norme (au moins ${money(Math.round(neg.floor * 1.5 / 1e4) * 1e4)}) pourrait les faire changer d’avis.`;
+    neg.msg = neg.tries >= 3 ? 'Le club met fin aux discussions : il n’est pas vendeur.' : `« Il n’est pas à vendre. » Seule une offre hors norme (au moins ${money(Math.round(neg.floor * 1.5 * m / 1e4) * 1e4)}) pourrait les faire changer d’avis.`;
     if (neg.tries >= 3) neg.stage = 'done';
     return;
   }
-  if (fee >= neg.floor) { neg.fee = fee; neg.stage = 'player'; neg.msg = `Accord avec le club pour ${money(fee)}. Reste à convaincre le joueur.`; return; }
+  if (fee >= neg.floor * m) { neg.fee = fee; neg.stage = 'player'; neg.msg = `Accord avec le club pour ${money(fee)}. Reste à convaincre le joueur.`; return; }
   neg.tries++;
-  if (fee >= neg.floor * .85 && neg.tries < 3) {
+  if (fee >= neg.floor * m * .85 && neg.tries < 3) {
     neg.ask = Math.round(neg.floor * (1 + random() * .06) / 1e4) * 1e4;
-    neg.msg = `Offre refusée, mais le club fait une contre-proposition à ${money(neg.ask)}.`;
+    neg.msg = `Offre refusée, mais le club fait une contre-proposition à ${money(Math.round(neg.ask * m / 1e4) * 1e4)}.`;
     return;
   }
   neg.msg = neg.tries >= 3 ? 'Le club met fin aux discussions.' : neg.tries === 2 ? 'Nouveau refus. Le club commence à perdre patience.' : 'Offre refusée : on est loin du compte.';
@@ -192,11 +219,12 @@ export function negClub(g: GameState, neg: Neg, f: number): void {
  * pour un jeune libre).
  */
 export function negPlayer(g: GameState, neg: Neg, f: number): void {
-  const p = (neg.cid === 'ME' ? S(g, neg.id) : findP(g, neg.cid, neg.id))!, w = Math.round(neg.dem * f / 1e3) * 1e3;
+  const p = (neg.cid === 'ME' ? S(g, neg.id) : findP(g, neg.cid, neg.id))!, kf = fixeK(neg, p), w = Math.round(neg.dem * kf * f / 1e3) * 1e3;
   const bill = wageBill(g) - (neg.cid === 'ME' ? p.w : 0) + w;
   if (g.dncg && g.dncg.cap && bill > g.dncg.cap) { neg.msg = `Impossible : la DNCG plafonne ta masse salariale à ${money(g.dncg.cap)} (tu serais à ${money(bill)}).`; return; }
   {
-    const res = neg.res * (neg.rival && neg.ptries > 0 ? 1.12 : 1), ok = w >= res && random() < cl(.35 + neg.I.s / 80, .5, .97);
+    const res = neg.res * kf * (neg.rival && neg.ptries > 0 ? 1.12 : 1), fr = clauseFrein(neg);
+    const ok = w >= res && random() < (fr ? cl(cl(.35 + neg.I.s / 80, .5, .97) - fr, .3, .97) : cl(.35 + neg.I.s / 80, .5, .97));
     if (!ok) {
       neg.ptries++;
       if (neg.ptries >= 3 || (neg.rival && neg.ptries >= 2 && random() < .5)) {
@@ -205,8 +233,8 @@ export function negPlayer(g: GameState, neg: Neg, f: number): void {
         return;
       }
       if (w >= res) { neg.msg = `${p.n} hésite encore… Il demande à réfléchir. Une dernière marque de confiance pourrait le décider.`; return; }
-      const nd = Math.round(Math.max(neg.dem, res * 1.03) / 1e3) * 1e3;
-      neg.msg = `Refusé. Son agent fait savoir qu’il ne descendra pas sous ${money(nd)} par saison${neg.rival && neg.cid !== 'ME' ? ` : ${neg.rival} est aussi sur le coup` : ''}.`;
+      const nd = kf === 1 ? Math.round(Math.max(neg.dem, res * 1.03) / 1e3) * 1e3 : Math.max(neg.dem, res * 1.03 / kf);
+      neg.msg = `Refusé. Son agent fait savoir qu’il ne descendra pas sous ${money(Math.round(nd * kf / 1e3) * 1e3)} par saison${kf !== 1 ? ' de fixe' : ''}${neg.rival && neg.cid !== 'ME' ? ` : ${neg.rival} est aussi sur le coup` : ''}.`;
       neg.dem = nd;
       return;
     }
@@ -214,7 +242,9 @@ export function negPlayer(g: GameState, neg: Neg, f: number): void {
   const bonus = Math.round(w * (neg.cid === 'FREE' ? .5 : .15)), fee = neg.fee || 0, agent = Math.round(fee * .08);
   if (neg.cid === 'ME') {
     p.w = w; p.ct += neg.yrs; g.cash -= bonus; p.mor = cl(p.mor! + 10);
-    log(g, `${p.n} prolonge de ${neg.yrs} an${neg.yrs > 1 ? 's' : ''} (${money(w)}/saison brut, prime ${money(bonus)}).`);
+    const k = clauses(g, neg, p, w), rv = p.k?.rv;
+    if (k || rv) p.k = { ...k, ...(rv ? { rv } : {}) }; else delete p.k;
+    log(g, `${p.n} prolonge de ${neg.yrs} an${neg.yrs > 1 ? 's' : ''} (${money(w)}/saison brut, prime ${money(bonus)}${k ? ', ' + clauseTxt(k) : ''}).`);
     neg.stage = 'done'; neg.msg = 'Signature !';
     return;
   }
@@ -230,12 +260,23 @@ export function negPlayer(g: GameState, neg: Neg, f: number): void {
   if (g.clubs[neg.cid]) g.clubs[neg.cid].bud += fee;
   g.short = g.short.filter(x => x.p.id !== p.id);
   p.w = w; p.ct = neg.yrs; p.from = from;
+  {
+    const k = clauses(g, neg, p, w);
+    const kk: Contrat = { ...k, ...(neg.rv && fee ? { rv: { c: from, pct: neg.rv, px: fee } } : {}) };
+    if (Object.keys(kk).length) p.k = kk; else delete p.k;
+  }
   own(g, p); g.sq.push(p);
   g.supp = cl(g.supp + 2); g.coach.conf = cl(g.coach.conf + 4);
   setForm(g);
-  log(g, `Signature de ${p.n} (${rl(p)}, ${p.r}) : ${fee ? money(fee) + (neg.inst ? ' (40 % maintenant)' : '') + ', ' : ''}${money(w)}/saison sur ${neg.yrs} ans, agent ${money(agent)}, prime ${money(bonus)}${ind ? ', indemnité de formation ' + money(ind) : ''}.`);
+  log(g, `Signature de ${p.n} (${rl(p)}, ${p.r}) : ${fee ? money(fee) + (neg.inst ? ' (40 % maintenant)' : '') + ', ' : ''}${money(w)}/saison sur ${neg.yrs} ans, agent ${money(agent)}, prime ${money(bonus)}${ind ? ', indemnité de formation ' + money(ind) : ''}${p.k ? ', ' + clauseTxt(p.k) : ''}.`);
   g.news.unshift(`${p.n} rejoint ${g.club.name}${fee ? ' (' + money(fee) + ')' : ''}`);
   neg.stage = 'done'; neg.msg = 'Signature !';
+}
+
+/** Les clauses en clair (journal, fiche du joueur) */
+export function clauseTxt(k: Contrat): string {
+  return [k.pm && `prime de ${money(k.pm)} par match joué`, k.cd && 'clause de descente (−30 %)', k.pu && `prime de montée de ${money(k.pu)}`,
+    k.cl && `clause libératoire de ${money(k.cl)}`, k.rv && `${Math.round(k.rv.pct * 100)} % de la plus-value à ${k.rv.c}`].filter(Boolean).join(', ');
 }
 
 /** Prêt d'un de nos joueurs jusqu'à la fin de saison, à un club tiré au hasard de notre division ou en dessous */

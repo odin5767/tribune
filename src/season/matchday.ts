@@ -3,7 +3,7 @@
 // nextOpp), même ordre de tirages au hasard. La boucle advance() viendra avec les dossiers du président.
 import type { GameState, MatchEvent, Player } from '../types.ts';
 import { CONS, DIV, EUC, POS, TOWNS } from '../data/football.ts';
-import { CUPP, CUPR, EUKO, EUP, INJ, REG } from '../data/economy.ts';
+import { CH, CUPP, CUPR, EUKO, EUP, INJ, REG } from '../data/economy.ts';
 import { cl, pick, R, random, RI } from '../util/random.ts';
 import { engine, oppSide } from '../engine/match.ts';
 import { attendance, gateOf, money, weekFin } from '../economy/finances.ts';
@@ -98,6 +98,9 @@ export function ourMatch(g: GameState, opp: string, oppS: number, home: boolean,
       log(g, `Carton rouge pour ${p.n} : ${p.sus} match${p.sus > 1 ? 's' : ''} de suspension.`);
     }
   });
+  // primes de match prévues aux contrats (part variable), chargées comme les salaires
+  const prim = played.reduce((t, x) => t + (x.p.k?.pm || 0), 0);
+  if (prim) { const c = Math.round(prim * CH); g.cash -= c; if (g.sea) { g.sea.exp += c; g.sea.prim = ((g.sea.prim as number) || 0) + c; } }
   let gate = 0;
   if (home) {
     gate = gateOf(g, att, kind as 'L' | 'C' | 'E'); g.cash += gate;

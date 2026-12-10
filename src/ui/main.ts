@@ -42,7 +42,7 @@ export interface Ctx {
   matchSuivant(): void;
   finirTuto(): void; fermerCelebration(): void; annoncerObjectif(i: number): void; lancerAbonnements(i: number): void; nouvelleSaison(): void;
   faireAppel(): void; saisonNationale2(): void; recommencer(): void;
-  offreClub(f: number): void; offreJoueur(f: number): void; dureeContrat(y: number): void; paiementEchelonne(on: boolean): void; fermerNegociation(tout: boolean): void;
+  offreClub(f: number): void; offreJoueur(f: number): void; dureeContrat(y: number): void; paiementEchelonne(on: boolean): void; clauseContrat(k: 'pv' | 'cd' | 'pu' | 'lib' | 'rv', v: number | boolean): void; fermerNegociation(tout: boolean): void;
   imposerTitulaire(id: string): void; fermerClub(): void; fermerComparaison(): void; listeTransferts(id: string): void; fermerFiche(): void;
   chargerEmplacement(n: number): void; copierVers(n: number): void; supprimerEmplacement(n: number): void; exporterCode(): void; telechargerPartie(): void;
   /** Texte du bouton après la copie */

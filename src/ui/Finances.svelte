@@ -25,7 +25,7 @@
     return {
       cash: G.cash, debt: G.debt, owed, recv, tv, sp, tix, abo: G.abo ? { ...G.abo } : null, loge, mer, sal, chg, other, pay, prod, chgs, ratio,
       rent: F_.rent(), fin, mx, c, lo, hi, pts, price: G.price, d: { n: d.n, ref: d.ref, dm: d.dm }, lend,
-      repayOff: G.debt <= 0 || G.cash < Math.min(G.debt, lend), capRaise: !!G.capRaise, dncg: !!G.dncg,
+      prim: (G.sea && G.sea.prim) || 0, repayOff: G.debt <= 0 || G.cash < Math.min(G.debt, lend), capRaise: !!G.capRaise, dncg: !!G.dncg,
     };
   });
   const money = ctx.money;
@@ -44,7 +44,8 @@
   <div class="row"><span>Boutique et produits dérivés</span><span class="r">{money(V.mer)}</span></div>
   <h3 style="margin:14px 0 4px;font-size:20px">Charges prévues</h3>
   <div class="row"><span>Salaires bruts (joueurs et entraîneur)</span><span class="r">{money(V.sal)}</span></div>
-  <div class="row"><span>Charges patronales (≈ 42 % du brut)</span><span class="r">{money(V.chg)}</span></div>
+  <div class="row"><span>Charges patronales (≈ 42 % du brut)</span><span class="r">{money(V.chg)}</span></div>{#if V.prim}
+  <div class="row"><span>Primes de match versées cette saison (clauses des contrats, charges comprises)</span><span class="r">{money(V.prim)}</span></div>{/if}
   <div class="row"><span>Staff, recrutement, médical, académie, entretien des installations{V.rent ? ' et loyer du stade' : ''}</span><span class="r">{money(V.other)}</span></div>
   <div class="row"><span>Remboursement de la dette</span><span class="r">{money(V.pay)}</span></div>
   <div class="row"><span><b>Résultat d’exploitation prévu (hors transferts)</b></span><span class="r" style="color:{V.prod - V.chgs < 0 ? 'var(--ko)' : 'var(--ok)'}">{money(V.prod - V.chgs)}</span></div>

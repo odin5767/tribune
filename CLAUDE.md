@@ -214,6 +214,9 @@ Règle : tout portage garde le même ordre de tirages au hasard, et ses tests d'
 - `floorFee` : prix plancher caché du club vendeur ; contre-offre si l'offre est à moins de 15 % du plancher ; les joueurs clés peuvent être « non transférables ».
 - `aiBids` (transfers.ts) : offres des clubs IA pour nos joueurs pendant le mercato (réglage `G.opt.offres`, posé par `completer()`),
   dossier `offreIA` (vendre, demander plus face à un prix maximum caché, refuser).
+- Contrats détaillés (`p.k`, facultatif) : part variable payée en primes de match, clause de descente, prime de montée,
+  clause libératoire (`leverClauses`), intéressement à la revente (`k.rv` dû à l'ancien club ; `G.sellon` pour nos ventes).
+  Choisis dans la négociation (`clauseContrat`, `fixeK`, `clauses` dans negotiation.ts). Le bot n'en signe pas.
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2

@@ -135,10 +135,18 @@ export function seasonEnd(g: GameState): void {
     g.supp = cl(g.supp + 10); g.media = cl(g.media + 8);
     lines.push(`<b>MONTÉE en ${DIV[g.div].n} !</b>`);
     if (ub) { g.cash += ub; lines.push(`Primes de montée versées par les sponsors : ${money(ub)}.`); }
+    const pu = g.sq.filter(p => p.k?.pu);
+    if (pu.length) {
+      const t = pu.reduce((a, p) => a + p.k!.pu!, 0);
+      g.cash -= t; pu.forEach(p => { delete p.k!.pu; if (!Object.keys(p.k!).length) delete p.k; });
+      lines.push(`Primes de montée prévues aux contrats : ${money(t)} versés à ${pu.length} joueur${pu.length > 1 ? 's' : ''}.`);
+    }
   } else if (down && toN2) {
+    clauseDescente(g, lines);
     g.supp = cl(g.supp - 15); g.actio = cl(g.actio - 15);
     lines.push('<b>Relégation en National 2.</b> Le club quitte le monde professionnel.');
   } else if (down) {
+    clauseDescente(g, lines);
     g.div = (g.div - 1) as GameState['div'];
     g.supp = cl(g.supp - 10); g.actio = cl(g.actio - 10);
     lines.push(`<b>Relégation en ${DIV[g.div].n}.</b>`);
@@ -214,4 +222,13 @@ export function n2Season(g: GameState): void {
     if (g.actio <= 0) { g.over = 'Les actionnaires jettent l’éponge après cette saison en National 2.'; g.modal = { k: 'over', lines }; }
     else g.modal = { k: 'n2', lines };
   }
+}
+
+/** Clauses de descente : le salaire des joueurs concernés baisse de 30 % (une fois) */
+function clauseDescente(g: GameState, lines: string[]): void {
+  const cd = g.sq.filter(p => p.k?.cd);
+  if (!cd.length) return;
+  const avant = cd.reduce((a, p) => a + p.w, 0);
+  cd.forEach(p => { p.w = Math.round(p.w * .7 / 1e3) * 1e3; delete p.k!.cd; if (!Object.keys(p.k!).length) delete p.k; });
+  lines.push(`Clauses de descente : ${cd.length} salaire${cd.length > 1 ? 's' : ''} baissé${cd.length > 1 ? 's' : ''} de 30 % (${money(avant - cd.reduce((a, p) => a + p.w, 0))} d’économie par saison).`);
 }

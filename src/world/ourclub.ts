@@ -68,6 +68,7 @@ export function leaveClub(g: GameState, p: Player, why: string): void {
     g.legends.push({ id: p.id, ...t });
     log(g, `${p.n} entre au panthéon du club (${t.tm} matchs, ${t.tg} buts).`);
   }
+  delete p.k;
 }
 
 /** Record du club : gardé s'il bat le précédent */

@@ -51,6 +51,22 @@ export interface Player {
   ln?: number[]; sh?: unknown[]; ih?: unknown[];
   /** Historique des notes : [saison, note] */
   h?: [number, number][];
+  /** Clauses du contrat signé avec nous (facultatives : absentes des contrats d'avant) */
+  k?: Contrat;
+}
+
+/** Clauses d'un contrat (négociation avec le joueur ; intéressement : avec son ancien club) */
+export interface Contrat {
+  /** Prime par match joué (€ brut, chargée comme le salaire) */
+  pm?: number;
+  /** Clause de descente : salaire −30 % en cas de relégation (une fois) */
+  cd?: 1;
+  /** Prime de montée (€, une fois) */
+  pu?: number;
+  /** Clause libératoire (€) : un club qui la paie emmène le joueur pendant le mercato */
+  cl?: number;
+  /** Intéressement dû à l'ancien club : nom du club, part de la plus-value, indemnité payée */
+  rv?: { c: string; pct: number; px: number };
 }
 
 export interface Club {

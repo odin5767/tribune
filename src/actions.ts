@@ -195,6 +195,16 @@ export function offreAuJoueur(g: GameState, neg: Neg, f: number): void { negPlay
 export function dureeContrat(neg: Neg, ans: number): void { neg.yrs = ans; }
 /** Indemnité payée en trois fois (40 % tout de suite) ou d'un coup */
 export function paiementEchelonne(neg: Neg, oui: boolean): void { neg.inst = oui; }
+/** Clauses du contrat proposé : part variable (0, 0,1 ou 0,2), clause de descente, prime de montée, clause libératoire ;
+ * intéressement à la revente cédé au club vendeur (0, 0,1 ou 0,2), seulement pendant la discussion avec le club */
+export function clauseContrat(neg: Neg, k: 'pv' | 'cd' | 'pu' | 'lib' | 'rv', v: number | boolean): void {
+  if (neg.stage === 'done') return;
+  if (k === 'pv' || k === 'rv') {
+    const x = [0, .1, .2].includes(+v) ? +v : 0;
+    if (k === 'rv' && (neg.stage !== 'club' || neg.cid === 'ME' || neg.cid === 'FREE')) return;
+    if (x) neg[k] = x; else delete neg[k];
+  } else if (v) neg[k] = true; else delete neg[k];
+}
 
 // --- Académie ---
 export function signerJeune(g: GameState, id: string): void {

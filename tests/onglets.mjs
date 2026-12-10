@@ -247,6 +247,7 @@ const clearOv = async () => { for (let k = 0; k < 40 && await page.$('.ov'); k++
 const prep = code => page.evaluate(code => { const G = window.__G(); new Function('G', code)(G); window.__render(); }, code);
 for (const [nom, code] of [['sans dette, DNCG, capital levé', 'G.debt=0;G.capRaise=1;G.dncg={ban:1,cap:2e6}'], ['propriétaire, sans abonnés', 'G.inf.own=true;G.abo=null;G.debt=1.2e6;G.cash=3e6'], ['début de saison, sans courbe', 'G.sea.cash=[G.cash]'],
   ['historique des saisons', 'G.fin=[{y:2026,d:"Ligue 3",r:5,rev:4.2e6,exp:3.9e6,tin:2e5,tout:6e5,att:4210},{y:2027,d:"Ligue 2",r:14,rev:1.6e7,exp:1.7e7,tin:1.1e6,tout:3e5,att:9120}]'],
+  ['primes de match versées', 'G.sea.prim=184600'],
   ['recruteurs salariés', 'G.scouts=[{id:"sc1",n:"Recruteur",sal:180000,lv:3,reg:null,wk:0},{id:"sc2",n:"Recruteur 2",sal:95000,lv:2,reg:null,wk:0}]']]) {
   await prep(code); seen.add('forcé-' + nom); await check(`finances forcées (${nom})`, 'finances');
 }
@@ -766,6 +767,7 @@ try {
     // attributs aux limites (note + 5 : en vert ; note − 11 et − 12 : grisé ou non) ; 26 ans : plus de potentiel estimé
     ['nôtre aux limites', `const p=G.sq[4];p.r=60;p.age=26;p.o=[-11,-12,5,4,0,0,0,0,0,0].slice(0,p.o?p.o.length:6);return {id:p.id,cid:null}`],
     ['nôtre prêté', `const p=G.sq[2];p.loan=1;return {id:p.id,cid:null}`],
+    ['nôtre avec clauses', `const p=G.sq[3];p.k={pm:4500,cd:1,pu:60000,cl:2500000,rv:{c:'FC <Ancien>',pct:.2,px:800000}};return {id:p.id,cid:null}`],
     ['autre club, mercato fermé', `const i=G.cal.findIndex((e,k)=>k>G.ci&&e.t==='L'&&new Date(e.d).getMonth()===10);if(i>0)G.ci=i;const c=G.L[G.div].find(x=>x!=='ME');return {id:G.clubs[c].sq[0].id,cid:c}`],
     ['autre club, mercato ouvert', `const i=G.cal.findIndex(e=>e.t==='L'&&new Date(e.d).getMonth()===0);if(i>=0)G.ci=i;const c=G.L[(G.div+1)%3].find(x=>x!=='ME');return {id:G.clubs[c].sq[3].id,cid:c}`],
     ['libre', `const i=G.cal.findIndex(e=>e.t==='L'&&new Date(e.d).getMonth()===0);if(i>=0)G.ci=i;return {id:G.free[0].id,cid:'FREE'}`],
@@ -832,6 +834,11 @@ try {
     ['joueur libre', "return G.free.slice(0,20).map(p=>['FREE',p.id])", "return {stage:'player',dem:n.dem||250000,yrs:3}"],
     ['étranger', "return (G.abroad||[]).slice(0,20).map(p=>['ABR',p.id])", "return {}"],
     ['prolongation', "return G.sq.map(p=>['ME',p.id])", "return {yrs:1}"],
+    ['club avec intéressement', others, "return {rv:.2}"],
+    ['club, joueur clé, intéressement', others, "return {tries:1,nfs:true,floor:n.ask*1.3,rv:.1}"],
+    ['joueur, toutes les clauses', "return G.free.slice(0,20).map(p=>['FREE',p.id])", "return {stage:'player',dem:n.dem||250000,yrs:3,pv:.2,cd:true,pu:true,lib:true}"],
+    ['prolongation, part variable', "return G.sq.map(p=>['ME',p.id])", "return {pv:.1,cd:true}"],
+    ['joueur, clauses en Ligue 1', "G.div=2;return G.free.slice(0,20).map(p=>['FREE',p.id])", "return {stage:'player',dem:n.dem||250000,pu:true,lib:true}"],
     ['finie', others, "return {stage:'done',msg:'Accord trouvé.'}"],
     ['finie sans joueur', others, "return {stage:'done',id:'zzz-absent',msg:'Le joueur est parti.'}"]];
   for (const [k, pick, tw] of sits) { await reset(); if (!(await open(pick, tw))) continue; seen.add('forcé-négo-' + k); for (const t of ['bureau', 'mercato']) await check('négociation forcée ' + k, t); }
@@ -860,6 +867,10 @@ try {
   if ((await N()).inst === !i0 && await page.evaluate(i0 => document.querySelector('#ninst').checked === !i0, i0)) seen.add('clic-négo-échelonné'); else problems.push('Négociation : paiement échelonné sans effet');
   await page.click('#ninst');
   if ((await N()).inst === i0) seen.add('clic-négo-échelonné-retiré'); else problems.push('Négociation : paiement échelonné non retiré');
+  // intéressement à la revente : 20 % (prix affiché −12 %), puis l'offre au club se fait avec
+  await page.click('[data-nrv="0.2"]');
+  if (await page.evaluate(() => window.__legacy.negG().rv === .2 && document.querySelector('[data-nrv="0.2"]').className === 'on')) seen.add('clic-négo-intéressement'); else problems.push('Négociation : intéressement sans effet');
+  await check('après l’intéressement', 'mercato');
   if (await offer('[data-nc="1.2"]', 'negClub', 1.2)) seen.add('clic-négo-offre-club'); else problems.push('Négociation : l’offre au club n’est pas celle du jeu (+20 %) ou n’est pas sauvegardée');
   await check('après une offre au club', 'mercato');
   await reset();
@@ -867,6 +878,10 @@ try {
   await page.click('[data-ny="4"]');
   if ((await N()).yrs === 4 && await page.evaluate(() => document.querySelector('[data-ny="4"]').className === 'on')) seen.add('clic-négo-durée'); else problems.push('Négociation : durée sans effet');
   await check('après la durée', 'mercato');
+  // clauses : part variable 20 %, clause de descente, clause libératoire (cochées puis la libératoire décochée et recochée)
+  await page.click('[data-npv="0.2"]'); await page.click('#ncd'); await page.click('#nlib'); await page.click('#nlib'); await page.click('#nlib');
+  if (await page.evaluate(() => { const n = window.__legacy.negG(); return n.pv === .2 && n.cd === true && n.lib === true && document.querySelector('#ncd').checked && /Au contrat : prime de/.test(document.querySelector('.ov').textContent); })) seen.add('clic-négo-clauses'); else problems.push('Négociation : clauses sans effet');
+  await check('après les clauses', 'mercato');
   if (await offer('[data-np="1.15"]', 'negPlayer', 1.15)) seen.add('clic-négo-offre-joueur'); else problems.push('Négociation : l’offre au joueur n’est pas celle du jeu (+15 %) ou n’est pas sauvegardée');
   await check('après une offre au joueur', 'mercato');
   await reset();
@@ -1123,7 +1138,8 @@ try {
   if (await page.evaluate(() => !document.querySelector('.modal.live') && !!document.querySelector('main') && !window.__legacy.liveQ().length)) seen.add('clic-live-continuer'); else problems.push('Direct : « Continuer » ne ferme pas la fenêtre');
 } catch (e) { problems.push('Direct : ' + String(e.message || e).split('\n')[0]); }
 await browser.close();
-const need = ['forcé-consigne-derby', 'forcé-consigne-derby consigne', 'forcé-consigne-derby consigne contraire', 'forcé-consigne-derby consigne périmée', 'forcé-consigne-coupe quarts', 'forcé-consigne-match ordinaire', 'clic-consigne-prud', 'clic-consigne-pres', 'clic-consigne-rot', 'clic-consigne-aucune',
+const need = ['forcé-primes de match versées', 'forcé-fiche-nôtre avec clauses', 'forcé-négo-club avec intéressement', 'forcé-négo-club, joueur clé, intéressement', 'forcé-négo-joueur, toutes les clauses',
+  'forcé-négo-prolongation, part variable', 'forcé-négo-joueur, clauses en Ligue 1', 'clic-négo-intéressement', 'clic-négo-clauses', 'forcé-consigne-derby', 'forcé-consigne-derby consigne', 'forcé-consigne-derby consigne contraire', 'forcé-consigne-derby consigne périmée', 'forcé-consigne-coupe quarts', 'forcé-consigne-match ordinaire', 'clic-consigne-prud', 'clic-consigne-pres', 'clic-consigne-rot', 'clic-consigne-aucune',
   'dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
   'clic-#loan', 'clic-#repay', 'clic-#capr', 'clic-prix',

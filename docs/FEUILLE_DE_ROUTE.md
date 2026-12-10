@@ -146,7 +146,15 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - réglage `G.opt.offres` : posé par `completer()` (nouvelles parties et anciennes sauvegardes), pas par `newGame` : empreintes
     et tests d'équivalence inchangés ; le banc l'active (`--sans-offres` pour l'ôter). Banc (8 × 50 saisons, graine 100) : monde
     inchangé (moyennes à ±0,6 M€). Notre club (bot, effectif au niveau de la division à +12) : 3,6 à 5,2 offres par saison
-- [ ] Contrats détaillés : primes, clauses libératoires, intéressement
+- [x] Contrats détaillés : primes, clauses libératoires, intéressement
+  - négociation avec le joueur (recrue ou prolongation) : part variable (10 ou 20 % du salaire en primes par match joué,
+    chargées), clause de descente (−30 % à la relégation ; +6 % de fixe), prime de montée (30 % du salaire ; fixe −2 à −5 %
+    selon l'ambition), clause libératoire (1,8 × la valeur ; fixe −8 %). Le joueur peu intéressé rechigne à la part variable et
+    à la clause de descente. Clauses gardées dans `p.k` (facultatif : rien à migrer), affichées sur la fiche.
+  - avec le club vendeur : intéressement à la revente (10 ou 20 % de la plus-value, indemnité −6 ou −12 %), reversé quand on
+    revend. Dossier « Offre de transfert » : vendre 10 % moins cher contre 20 % de la revente.
+  - clause libératoire levée pendant le mercato (`leverClauses`, une fois sur dix par date si un club peut la payer et en ferait
+    un titulaire) ; primes de match dans les Finances (`G.sea.prim`). Sans clause, aucun tirage : empreintes et banc inchangés.
 - [x] Budgets de Ligue 1 : l'inflation de la version 0.5 (≈ +2 M€ par saison) n'existe plus (vérifié, jeu inchangé)
   - mesuré sur 8 mondes × 100 saisons (graine 100) : la L1 monte de 123 à ≈ 135 M€ pendant les premières décennies (des
     mondes partis bas rejoignent leur équilibre), puis plafonne ; sur les saisons 51 à 100, pentes de −0,7 à +1,1 M€ par

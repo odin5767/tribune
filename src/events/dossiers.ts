@@ -106,11 +106,16 @@ export const E: Record<string, Dossier> = {
       const p = S(g, c.id);
       if (!p) return gone;
       const of = c.offers as Bid[], dv = (b: string) => g.clubs[b] ? g.clubs[b].div : g.div, big = Math.max(...of.map(o => dv(o.b))) > g.div;
-      const sell = (o: Bid, fee: number) => {
+      const sell = (o: Bid, fee: number, pct?: number) => {
         const tit = xiIds(g).has(p.id);
-        transferOut(g, p, fee, g.clubs[o.b] || null); g.supp -= tit ? 5 : 2; if (tit) g.coach.conf -= 5; setForm(g);
+        transferOut(g, p, fee, g.clubs[o.b] || null, pct); g.supp -= tit ? 5 : 2; if (tit) g.coach.conf -= 5; setForm(g);
       };
       const out: Choice[] = of.map(o => ({ l: `Vendre à ${clubName(g, o.b)} (${money(o.o)})`, h: 'Caisse ▲▲ · Supporters ▼', f: () => { sell(o, o.o); return `${p.n} part à ${clubName(g, o.b)}.`; } }));
+      {
+        // vendre un peu moins cher contre 20 % de la future revente
+        const o = of.reduce((a, b) => (b.o > a.o ? b : a)), px = Math.round(o.o * .9 / 1e4) * 1e4;
+        if (g.clubs[o.b]) out.push({ l: `Vendre à ${clubName(g, o.b)} avec intéressement (${money(px)} et 20 % à la revente)`, h: 'Caisse ▲ · Pari sur l’avenir', f: () => { sell(o, px, .2); return `${p.n} part à ${clubName(g, o.b)} ; tu toucheras 20 % de son prochain transfert.`; } });
+      }
       if (!c.tour) out.push({ l: 'Demander plus (+20 %)', h: 'Ils ont un prix maximum', f: () => {
         const o = of.reduce((a, b) => (b.o > a.o ? b : a)), ask = Math.round(o.o * 1.2 / 1e4) * 1e4, n = clubName(g, o.b);
         if (ask <= o.max) { sell(o, ask); return `${n} accepte : ${p.n} part pour ${money(ask)}.`; }

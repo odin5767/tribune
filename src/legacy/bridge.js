@@ -126,7 +126,7 @@ const A={choisirProfil:withS(T.choisirProfil),couleursDepart:withS(T.couleursDep
  nouvelleSaison:()=>T.nouvelleSaison(G,DB),
  continuer:()=>T.continuer(G,DB),engagerEntraineur:withG(T.engagerEntraineur),donnerConsigne:withG(T.donnerConsigne),
  ouvrirNegociation:(cid,id)=>{neg=T.ouvrirNegociation(G,cid,id,neg)},offreAuClub:f=>T.offreAuClub(G,neg,f),offreAuJoueur:f=>T.offreAuJoueur(G,neg,f),
- negocierRapport:i=>{neg=T.negocierRapport(G,i,neg)},dureeContrat:y=>T.dureeContrat(neg,y),paiementEchelonne:on=>T.paiementEchelonne(neg,on)};
+ negocierRapport:i=>{neg=T.negocierRapport(G,i,neg)},dureeContrat:y=>T.dureeContrat(neg,y),paiementEchelonne:on=>T.paiementEchelonne(neg,on),clauseContrat:(k,v)=>T.clauseContrat(neg,k,v)};
 
 // --- Base de vrais joueurs : lecture du fichier CSV (season.js) ---
 function buildDB(){const M=[setup.m0,setup.m1,setup.m2].filter(Boolean),keep=setup.raw.filter(x=>M.includes(x[2])),oth=setup.raw.filter(x=>!M.includes(x[2])&&x[5]>=48&&x[5]<=84).sort(()=>Math.random()-.5).slice(0,2500);

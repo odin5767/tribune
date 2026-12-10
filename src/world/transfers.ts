@@ -6,7 +6,7 @@ import { pick, R, random, RI, shuffle } from '../util/random.ts';
 import { money } from '../economy/finances.ts';
 import { val, wageOf } from './players.ts';
 import { bestXI, chooseForm, clubStr } from './lineup.ts';
-import { leaveClub, log, setRec } from './ourclub.ts';
+import { leaveClub, log, setForm, setRec } from './ourclub.ts';
 
 /**
  * Fenêtre de transferts des clubs IA (été et hiver), dans un ordre tiré au hasard. Pour chaque club :
@@ -131,20 +131,40 @@ export function aiBids(g: GameState): void {
  * Vente d'un de nos joueurs : 50 % payés tout de suite (moins 5 % de commission d'agent), 50 % la saison suivante ;
  * 15 % à la revente sur nos joueurs de 23 ans au plus ; record de vente ; à un club IA ou à l'étranger.
  */
-export function transferOut(g: GameState, p: Player, fee: number, buyer: Club | null): void {
-  if (p.age <= 23 && fee > 0 && buyer) (g.sellon = g.sellon || []).push({ id: p.id, n: p.n, pct: .15 });
+export function transferOut(g: GameState, p: Player, fee: number, buyer: Club | null, pct?: number): void {
+  if (pct && fee > 0 && buyer) (g.sellon = g.sellon || []).push({ id: p.id, n: p.n, pct: Math.max(pct, p.age <= 23 ? .15 : 0) });
+  else if (p.age <= 23 && fee > 0 && buyer) (g.sellon = g.sellon || []).push({ id: p.id, n: p.n, pct: .15 });
+  const rv = p.k?.rv, due = rv && fee > rv.px ? Math.round((fee - rv.px) * rv.pct / 1e3) * 1e3 : 0;
   leaveClub(g, p, 'transfert');
   setRec(g, 'tout', fee, `${p.n} pour ${money(fee)} (${g.year}-${g.year + 1})`);
   g.sq = g.sq.filter(x => x !== p);
   if (g.forced === p.id) g.forced = null;
   const now = Math.round(fee * .5), rest = fee - now;
-  g.cash += now - fee * .05;
+  g.cash += now - fee * .05 - due;
   if (g.sea) g.sea.tout += fee;
+  if (due) log(g, `Intéressement à la revente : ${money(due)} reversés à ${rv!.c} (${Math.round(rv!.pct * 100)} % de la plus-value).`);
   if (rest > 0) g.recv.push({ s: g.season + 1, amt: rest, lbl: `Solde ${p.n}` });
   const dest = buyer ? buyer.n : pick(EUC);
   if (buyer) { p.ct = RI(2, 4); buyer.sq.push(p); buyer.bud -= fee; buyer.s = clubStr(buyer); }
   log(g, `${p.n} vendu à ${dest} pour ${money(fee)} (50 % maintenant, 50 % la saison prochaine, 5 % de commission d’agent).`);
   g.news.unshift(`${p.n} quitte ${g.club.name} pour ${dest} (${money(fee)})`);
+}
+
+/**
+ * Clauses libératoires de nos joueurs, à chaque date de mercato : un club qui peut la payer et où le joueur serait titulaire
+ * (de notre division ou au-dessus, pas notre rival) la lève une fois sur dix ; le joueur part sans qu'on puisse s'y opposer.
+ * Aucun tirage si aucun joueur n'a de clause.
+ */
+export function leverClauses(g: GameState): void {
+  for (const p of g.sq.filter(x => x.k?.cl && !x.lo)) {
+    const c = p.k!.cl!, buyers = Object.values(g.clubs).filter(b => b.div >= g.div && b.id !== g.rival && b.sq.length < 28 && b.bud * .35 >= c && p.r >= b.s - 3);
+    if (!buyers.length || random() >= .1) continue;
+    const b = pick(buyers);
+    log(g, `${b.n} lève la clause libératoire de ${p.n} (${money(c)}) : il part, tu ne peux pas t’y opposer.`);
+    transferOut(g, p, c, b);
+    g.supp = Math.max(0, g.supp - 3);
+    setForm(g);
+  }
 }
 
 /** Salaire demandé par un joueur pour rejoindre le club cid (plus cher s'il descend de division ; prolongation chez nous : +15 %) */

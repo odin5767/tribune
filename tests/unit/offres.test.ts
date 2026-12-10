@@ -74,7 +74,7 @@ describe('Offres des clubs IA', () => {
   });
 
   // Le dossier : réponse au choix i sur une copie
-  const answer = (x0: GameState, c: any, i: number) => { const x = copy(x0); x.pending = [{ id: 'offreIA', c: copy(c) }]; const ch = E.offreIA.ch(x, x.pending[0].c); return { x, label: ch[i].l, out: ch[i].f(x.pending[0].c) as string, n: ch.length }; };
+  const answer = (x0: GameState, c: any, i0: number | string) => { const x = copy(x0); x.pending = [{ id: 'offreIA', c: copy(c) }]; const ch = E.offreIA.ch(x, x.pending[0].c), i = typeof i0 === 'number' ? i0 : ch.findIndex(o => o.l.startsWith(i0)); return { x, label: ch[i].l, out: ch[i].f(x.pending[0].c) as string, n: ch.length }; };
   it('vendre : le joueur rejoint l’acheteur, 50 % payés tout de suite (moins 5 % de commission)', () => {
     const { g } = star(), [{ g: x, c }] = offers(g, 1), o = c.offers[0] as Bid;
     const { x: y, label } = answer(x, c, 0);
@@ -86,7 +86,7 @@ describe('Offres des clubs IA', () => {
   it('demander plus : accepté sous le prix maximum, sinon dernière offre (à leur maximum) ou retrait', () => {
     const { g } = star(), [{ g: x, c }] = offers(g, 1);
     const one = (max: number) => { const cc = copy(c); cc.offers = [{ ...cc.offers[0], o: 1e6, max }]; return cc; };
-    const ask = (cc: any) => answer(x, cc, 1);
+    const ask = (cc: any) => answer(x, cc, 'Demander plus');
     const a = ask(one(1.3e6)); // +20 % = 1,2 M€ ≤ maximum : vendu à 1,2 M€
     expect(a.x.sq.some(p => p.id === c.id)).toBe(false); expect(a.out).toContain('1,2');
     const b = ask(one(1.1e6)); // maximum entre l'offre et +20 % : dernière offre à 1,1 M€, sans « demander plus »
@@ -102,7 +102,7 @@ describe('Offres des clubs IA', () => {
     const up = lst.find(({ g: x, c }) => c.offers.length === 1 && x.clubs[c.offers[0].b].div > x.div)!;
     const same = lst.find(({ g: x, c }) => c.offers.length === 1 && x.clubs[c.offers[0].b].div === x.div)!;
     for (const [z, d] of [[up, -15], [same, 0]] as const) {
-      const p0 = z.g.sq.find(p => p.id === z.c.id)!, { x, label } = answer(z.g, z.c, 2);
+      const p0 = z.g.sq.find(p => p.id === z.c.id)!, { x, label } = answer(z.g, z.c, 'Refuser');
       expect(label).toBe('Refuser');
       expect(x.sq.find(p => p.id === z.c.id)!.mor).toBe(cl(p0.mor! + d));
     }
