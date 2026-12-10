@@ -1,6 +1,7 @@
 // Play-offs et barrages simulés d'un coup, et saison du monde jouée sans nous (pendant notre National 2).
 // Portage fidèle de sim.js (sOf, duel, playoffs) et season.js (worldFast), même ordre de tirages au hasard.
 // Et play-offs et barrages joués journée par journée pendant notre saison (poInit, poMatches, poInvolved, playPO).
+import { palmares } from './palmares.ts';
 import type { GameState } from '../types.ts';
 import { shuffle } from '../util/random.ts';
 import { clubName, log, str } from '../world/ourclub.ts';
@@ -69,6 +70,7 @@ export function worldFast(g: GameState): void {
   });
   g.poRes = [];
   playoffs(g);
+  palmares(g);
   worldMoves(g);
   aiRoll(g);
   aiWindow(g);

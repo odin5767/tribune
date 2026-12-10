@@ -715,11 +715,12 @@ await clearOv();
 await prep('window.__hi0=JSON.parse(JSON.stringify({motto:G.club.motto,troph:G.troph,rec:G.rec,legends:G.legends,alltime:G.alltime,hist:G.hist,sq:G.sq.map(p=>[p.tm,p.tg,p.y1])}))');
 const HI = 'const L=(id,n,pos,tm,tg,hon)=>({id,n,pos,y1:2026,y2:2031,tm,tg,hon});';
 for (const [nom, code] of [
-  ['club vierge', 'G.club.motto="";G.troph=[];G.rec={};G.legends=[];G.alltime={};G.hist=[];G.sq.forEach(p=>{p.tm=0;p.tg=0})'],
+  ['club vierge', 'G.club.motto="";G.troph=[];G.rec={};G.legends=[];G.alltime={};G.hist=[];G.wh=[];G.fin=[];G.sq.forEach(p=>{p.tm=0;p.tg=0})'],
   ['longue histoire', HI + 'G.club.motto="Toujours <debout>";G.troph=[{ic:"league",t:"Champion de France",y:"2030"}];G.rec={best:{txt:"1er en Ligue 2 (2029)"},win:{txt:"6-0 contre FC A"},att:{txt:"12 400 spectateurs"},tout:{txt:"Vente & co : 4 M€"}}'
     + ';G.legends=[L("l1","Jean Légende","A",140,62,1),L("l2","Paul Fidèle","D",210,3,0),L("l3","Marc Buteur","M",90,31,0)]'
     + ';G.alltime={"12":{n:"Ancien Douze",pos:"A",tm:50,tg:20,y1:2026,y2:2028},"7":{n:"Ancien Sept",pos:"M",tm:50,tg:20,y1:2026,y2:2029},b:{n:"Ancien B",pos:"D",tm:0,tg:0,y1:2027,y2:2027}}'
-    + ';G.sq.forEach((p,i)=>{p.tg=i<12?20-i:0;p.tm=50-i;p.y1=i%2?2026:undefined});G.hist=[{y:2026,d:"Ligue 3",r:3,b:"Jean Légende"},{y:2027,d:"Ligue 2",r:1},{y:2028,d:"Ligue 1",r:12,b:"Marc Buteur"}]']]) {
+    + ';G.sq.forEach((p,i)=>{p.tg=i<12?20-i:0;p.tm=50-i;p.y1=i%2?2026:undefined});G.hist=[{y:2026,d:"Ligue 3",r:3,b:"Jean Légende"},{y:2027,d:"Ligue 2",r:1},{y:2028,d:"Ligue 1",r:12,b:"Marc Buteur"},{y:2029,d:"National 2",r:3,b:""}]'
+    + ';const a=G.L[2].find(x=>x!=="ME"),b=G.L[1].find(x=>x!=="ME");G.clubs[a].n="Olympique <Titré>";const F=(y,d,att)=>({y,d,r:5,rev:4e6,exp:3.8e6,tin:0,tout:0,att,cash:1e6});G.fin=[F(2026,"Ligue 3",4200),F(2027,"Ligue 2",9100),F(2028,"Ligue 1",0)];G.wh=[{y:2026,ch:[{id:"ME",n:G.club.name},{id:b,n:"Ancien nom"},{id:a,n:"x"}],cdf:{id:"zz",n:"Club disparu"}},{y:2027,ch:[{id:b,n:"B"},{id:"ME",n:G.club.name},{id:a,n:"x"}]},{y:2028,ch:[{id:b,n:"B"},{id:a,n:"x"},{id:"ME",n:G.club.name}],cdf:{id:"ME",n:G.club.name}}]']]) {
   await prep(code); seen.add('forcé-histoire-' + nom); await check(`histoire forcée (${nom})`, 'histoire');
 }
 await clearOv(); await page.click('[data-tab="histoire"]');
@@ -907,7 +908,8 @@ try {
   const reset = () => page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.sheet(null); window.__legacy.negV(null); window.__legacy.clubSheet(null); window.__legacy.tab('bureau'); window.__render(); }, S0);
   const open = code => page.evaluate(code => { const G = window.__G(); window.__legacy.clubSheet(new Function('G', code)(G)); window.__render(); }, code);
   const sits = [['Ligue 3', "return G.L[0].find(c=>c!=='ME'&&c!==G.rival)"], ['Ligue 2', "return G.L[1].find(c=>c!=='ME')"], ['Ligue 1', "return G.L[2].find(c=>c!=='ME')"],
-    ['rival', "return G.rival"], ['prêt', "const c=G.L[G.div].find(x=>x!=='ME'&&x!==G.rival);G.clubs[c].sq[2].lo='ME';G.clubs[c].sq[4].lo=G.rival;return c"], ['disparu', "return 'zzz-club-absent'"]];
+    ['rival', "return G.rival"], ['titré', "const c=G.L[2].find(x=>x!=='ME');const n=G.clubs[c].n,X={id:c,n};G.wh=[2027,2028,2029,2030,2031,2032].map((y,i)=>({y,ch:[{id:'q',n:'Q'},i%2?X:{id:'r',n:'R'},X],cdf:i<2?X:{id:'ME',n:G.club.name}}));return c"],
+    ['prêt', "const c=G.L[G.div].find(x=>x!=='ME'&&x!==G.rival);G.clubs[c].sq[2].lo='ME';G.clubs[c].sq[4].lo=G.rival;return c"], ['disparu', "return 'zzz-club-absent'"]];
   let gone = false;   // club disparu : fiche fermée par l'affichage du jeu, avant toute comparaison (l'ancien clubHTML la fermerait aussi)
   for (const [k, code] of sits) { await reset(); await open(code); if (k === 'disparu') gone = await page.evaluate(() => !document.querySelector('#clubclose') && window.__legacy.clubSheetV() === null);
     seen.add('forcé-fiche-club-' + k); for (const t of ['bureau', 'clubs']) await check('fiche club forcée ' + k, t); }
@@ -1138,7 +1140,7 @@ try {
   if (await page.evaluate(() => !document.querySelector('.modal.live') && !!document.querySelector('main') && !window.__legacy.liveQ().length)) seen.add('clic-live-continuer'); else problems.push('Direct : « Continuer » ne ferme pas la fenêtre');
 } catch (e) { problems.push('Direct : ' + String(e.message || e).split('\n')[0]); }
 await browser.close();
-const need = ['forcé-primes de match versées', 'forcé-fiche-nôtre avec clauses', 'forcé-négo-club avec intéressement', 'forcé-négo-club, joueur clé, intéressement', 'forcé-négo-joueur, toutes les clauses',
+const need = ['forcé-fiche-club-titré', 'forcé-primes de match versées', 'forcé-fiche-nôtre avec clauses', 'forcé-négo-club avec intéressement', 'forcé-négo-club, joueur clé, intéressement', 'forcé-négo-joueur, toutes les clauses',
   'forcé-négo-prolongation, part variable', 'forcé-négo-joueur, clauses en Ligue 1', 'clic-négo-intéressement', 'clic-négo-clauses', 'forcé-consigne-derby', 'forcé-consigne-derby consigne', 'forcé-consigne-derby consigne contraire', 'forcé-consigne-derby consigne périmée', 'forcé-consigne-coupe quarts', 'forcé-consigne-match ordinaire', 'clic-consigne-prud', 'clic-consigne-pres', 'clic-consigne-rot', 'clic-consigne-aucune',
   'dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',

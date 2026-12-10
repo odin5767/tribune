@@ -1,6 +1,7 @@
 // Fin de saison de notre club : bilan, objectif, trophées, montée ou descente, intersaison de l'effectif, DNCG.
 // Portage fidèle de season.js (seasonEnd, ourRoll), même ordre de tirages au hasard et mêmes textes.
 import type { GameState, Player } from '../types.ts';
+import { palmares } from './palmares.ts';
 import { DIV, LVL } from '../data/football.ts';
 import { CH, EUP } from '../data/economy.ts';
 import { cl, pick, R, random, RI } from '../util/random.ts';
@@ -127,6 +128,7 @@ export function seasonEnd(g: GameState): void {
   }
   setRec(g, 'best', g.div * 100 + (19 - rank), `${rank}e de ${d.n} en ${g.year}-${g.year + 1}`);
   if (over) { g.over = over; g.modal = { k: 'over', lines }; return; }
+  palmares(g);
   worldMoves(g);
   if (up && rank !== 1) celebrate(g, `Montée en ${DIV[g.div + 1].n}`, 'up', 'La montée est validée. Le bus à impériale est réservé.');
   if (up) {

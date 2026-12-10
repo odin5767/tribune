@@ -218,6 +218,10 @@ Règle : tout portage garde le même ordre de tirages au hasard, et ses tests d'
   clause libératoire (`leverClauses`), intéressement à la revente (`k.rv` dû à l'ancien club ; `G.sellon` pour nos ventes).
   Choisis dans la négociation (`clauseContrat`, `fixeK`, `clauses` dans negotiation.ts). Le bot n'en signe pas.
 
+## Palmarès
+- `src/season/palmares.ts` : `G.wh` (champions des trois divisions et Coupe de France, saison par saison ; réglage `G.opt.hist`
+  posé par `completer()`), `titres`, `titresTxt` (fiche d'un club), `histoireVue` (onglet Histoire).
+
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2
 - Ligue 2 (18 clubs) : 2 montées directes, playoffs 3e-5e, le vainqueur affronte le 16e de L1

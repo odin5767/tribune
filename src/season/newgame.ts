@@ -203,6 +203,8 @@ export function completer(g: GameState): GameState {
   // les active pas : le banc des empreintes et les tests d'équivalence jouent la partie de l'original
   const o = (g.opt ??= { live: true });
   if (o.offres == null) o.offres = true;
+  // palmarès du football français (g.wh), tenu de la même façon
+  if (o.hist == null) o.hist = true;
   return g;
 }
 

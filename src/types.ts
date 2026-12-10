@@ -55,6 +55,9 @@ export interface Player {
   k?: Contrat;
 }
 
+/** Une saison du palmarès : champions de L3, L2, L1 (identifiant et nom à l'époque), vainqueur de la Coupe de France */
+export interface PalmSaison { y: number; ch: { id: string; n: string }[]; cdf?: { id: string; n: string } }
+
 /** Clauses d'un contrat (négociation avec le joueur ; intéressement : avec son ancien club) */
 export interface Contrat {
   /** Prime par match joué (€ brut, chargée comme le salaire) */
@@ -205,6 +208,8 @@ export interface GameState {
    * final jusqu'au début de la saison suivante (supprimé par startSeason) */
   gone?: Record<string, { n: string; s: number }>;
   hist: { s: number; y: number; d: string; r: number; b: string }[];
+  /** Palmarès du football français, saison par saison (réglage g.opt.hist ; facultatif) */
+  wh?: PalmSaison[];
   fin: { y: number; d: string; r: number; rev: number; exp: number; tin: number; tout: number; att: number; cash: number }[];
   titles: number;
   celeb?: { t: string; ic: string; txt: string; y: string }[];

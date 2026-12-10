@@ -162,4 +162,11 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - le banc (`--jobs` 4 ou plus) vérifie maintenant que le budget moyen des mondes reste dans les repères (L3 3-7, L2 15-30,
     L1 90-160 M€) et affiche la tendance de chaque division ; une dérive provoquée exprès (rang +0,01 par saison : L1 à
     164 M€) le fait échouer
-- [ ] Historique et statistiques sur 50 saisons, palmarès des clubs IA
+- [x] Historique et statistiques sur 50 saisons, palmarès des clubs IA
+  - `src/season/palmares.ts` : à chaque fin de saison (la nôtre, ou la saison du monde pendant notre National 2), champions de
+    L3, L2 et L1 et vainqueur de la Coupe de France (nous, le club qui nous a battus en finale, sinon un club de L1 ou L2 tiré
+    selon sa force avec un générateur propre à la saison : aucun tirage du jeu) dans `G.wh` (facultatif).
+  - onglet Histoire : le club en chiffres (saisons par division, meilleure place nationale, affluence moyenne, courbe du
+    parcours), palmarès saison par saison, clubs les plus titrés ; fiche d'un club : son palmarès.
+  - réglage `G.opt.hist` posé par `completer()` comme les offres : empreintes, banc et tests d'équivalence inchangés. Les
+    anciennes sauvegardes commencent leur palmarès à la saison en cours.
