@@ -33,4 +33,5 @@ export { tribunesVue, grpInit } from './events/supporters.ts';
 export { multiplexVue } from './season/multiplex.ts';
 export { stadeSVG } from './economy/stadeDessin.ts';
 export { affiche } from './season/affiche.ts';
+export { avantMatch, resumeHTML, meteo, cotes } from './season/avantMatch.ts';
 export { CARTE, projeter, publicVille, villeNommee, voisine } from './world/villes.ts';

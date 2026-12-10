@@ -1,6 +1,7 @@
 // Une journée de notre saison : notre match (moteur minute par minute), championnat, trêve, Coupe de France, Europe.
 // Portage fidèle de sim.js (injure, ourMatch, playLeague, intlBreak, playCup, playEu, nextEntry, cupMine, euMine,
 // nextOpp), même ordre de tirages au hasard. La boucle advance() viendra avec les dossiers du président.
+import { actionsCles } from './avantMatch.ts';
 import type { GameState, MatchEvent, Player } from '../types.ts';
 import { CONS, DIV, EUC, POS, TOWNS } from '../data/football.ts';
 import { CH, CUPP, CUPR, EUKO, EUP, INJ, REG } from '../data/economy.ts';
@@ -118,6 +119,8 @@ export function ourMatch(g: GameState, opp: string, oppS: number, home: boolean,
     motm: best ? `${best.p.n} (${String(best.n).replace('.', ',')})` : '',
     sc: Object.entries(scs).map(([n, c]) => (c > 1 ? `${n} (${c})` : n)).join(', '),
   };
+  // résumé en images (réglage) : les actions clés du match
+  if (g.opt?.res) g.last.ev = actionsCles(r.ev.map(e => ({ m: Math.min(e.m, 90), t: e.t as string, me: e.me ? 1 : 0, txt: e.txt })));
   g.lastXI = new Set(played.map(x => x.p.id));
   {
     const on = clubName(g, opp) || opp, tx = `${us}-${th} contre ${on} (${label}, ${g.year}-${g.year + 1})`;

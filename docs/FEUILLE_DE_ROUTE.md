@@ -205,3 +205,5 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   (derby, choc, maintien, coupe, leader), prochains rendez-vous (fin ou ouverture du mercato, derby, coupe, Europe, dernières journées)
 - [x] Match en direct : terrain entouré de tribunes aux couleurs des deux clubs (`colsOf`), ballon qui roule, « BUT ! » rayé
   et tribunes qui sautent ; correction : le panneau du but, caché, voilait la pelouse
+- [x] Avant-match et résumé du match en images (`src/season/avantMatch.ts`, Bureau) : onze probable, absents, météo, affluence
+  attendue, cotes ; actions clés du dernier match dessinées (réglage `G.opt.res`, actions gardées dans `G.last.ev`)

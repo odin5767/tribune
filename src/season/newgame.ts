@@ -225,6 +225,8 @@ export function completer(g: GameState): GameState {
   if (o.grp && !g.grp) g.grp = grpInit(g);
   // dernier jour du mercato, heure par heure (étape 7)
   if (o.dl == null) o.dl = true;
+  // résumé du dernier match en images (actions clés gardées dans g.last.ev)
+  if (o.res == null) o.res = true;
   return g;
 }
 

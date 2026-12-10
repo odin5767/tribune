@@ -36,6 +36,10 @@ export const formB = (g: GameState): number => {
  * (70 % si le stade ne respecte pas la licence).
  */
 export function attendance(g: GameState, oppId: string, kind: 'L' | 'C' | 'E'): number {
+  return attendanceAt(g, oppId, kind, R(.92, 1.08));
+}
+/** Affluence pour un aléa donné (1 : affluence attendue, sans tirage) */
+export function attendanceAt(g: GameState, oppId: string, kind: 'L' | 'C' | 'E', alea: number): number {
   const d = DIV[g.div], pf = cl(1.5 - .5 * g.price / d.ref, .15, 1.4);
   let dem = d.dem * (.55 + g.supp / 90) * (1 + formB(g) / 6) * (1 + .02 * covN(g) + .04 * lv(g, 'ecr'));
   const capE = licOK(g, g.div) ? g.cap : Math.round(g.cap * .7);
@@ -47,7 +51,7 @@ export function attendance(g: GameState, oppId: string, kind: 'L' | 'C' | 'E'): 
   if (kind === 'C') dem *= .8;
   if (kind === 'E') dem *= 1.4;
   const abo = g.abo ? g.abo.n : 0;
-  return Math.round(Math.min(capE, abo + Math.max(0, dem - abo) * pf * R(.92, 1.08)));
+  return Math.round(Math.min(capE, abo + Math.max(0, dem - abo) * pf * alea));
 }
 
 /** Recette d'un match à domicile : billets (hors abonnés en championnat), loges, buvettes ; moitié en coupe */

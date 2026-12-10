@@ -23,7 +23,7 @@
     return {
       G, ev, L: L ? { ...L } : null, stats: G.lastStats ? { ...G.lastStats } : null, e: e ? { ...e } : null, me: me ? { ...me } : null, rk, o: o ? { ...o } : null, title, al: ctx.alerts(), E_, str: o ? ctx.str() : 0,
       dossier: ev && E_ ? { from: E_.from, t: E_.t, x: E_.x(ev.c), ch: ev.out == null ? E_.ch(ev.c) : null } : null,
-      lastShown: !!(L && L.us != null && !ctx.liveQ.length), gros, cons, contre, AF: ctx.H.affiche(),
+      lastShown: !!(L && L.us != null && !ctx.liveQ.length), gros, cons, contre, AF: ctx.H.affiche(), avant: ctx.H.avant(), resume: ctx.H.resume(),
     };
   });
 </script>
@@ -42,6 +42,7 @@
       </div>
     {/if}
     {#if V.AF && V.AF.enjeu}<p class="enjeu">{V.AF.enjeu}</p>{/if}
+    {@html V.avant}
     {#if V.e && V.e.t === 'P'}<p>{@html ctx.entryLabel(V.e)}</p>{/if}
     {#if V.gros}
       <div class="cons"><p class="hint">Gros match ({V.gros}) · ta consigne à l’entraîneur :</p>
@@ -102,6 +103,7 @@
       {#if L.att}<span>Affluence : {L.att.toLocaleString('fr-FR')} / {G.cap.toLocaleString('fr-FR')}</span>{:else}<span>À l’extérieur</span>{/if}
       {#if L.inc}<span>Recettes : {ctx.money(L.inc)}</span><span>Dépenses : {ctx.money(L.out)}</span>{/if}
     </div>
+    {@html V.resume}
   {:else}
     <h2>Infos</h2>
   {/if}

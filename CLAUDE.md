@@ -245,6 +245,10 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
   trois appels (dossiers `dl`, 11 h 05, 17 h 40, 23 h 52) : joueur bradé par un club aux abois, offre folle pour l'un de nos cinq
   meilleurs, joueur mécontent qui force son départ.
 
+- `src/season/avantMatch.ts` : avant-match du Bureau (`avantMatch` : onze probable, absents, météo `meteo`, affluence attendue
+  `attendanceAt(g, opp, kind, 1)`, cotes `cotes`) et résumé du dernier match en images (`resumeHTML` ; réglage `G.opt.res` posé par
+  `completer()` : `ourMatch` garde les actions clés dans `G.last.ev`, `actionsCles`). Aucun tirage de la partie.
+
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2
 - Ligue 2 (18 clubs) : 2 montées directes, playoffs 3e-5e, le vainqueur affronte le 16e de L1
