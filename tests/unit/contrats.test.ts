@@ -105,7 +105,7 @@ describe('Contrats détaillés', () => {
     expect(a.cash - b.cash).toBeCloseTo(prim, -2);
   });
   it('clause de descente : salaire −30 % à la relégation ; prime de montée versée à la montée', { timeout: 60000 }, () => {
-    const d = fresh(7); d.opt!.offres = false;
+    const d = fresh(7); d.opt!.offres = false; d.opt!.ag = false;
     d.sq.forEach(p => { p.r = 35; p.k = { cd: 1 }; });
     const w0 = Object.fromEntries(d.sq.map(p => [p.id, p.w]));
     saison(d);
@@ -114,7 +114,7 @@ describe('Contrats détaillés', () => {
     kept.forEach(p => expect(p.w).toBeLessThanOrEqual(Math.round(w0[p.id] * .7 / 1e3) * 1e3 * 1.25 + 1e3));
     expect((d.modal!.lines as string[]).some(l => l.includes('Clauses de descente'))).toBe(true);
 
-    const u = fresh(7); u.opt!.offres = false;
+    const u = fresh(7); u.opt!.offres = false; u.opt!.ag = false;
     u.sq.forEach(p => { p.r = 90; p.k = { pu: 10000 }; });
     saison(u);
     expect((u.modal!.lines as string[]).some(l => l.includes('Primes de montée prévues aux contrats'))).toBe(true);

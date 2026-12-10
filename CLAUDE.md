@@ -230,6 +230,8 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
   offres) avant un gros match (`grosMatch`, une par étape : `G.pci`) et après trois défaites (`G.pcw`, au plus une toutes les
   8 étapes) : deux questions, chacune un dossier `conf` (`QUESTIONS` : obj, derby, crise, coach, merc, prix, vest). Promesses
   (`G.prom` : victoire, garder l'entraîneur, recruter) vérifiées par `promesses()` dans `advance`.
+- `src/events/assemblee.ts` : assemblée générale (réglage `G.opt.ag`) appelée par `seasonEnd` : vote sur la gestion (`G.agl` votes
+  perdus de suite, révocation au deuxième), dossier `ag` (dividende, recapitalisation : `G.agp` poids de l'actionnaire principal, projet).
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2

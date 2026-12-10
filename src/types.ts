@@ -235,6 +235,9 @@ export interface GameState {
   /** Conférences de presse (réglage g.opt.presse) : étape du calendrier de la dernière conférence d'avant-match, semaine de la
    * dernière conférence de crise, promesses faites devant la presse (facultatifs) */
   pci?: number;
+  /** Assemblée générale (réglage g.opt.ag) : votes perdus de suite, poids de l'actionnaire principal (recapitalisations) */
+  agl?: number;
+  agp?: number;
   pcw?: number;
   prom?: Promesse[];
   /** La partie utilise la base de vrais joueurs importée (CSV) */

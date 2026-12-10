@@ -12,7 +12,7 @@ import { worldFast } from '../../src/season/playoffs.ts';
 const copy = <T,>(g: T): T => JSON.parse(JSON.stringify(g));
 /** Une partie jouée par le bot pendant n saisons, avec ou sans le réglage */
 const joue = (n: number, hist: boolean, seed = 11): GameState => {
-  setRandom(srng(seed)); const s = botGame(); botStep(s); if (hist) completer(s.g!);
+  setRandom(srng(seed)); const s = botGame(); botStep(s); if (hist) { completer(s.g!); s.g!.opt!.ag = false; }   // l'assemblée générale (autre test) changerait la partie
   for (let i = 0; i < 20000 && s.g!.season <= n && !s.g!.over; i++) botStep(s);
   return s.g!;
 };

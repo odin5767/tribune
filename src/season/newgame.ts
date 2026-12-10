@@ -207,6 +207,8 @@ export function completer(g: GameState): GameState {
   if (o.hist == null) o.hist = true;
   // conférences de presse avant les gros matchs et après trois défaites (étape 6), même principe
   if (o.presse == null) o.presse = true;
+  // assemblée générale des actionnaires en fin de saison (étape 6)
+  if (o.ag == null) o.ag = true;
   return g;
 }
 

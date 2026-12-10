@@ -16,6 +16,7 @@ import { genCoach, fire } from '../world/coach.ts';
 import { injure, nextOpp } from '../season/matchday.ts';
 import { memTxt, nm, rel } from './npc.ts';
 import { confDossier } from './presse.ts';
+import { agDossier } from './assemblee.ts';
 
 /** Un choix : libellé, effets annoncés, conséquence (renvoie le texte du dénouement) */
 export interface Choice { l: string; h: string; f: (c?: Ctx) => string | void }
@@ -42,7 +43,7 @@ export function onNeg(f: StartNeg): void { startNeg = f; }
 
 /** Dossier devenu sans objet (le joueur est parti…) */
 /** Dossiers ajoutés après le portage (absents de l'original) : les tests d'équivalence (events, bridge) les mettent de côté */
-export const NOUVEAUX_DOSSIERS = ['offreIA', 'conf'];
+export const NOUVEAUX_DOSSIERS = ['offreIA', 'conf', 'ag'];
 export const gone: Choice[] = [{ l: 'Classer le dossier', h: '', f: () => 'Dossier sans objet.' }];
 
 const fixed = (s: string) => () => s;
@@ -445,6 +446,8 @@ export const E: Record<string, Dossier> = {
   },
   // une question de conférence de presse (src/events/presse.ts) : jamais tirée au hasard
   conf: confDossier,
+  // l'assemblée générale de fin de saison (src/events/assemblee.ts) : jamais tirée au hasard
+  ag: agDossier,
 };
 
 /**

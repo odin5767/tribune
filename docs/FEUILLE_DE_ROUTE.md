@@ -178,5 +178,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   défaites de suite, deux questions (objectif, derby, crise, entraîneur menacé, mercato, prix des places, vestiaire), trois
   tons de réponse, conférence que l'on peut écourter. Promesses (victoire, garder l'entraîneur, recruter) tenues ou trahies.
   Empreintes inchangées ; banc dans le bruit (budget moyen L1 130,4 → 132,8 M€, graine 100)
-- [ ] Assemblée générale des actionnaires en fin de saison (vote, dividende, recapitalisation)
+- [x] Assemblée générale des actionnaires en fin de saison (`src/events/assemblee.ts`, réglage `G.opt.ag`) : vote sur la gestion
+  (avertissement sous 50 %, révocation au deuxième vote perdu de suite), dividende si la caisse est pleine, recapitalisation
+  si elle est dans le rouge (l'actionnaire principal pèse ensuite sur les votes), sinon présentation du projet. Vote calé
+  pour qu'un président moyen passe : il faut une confiance des actionnaires effondrée deux ans de suite pour être renvoyé.
+  Banc (graine 100, 8 × 50) : budget moyen L1 132,8 → 121,9 M€ (95 à 145 selon le monde), L2 23,4 → 22,7 ; le bot du banc,
+  président faible, est renvoyé 0 à 3 fois par monde et chaque renvoi recommence un monde neuf
 - [ ] Groupes de supporters (ultras, familles, associations) : humeur, revendications, ambiance

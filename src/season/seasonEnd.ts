@@ -12,6 +12,7 @@ import { mkP } from '../world/players.ts';
 import { worldFast } from './playoffs.ts';
 import { ageP, aiRoll, worldMoves } from './offseason.ts';
 import { table } from './standings.ts';
+import { assemblee } from '../events/assemblee.ts';
 
 /**
  * Intersaison de notre effectif (lignes du bilan ajoutées à `lines`) : vieillissement, saison archivée,
@@ -90,6 +91,8 @@ export function seasonEnd(g: GameState): void {
   const met = obj === 0 ? !down : obj === 1 ? rank <= 8 : (g.div < 2 ? up : rank <= 3);
   if (met) { g.actio = cl(g.actio + 12 + obj * 6); g.supp = cl(g.supp + 5); lines.push('Objectif atteint. Les actionnaires lèvent leur coupe de crémant.'); }
   else { g.actio = cl(g.actio - 8 - obj * 8); lines.push('Objectif manqué. L’assemblée générale a été… tendue.'); }
+  // assemblée générale des actionnaires (réglage : rien sans lui) : vote, puis le dossier « ag »
+  const agOver = g.opt?.ag ? assemblee(g, met, lines) : null;
   if (rank === 1 && g.div < 2) celebrate(g, `Champion de ${d.n}`, 'league', 'Le titre est au bout. Le kop envahit la pelouse.');
   if (g.div === 2 && rank === 1) {
     g.titles++;
@@ -108,7 +111,7 @@ export function seasonEnd(g: GameState): void {
     g.fin.push({ y: g.year, d: d.n, r: rank, rev: g.sea.rev, exp: g.sea.exp, tin: g.sea.tin, tout: g.sea.tout,
       att: a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0, cash: g.cash });
   }
-  let over: string | null = null, toN2 = false;
+  let over: string | null = agOver, toN2 = false;
   if (down && g.div === 0) {
     // 30 % de chances d'être repêché : un autre club de Ligue 3 perd sa licence
     if (random() < .3) {
