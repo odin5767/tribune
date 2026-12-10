@@ -23,7 +23,7 @@
     return {
       G, ev, L: L ? { ...L } : null, stats: G.lastStats ? { ...G.lastStats } : null, e: e ? { ...e } : null, me: me ? { ...me } : null, rk, o: o ? { ...o } : null, title, al: ctx.alerts(), E_, str: o ? ctx.str() : 0,
       dossier: ev && E_ ? { from: E_.from, t: E_.t, x: E_.x(ev.c), ch: ev.out == null ? E_.ch(ev.c) : null } : null,
-      lastShown: !!(L && L.us != null && !ctx.liveQ.length), gros, cons, contre,
+      lastShown: !!(L && L.us != null && !ctx.liveQ.length), gros, cons, contre, AF: ctx.H.affiche(),
     };
   });
 </script>
@@ -34,12 +34,14 @@
     <h2 style="margin:2px 0 8px">{@html V.title}</h2>
     {#if V.o}
       {@const o = V.o}
-      <div class="vs">
-        <div>{@html o.home ? ctx.myCrest(56) : ctx.crestOf(o.id, 56)}<b>{o.home ? V.G.club.name : o.n}</b></div>
+      {@const rH = V.AF ? (o.home ? V.AF.me : V.AF.op) : null}{@const rA = V.AF ? (o.home ? V.AF.op : V.AF.me) : null}
+      <div class="vs affiche" style="--a:{V.G.club.c1};--b:{V.G.club.c2}">
+        <div>{@html o.home ? ctx.myCrest(56) : ctx.crestOf(o.id, 56)}<b>{o.home ? V.G.club.name : o.n}</b>{#if rH}<small class="rg">{rH.rk}e · {rH.pts} pts</small>{/if}</div>
         <span>{o.home ? 'Domicile' : 'Extérieur'}<br><b>{Math.round(o.home ? V.str : o.s)} – {Math.round(o.home ? o.s : V.str)}</b><br><span class="hint">niveaux</span></span>
-        <div>{@html o.home ? ctx.crestOf(o.id, 56) : ctx.myCrest(56)}<b>{o.home ? o.n : V.G.club.name}</b></div>
+        <div>{@html o.home ? ctx.crestOf(o.id, 56) : ctx.myCrest(56)}<b>{o.home ? o.n : V.G.club.name}</b>{#if rA}<small class="rg">{rA.rk}e · {rA.pts} pts</small>{/if}</div>
       </div>
     {/if}
+    {#if V.AF && V.AF.enjeu}<p class="enjeu">{V.AF.enjeu}</p>{/if}
     {#if V.e && V.e.t === 'P'}<p>{@html ctx.entryLabel(V.e)}</p>{/if}
     {#if V.gros}
       <div class="cons"><p class="hint">Gros match ({V.gros}) · ta consigne à l’entraîneur :</p>
@@ -51,6 +53,7 @@
       {#if V.e}<button id="go" disabled={!!(V.G.pending.length || V.G.modal)} onclick={() => ctx.go()}>Continuer</button>{/if}
       {#if V.G.pending.length}<span class="hint">Traite d’abord tes dossiers.</span>{/if}
     </div>
+    {#if V.AF && V.AF.suite.length}<ul class="suite">{#each V.AF.suite as t}<li>{t}</li>{/each}</ul>{/if}
   </div>
   <div class="panel">
     <div class="kpis">

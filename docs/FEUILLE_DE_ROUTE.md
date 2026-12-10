@@ -201,3 +201,5 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   départ au nom de la ville voisine. Aperçu du blason et du maillot en grand. Partie par défaut inchangée (empreintes)
 - [x] Stade dessiné (`src/economy/stadeDessin.ts`, onglet Stade) : vue du ciel qui grandit avec les travaux (profondeur des
   tribunes, toits, éclairage, écran géant, loges, boutique, tribune debout, pelouse chauffée)
+- [x] Bureau : affiche du prochain match (`src/season/affiche.ts`) aux couleurs du club, places et points des deux clubs, enjeu
+  (derby, choc, maintien, coupe, leader), prochains rendez-vous (fin ou ouverture du mercato, derby, coupe, Europe, dernières journées)
