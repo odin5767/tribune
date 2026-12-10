@@ -28,12 +28,7 @@ textarea{resize:vertical;font-size:13px;font-family:ui-monospace,monospace}
 .spark{width:100%;height:90px;display:block;background:var(--bg);border-radius:10px}
 .cmpt td,.cmpt th{text-align:right}.cb{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .spt th,.spt td{text-align:left;white-space:normal}.spt td:nth-child(3),.spt th:nth-child(3){text-align:right;white-space:nowrap}
-.stadium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto minmax(120px,auto) auto;gap:8px;margin-bottom:10px}
-.stand{background:#6b7280;color:#fff;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;font-size:13px}.stand.cov{background:#2b3138}.stand b{font-size:14px}
-.stN{grid-column:1/4;grid-row:1}.stS{grid-column:1/4;grid-row:3}.stO{grid-column:1;grid-row:2}.stE{grid-column:3;grid-row:2}
-.spitch{grid-column:2;grid-row:2;background:repeating-linear-gradient(90deg,#2f8a46 0 12.5%,#2a7d3f 12.5% 25%);border:3px solid #e8f3ea;border-radius:8px;display:grid;place-items:center;color:#fff;font:18px Anton,sans-serif;text-shadow:0 1px 3px #0008;text-align:center;padding:6px}
-.sb{display:flex;gap:6px;flex-wrap:wrap}.sb button{min-height:36px;padding:4px 8px;font-size:12px;background:#ffffff1a;color:#fff;border-color:#ffffff40}
-@media(max-width:600px){.stadium{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stN{grid-column:1/3}.stS{grid-column:1/3;grid-row:4}.stO{grid-column:1;grid-row:3}.stE{grid-column:2;grid-row:3}.spitch{grid-column:1/3;grid-row:2;min-height:90px}}
+.tribs{margin:4px 0 10px}.trib .hint{margin:2px 0 0}.sb{display:flex;gap:6px;flex-wrap:wrap}.sb button{min-height:36px;padding:4px 10px;font-size:12px}
 .pc .tag{align-self:flex-start}
 .dash{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-bottom:18px}@media(max-width:760px){.dash{grid-template-columns:minmax(0,1fr)}}
 .nextm{background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 14%,var(--card)),var(--card))}

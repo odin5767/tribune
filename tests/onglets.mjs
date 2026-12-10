@@ -107,7 +107,7 @@ const compare = tab => page.evaluate(tab => {
       /(^|\D)1 saison(?!s)/.test(txt) && 'une-saison', S_.c.maillot && 'maillot-signé'].filter(Boolean).map(x => 'sponsors:' + x) }; }
   if (tab === 'stade') { const txt = main.textContent, q = s => !!main.querySelector(s);
     return { diff, seen: [txt.includes('respecte le cahier') ? 'licence-ok' : 'licence-ko', G.proj.length && 'chantiers', G.proj.length >= 2 && 'complet', /(^|\D)1 journée(?!s)/.test(txt) && 'une-journée',
-      txt.includes('Travaux en cours') && 'travaux', txt.includes('Toit en cours') && 'toit', q('.stand.cov') && 'couverte', txt.includes('découverte') && 'découverte',
+      txt.includes('Travaux en cours') && 'travaux', txt.includes('Toit en cours') && 'toit', q('.trib.cov') && 'couverte', txt.includes('découverte') && 'découverte',
       txt.includes('Niveau maximum') && 'niveau-max', G.inf.own ? 'propriétaire' : 'loyer', !G.inf.own && (G.cash >= G.cap * 800 ? 'rachat-possible' : 'rachat-impossible')].filter(Boolean).map(x => 'stade:' + x) }; }
   if (tab === 'mercato') { const txt = main.textContent;
     return { diff, seen: [txt.includes('Mercato ouvert') ? 'ouvert' : 'fermé', txt.includes('Personne à ce poste') && 'marché-vide', txt.includes('Aucun joueur libre') ? 'aucun-libre' : 'libres',
@@ -235,7 +235,8 @@ for (let i = 0; i < 900; i++) {
   const hit = await page.evaluate(order => { for (const s of order) { const el = document.querySelector(s); if (el && !el.disabled) { el.click(); return s; } } return null; }, order);
   if (!hit) { stop = 'plus rien à cliquer : ' + await page.evaluate(() => [...document.querySelectorAll('.modal button, .ov button')].map(b => b.id || JSON.stringify(b.dataset)).join(' ') + (window.__G()?.over ? ' (partie finie : ' + window.__G().over + ', saison ' + window.__G().season + ')' : '')); break; }
   if (hit.startsWith('#lvskip')) await page.waitForTimeout(30);
-  if (await page.evaluate(() => window.__G()?.season > 1 && window.__G()?.week > 3)) { stop = 'saison suivante commencée'; break; }
+  // (un dernier match en direct encore affiché, le multiplex quand la saison s'achève au même clic, est d'abord vérifié)
+  if (await page.evaluate(() => window.__G()?.season > 1 && window.__G()?.week > 3 && !document.querySelector('.modal.live'))) { stop = 'saison suivante commencée'; break; }
 }
 // Situations rares, forcées : date de coupe, soirée européenne, fin de saison, au-delà du calendrier
 for (const t of ['C', 'E', 'P', 'END', 'après']) {
@@ -357,8 +358,8 @@ await prep('Object.assign(G,JSON.parse(JSON.stringify(window.__st0)));G.inf.st.O
 await clearOv(); await page.click('[data-tab="stade"]');
 // équipement : le dernier de la liste, et c'est bien son chantier qui démarre (nom de la carte) ; agrandir : la tribune Est
 const ITEMS = JSON.parse(readFileSync('data/stade.json', 'utf8')).ITEMS;
-for (const [nom, sel, ok] of [['équipement', '.cards .pc button', 'G.proj.some(p=>ITEMS[p.k]&&ITEMS[p.k].t===TITRE)'], ['agrandir', '.stand.stE .sb button:first-child', 'G.proj.some(p=>p.k==="ext"&&p.st==="E")'],
-  ['couvrir', '.stand.stO .sb button:nth-child(2)', 'G.proj.length>=2&&G.proj.some(p=>p.k==="cov"&&p.st==="O")'], ['racheter', 'main .row button', 'G.inf.own']]) {
+for (const [nom, sel, ok] of [['équipement', '.cards .pc button', 'G.proj.some(p=>ITEMS[p.k]&&ITEMS[p.k].t===TITRE)'], ['agrandir', '.trib.stE .sb button:first-child', 'G.proj.some(p=>p.k==="ext"&&p.st==="E")'],
+  ['couvrir', '.trib.stO .sb button:nth-child(2)', 'G.proj.length>=2&&G.proj.some(p=>p.k==="cov"&&p.st==="O")'], ['racheter', 'main .row button', 'G.inf.own']]) {
   const cash0 = await page.evaluate(() => window.__G().cash);
   if (nom === 'couvrir') await prep('G.proj=G.proj.slice(0,1)');
   const h = await page.evaluateHandle(sel => [...document.querySelectorAll(sel)].reverse().find(b => !b.disabled) || null, sel);

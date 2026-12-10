@@ -32,12 +32,12 @@
 </script>
 
 {#snippet stand(s: (typeof V)['N'])}
-  <div class="stand st{s.k} {s.cov ? 'cov' : ''}"><b>{s.n}</b><span>{fr(s.cap)} places · {s.cov ? 'couverte' : 'découverte'}</span>
+  <div class="row trib st{s.k}{s.cov ? ' cov' : ''}"><div><b>{s.n}</b><div class="hint">{fr(s.cap)} places · {s.cov ? 'couverte' : 'découverte'}</div></div>
     <div class="sb"><button class="ghost" disabled={s.be || s.full} onclick={() => ctx.agrandirTribune(s.k)}>{s.be ? 'Travaux en cours' : `+${fr(H.EXT)} places · ${money(H.EXT * H.SEAT)}`}</button>{#if !s.cov}<button class="ghost" disabled={s.bc || s.full} onclick={() => ctx.couvrirTribune(s.k)}>{s.bc ? 'Toit en cours' : 'Couvrir · ' + money(1.5e6)}</button>{/if}</div></div>
 {/snippet}
 
 <div class="panel"><h2>Le stade · {fr(V.cap)} places</h2>
-  {@html V.svg}<div class="stadium">{@render stand(V.N)}{@render stand(V.O)}<div class="spitch"><span>{V.name}</span></div>{@render stand(V.E)}{@render stand(V.S)}</div>
+  {@html V.svg}<div class="tribs">{@render stand(V.N)}{@render stand(V.S)}{@render stand(V.O)}{@render stand(V.E)}</div>
   <p class="hint">Agrandir coûte environ {fr(H.SEAT)} € par place (26 semaines de travaux). Une tribune couverte attire un peu plus de monde. Deux chantiers maximum en même temps, payés au lancement. Montants estimés.</p></div>
 <div class="panel" style="margin-top:18px"><h2>Licence club : {V.div}</h2>{#if V.ok}<p class="hi"><b>Ton stade respecte le cahier des charges.</b></p>{:else}<div class="warn">Cahier des charges non respecté : tes matchs à domicile sont délocalisés (30 % de places en moins, supporters mécontents).</div>{/if}
   {#each V.lic as L}<div class="row"><span><b>{L.n}</b> : {L.cap ? fr(L.cap) + ' places minimum' : 'pas de minimum de places'}{L.ecl ? ', éclairage qualité TV' : ''}{L.pel ? ', pelouse hybride' : ''}</span><span class="r {L.ok ? 'hi' : 'lo'}">{L.ok ? 'Conforme' : 'Non conforme'}</span></div>{/each}
