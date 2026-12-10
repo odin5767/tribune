@@ -196,3 +196,6 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [x] Dernier jour du mercato (`src/events/deadline.ts`, réglage `G.opt.dl`) : la veille de la fermeture, jusqu'à trois appels
   heure par heure (joueur bradé, offre folle pour l'un des nôtres, joueur qui force son départ). Empreintes inchangées ;
   banc (graine 100, 8 × 50) : budget moyen L1 127,6 → 124,2 M€, dans le bruit
+- [x] Choix de la ville (`data/villes.json`, `src/world/villes.ts`) : 43 vraies villes sur une carte de France à la création
+  (ou une ville inventée, sans effet). Public potentiel (population, ferveur : affluence et abonnements), région, rival de
+  départ au nom de la ville voisine. Aperçu du blason et du maillot en grand. Partie par défaut inchangée (empreintes)

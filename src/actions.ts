@@ -20,6 +20,7 @@ import { E, genEvents } from './events/dossiers.ts';
 import { startSeason, type Setup } from './season/newgame.ts';
 import { n2Season } from './season/seasonEnd.ts';
 import { advance } from './season/advance.ts';
+import { villeNommee, VILLES } from './world/villes.ts';
 import { grosMatch } from './season/consignes.ts';
 import type { Db } from './world/market.ts';
 
@@ -278,7 +279,14 @@ export function choisirDifficulte(s: Setup, i: number): void { s.diff = i; }
 /** Blason : forme (sh), motif (pat), symbole (sym), motif du maillot (jp) */
 export function blasonDepart(s: Setup, k: string, v: number): void { s.cr[k] = v; }
 export function nommerClub(s: Setup, t: string): void { s.name = t; }
-export function nommerVille(s: Setup, t: string): void { s.city = t; }
+/** Ville tapée : si c'est une vraie ville de la liste, elle est choisie, sinon ville inventée (sans effet) */
+export function nommerVille(s: Setup, t: string): void { s.city = t; const i = villeNommee(t); if (i >= 0) s.v = i; else delete s.v; }
+/** Vraie ville choisie sur la carte ; le nom du club suit s'il était « FC » + l'ancienne ville */
+export function choisirVille(s: Setup, i: number): void {
+  if (!VILLES[i]) return;
+  if (s.name.trim() === 'FC ' + s.city.trim() || !s.name.trim()) s.name = 'FC ' + VILLES[i].n;
+  s.city = VILLES[i].n; s.v = i;
+}
 /** Championnat de la base pour une division (0 = Ligue 3) : le club de départ choisi n'est plus valable */
 export function ligueDeLaBase(s: Setup, d: 0 | 1 | 2, ligue: string): void { s[`m${d}`] = ligue; s.rc = ''; }
 export function utiliserLaBase(s: Setup, oui: boolean): void { s.use = oui; }

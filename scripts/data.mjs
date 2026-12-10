@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 
 /** Fichiers de données, dans l'ordre où leurs constantes sont définies */
-export const DATA_FILES = ['divisions.json', 'competitions.json', 'noms.json', 'football.json', 'club.json', 'sponsors.json', 'stade.json'];
+export const DATA_FILES = ['divisions.json', 'competitions.json', 'noms.json', 'football.json', 'club.json', 'sponsors.json', 'stade.json', 'villes.json'];
 
 /** Lit un fichier de data/ */
 export const readData = f => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));

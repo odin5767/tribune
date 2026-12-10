@@ -40,6 +40,8 @@ export function attendance(g: GameState, oppId: string, kind: 'L' | 'C' | 'E'): 
   let dem = d.dem * (.55 + g.supp / 90) * (1 + formB(g) / 6) * (1 + .02 * covN(g) + .04 * lv(g, 'ecr'));
   const capE = licOK(g, g.div) ? g.cap : Math.round(g.cap * .7);
   if (oppId === g.rival) dem *= 1.3;
+  // public potentiel de la ville (vraie ville choisie à la création)
+  if (g.club.pub) dem *= g.club.pub;
   // groupes de supporters (src/events/supporters.ts) : les familles remplissent (ou boudent) le stade, la tribune debout attire
   if (g.opt?.grp && g.grp) dem *= 1 + (g.grp.f - 50) / 250 + (g.grp.deb ? .03 : 0);
   if (kind === 'C') dem *= .8;
@@ -60,7 +62,7 @@ export function gateOf(g: GameState, att: number, kind: 'L' | 'C' | 'E'): number
 /** Nombre d'abonnés vendus si l'abonnement coûte x fois le prix de 17 matchs (x = 0,5 / 0,7 / 0,9) */
 export const aboSales = (g: GameState, x: number): number => {
   const d = DIV[g.div];
-  return Math.round(Math.min(g.cap * .65, d.dem * (.2 + g.supp / 220) * (1.45 - x) * (1 + formB(g) / 8)));
+  return Math.round(Math.min(g.cap * .65, d.dem * (g.club.pub || 1) * (.2 + g.supp / 220) * (1.45 - x) * (1 + formB(g) / 8)));
 };
 
 // ---- Bilan d'une journée (1/34 de l'année) ----

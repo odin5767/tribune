@@ -120,7 +120,9 @@ ajoutée au portage et utilisée par l'interface passe par `bridge.js` ; `tests/
 Les tableaux de référence sont dans `data/*.json`, **source unique** partagée par le jeu et le TypeScript :
 `divisions.json` (DIV, LVL), `competitions.json` (coupes, Europe), `noms.json` (prénoms, noms, villes,
 clubs européens), `football.json` (postes, systèmes, styles, attributs, profils d'entraîneur),
-`club.json` (profils, couleurs, régions, médias, blessures, personnages des dossiers `NPCD`), `sponsors.json`, `stade.json`.
+`club.json` (profils, couleurs, régions, médias, blessures, personnages des dossiers `NPCD`), `sponsors.json`, `stade.json`,
+`villes.json` (vraies villes de la création : `src/world/villes.ts`, public potentiel `G.club.pub`, région, rival voisin ; une ville
+inventée ne change rien, `setup.v` absent).
 - Chaque clé de premier niveau devient une constante JavaScript placée en tête du jeu
   (`scripts/data.mjs`, utilisé par `build.mjs` et par le banc Node) ; les clés commençant par `_` sont des commentaires.
 - Pour changer un chiffre : modifier le JSON, puis `npm test` (les tests de `tests/unit/data.test.ts`

@@ -145,7 +145,8 @@ export interface MatchEvent {
  */
 export interface GameState {
   v: number;
-  club: { name: string; city: string; c1: string; c2: string; cr?: Record<string, number>; motto?: string };
+  /** pub : public potentiel de la ville (src/world/villes.ts ; absent pour une ville inventée), reg : sa région */
+  club: { name: string; city: string; c1: string; c2: string; cr?: Record<string, number>; motto?: string; pub?: number; reg?: string };
   season: number;
   year: number;
   div: DivIndex;

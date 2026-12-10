@@ -30,7 +30,13 @@
 
   /** Une action, puis on redessine */
   const go = (f: () => void) => () => { f(); ctx.refresh(); };
-  const A = ctx.A;
+  const A = ctx.A, H = ctx.H;
+
+  // Ville : vraie ville choisie (carte, ou nom tapé reconnu) ou ville inventée
+  const vSel = $derived(s.v != null ? H.VILLES[s.v] : null);
+  const vInfo = $derived(vSel ? { pub: H.publicVille(vSel), vois: H.voisine(s.v).n, pos: H.projeter(vSel.la, vSel.lo) } : null);
+  const pubLbl = (x: number) => x >= 1.2 ? 'très grand' : x >= 1.05 ? 'grand' : x >= .9 ? 'moyen' : 'petit';
+  const pts = H.VILLES.map((v: any) => H.projeter(v.la, v.lo));
 </script>
 
 <div class="top"><div class="wrap" style="padding-block:20px">{@html ctx.crestSVG({ ...s.cr, c1: colors[0], c2: colors[1], ini: ctx.initials(s.name || 'FC') }, 80)}<div><h1 style="font-size:clamp(36px,7vw,72px)">Tribune d’honneur</h1><div class="sub">Tu ne fais pas la compo. Tu signes les chèques, tu choisis le coach, tu passes devant la DNCG.</div></div></div></div>
@@ -43,13 +49,22 @@
   <div class="prof">{#each ctx.PROF as x, i}<button data-prof={i} class={s.p === i ? 'on' : ''} onclick={go(() => A.choisirProfil(i))}><b>{x.t}</b><span class="hint">{x.d}</span><span class="hint">Trésorerie {ctx.money(x.cash)} · Dette {ctx.money(x.debt)} · {x.cap.toLocaleString('fr-FR')} places</span></button>{/each}</div>
   <div class="two">
     <div><label class="lbl" for="nm">Nom du club</label><input type="text" id="nm" maxlength="28" value={s.name} oninput={e => { A.nommerClub(e.currentTarget.value); ctx.refresh(); }}></div>
-    <div><label class="lbl" for="ct">Ville</label><input type="text" id="ct" maxlength="28" value={s.city} oninput={e => A.nommerVille(e.currentTarget.value)}></div>
+    <div><label class="lbl" for="ct">Ville</label><input type="text" id="ct" maxlength="28" list="villes" value={s.city} oninput={e => { A.nommerVille(e.currentTarget.value); ctx.refresh(); }}><datalist id="villes">{#each H.VILLES as v}<option value={v.n}></option>{/each}</datalist></div>
+  </div>
+  <div class="ville">
+    <svg class="carte" viewBox="-3 -3 106 106" role="group" aria-label="Carte de France : choisis ta ville">
+      {#each H.CARTE as d}<path {d} class="pays" />{/each}
+      {#each H.VILLES as v, i}<circle cx={pts[i][0]} cy={pts[i][1]} r={s.v === i ? 2.2 : 1.3} class={s.v === i ? 'on' : ''} data-ville={i} role="button" tabindex="0" aria-label={v.n} onclick={go(() => A.choisirVille(i))} onkeydown={e => { if (e.key === 'Enter') go(() => A.choisirVille(i))(); }}><title>{v.n}</title></circle>{/each}
+      {#if vInfo}<text x={vInfo.pos[0] > 70 ? vInfo.pos[0] - 3 : vInfo.pos[0] + 3} y={vInfo.pos[1] + 1.2} text-anchor={vInfo.pos[0] > 70 ? 'end' : 'start'} class="vlbl">{vSel.n}</text>{/if}
+    </svg>
+    <div class="vinfo">{#if vSel && vInfo}<h3>{vSel.n}</h3><p class="hint">{vSel.r}</p><p>{(vSel.pop * 1000).toLocaleString('fr-FR')} habitants dans l’agglomération</p><p>Public potentiel : <b>{pubLbl(vInfo.pub)}</b> (affluence × {String(vInfo.pub).replace('.', ',')}){vSel.fv >= 1.1 ? ' · ferveur légendaire' : ''}</p><p>Rival de départ : le club de <b>{vInfo.vois}</b></p>{:else}<h3>{s.city || 'Ville inventée'}</h3><p class="hint">Ville inventée : public moyen, rival tiré au hasard. Clique une ville sur la carte (ou tape le nom d’une vraie ville) pour jouer chez toi.</p>{/if}</div>
   </div>
   {#each ctx.CRN as [lab, key, names]}
     <span class="lbl">{lab}</span><div class="chips">{#each names as n, i}<button data-cr="{key}|{i}" class={(s.cr[key] ?? 0) === i ? 'on' : ''} onclick={go(() => A.blasonDepart(key, i))}>{n}</button>{/each}</div>
   {/each}
   <span class="lbl">Couleurs</span>
   <div class="sw">{#each ctx.COLS as [a, b], i}<button data-col={i} class={s.c === i ? 'on' : ''} aria-label="Couleurs {i + 1}" onclick={go(() => A.couleursDepart(i))}><i style="background:{a}"></i><i style="background:{b}"></i></button>{/each}</div>
+  <div class="apercu" style="--a:{colors[0]};--b:{colors[1]}">{@html ctx.crestSVG({ ...s.cr, c1: colors[0], c2: colors[1], ini: ctx.initials(s.name || 'FC') }, 110)}{@html H.jerseySVG(colors[0], colors[1], s.cr.jp ?? 1, '', 110)}<div><h2>{s.name || 'FC'}</h2><p>{s.city || 'Ville inventée'}{vSel ? ' · ' + vSel.r : ''}</p><p class="hint">Ligue 3 · saison 2026-2027 · {ctx.PROF[s.p].t}</p></div></div>
   <span class="lbl">Difficulté</span>
   <div class="chips">{#each ['Facile', 'Normal', 'Difficile'] as l, i}<button data-diff={i} class={(s.diff ?? 1) === i ? 'on' : ''} onclick={go(() => A.choisirDifficulte(i))}>{l}</button>{/each}</div>
   <span class="lbl">Emplacement de sauvegarde</span>

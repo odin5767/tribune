@@ -10,6 +10,7 @@ import { money } from '../economy/finances.ts';
 import { spInit, spSeason } from '../economy/sponsors.ts';
 import { infInit } from '../economy/stadium.ts';
 import { npcInit } from '../events/npc.ts';
+import { publicVille, VILLES, voisine } from '../world/villes.ts';
 import { grpInit } from '../events/supporters.ts';
 import { genPlayer, genSquad, mkP, rl } from '../world/players.ts';
 import { chooseForm, clubStr } from '../world/lineup.ts';
@@ -25,6 +26,8 @@ export interface Setup {
   /** Profil de départ (PROF), couleurs (COLS) */
   p: number; c: number;
   name: string; city: string;
+  /** Vraie ville choisie (VILLES, src/world/villes.ts) ; absente ou null : ville inventée, sans effet */
+  v?: number | null;
   /** Blason */ cr: Record<string, number>;
   motto: string;
   /** Difficulté (1 = normale) */ diff?: number;
@@ -127,6 +130,13 @@ export function newGame(setup: Setup = DEFAULT_SETUP, db: Db | null = null): Gam
   buildWorld(g, db, rc);
   for (let i = 0; i < 4 + g.form * 2; i++) g.acad.push(genKid(g, RI(10, 16)));
   g.rival = pick(g.L[g.div].filter(x => x !== 'ME'));
+  // vraie ville : public potentiel, région, et le rival porte le nom de la ville voisine (aucun tirage)
+  const V = setup.v != null ? VILLES[setup.v] : undefined;
+  if (V) {
+    g.club.pub = publicVille(V); g.club.reg = V.r;
+    const r = g.clubs[g.rival!];
+    if (r && !useDb) r.n = r.n.split(' ')[0] + ' ' + voisine(setup.v!).n;
+  }
   log(g, `Tu prends les commandes de ${g.club.name}. Le parking présidentiel est à toi.`);
   startSeason(g, db);
   return g;
