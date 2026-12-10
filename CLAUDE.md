@@ -250,6 +250,9 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
   `completer()` : `ourMatch` garde les actions clés dans `G.last.ev`, `actionsCles`). Aucun tirage de la partie.
 - `src/season/une.ts` : une du journal local après notre dernier match (Bureau, `uneHTML`) : journal de la ville (`journal`),
   surtitre et titre selon le contexte (derby, coupe, Europe, play-offs, série, leader, score), chapeau, photo dessinée. Pur.
+- `src/season/trophees.ts` : trophées de fin de saison (réglage `G.opt.troph` posé par `completer()`), ajoutés au bilan par `seasonEnd` :
+  joueur et jeune de la saison du club (note moyenne), équipe type de la division (`equipeType` : 4-3-3, écart du joueur à son club
+  plus le classement final) et joueur de l'année. Aucun tirage. Classes CSS préfixées `tf-`.
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2

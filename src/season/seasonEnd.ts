@@ -12,6 +12,7 @@ import { mkP } from '../world/players.ts';
 import { worldFast } from './playoffs.ts';
 import { ageP, aiRoll, worldMoves } from './offseason.ts';
 import { table } from './standings.ts';
+import { trophees } from './trophees.ts';
 import { assemblee } from '../events/assemblee.ts';
 
 /**
@@ -85,8 +86,10 @@ export function seasonEnd(g: GameState): void {
   g.poRes.forEach(l => lines.push(l));
   const ts = [...g.sq].sort((a, b) => b.g! - a.g!)[0];
   if (ts && ts.g) lines.push(`Meilleur buteur : ${esc(ts.n)}, ${ts.g} but${ts.g > 1 ? 's' : ''}.`);
+  // trophées de la saison (réglage : rien sans lui)
+  if (g.opt?.troph) lines.push(...trophees(g));
   const mv = g.mv!;
-  const up = (mv.up[g.div] || []).includes('ME');
+  const up =(mv.up[g.div] || []).includes('ME');
   let down = (mv.down[g.div] || []).includes('ME');
   const met = obj === 0 ? !down : obj === 1 ? rank <= 8 : (g.div < 2 ? up : rank <= 3);
   if (met) { g.actio = cl(g.actio + 12 + obj * 6); g.supp = cl(g.supp + 5); lines.push('Objectif atteint. Les actionnaires lèvent leur coupe de crémant.'); }

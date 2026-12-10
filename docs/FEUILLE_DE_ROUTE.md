@@ -210,3 +210,6 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 - [x] Une du journal local après chaque match (`src/season/une.ts`, Bureau) : journal de la ville, titre selon le score et le
   contexte (derby, coupe, Europe, play-offs, série de victoires ou de défaites, leader), chapeau (lieu, affluence, place au
   classement), photo dessinée aux couleurs du club. Aucun tirage : empreintes inchangées
+- [x] Trophées de fin de saison (`src/season/trophees.ts`, bilan, réglage `G.opt.troph`) : joueur et jeune de la saison du club,
+  équipe type de la division (chaque joueur jugé par rapport à son club, puis selon le classement final : le champion y place
+  plusieurs joueurs), joueur de l'année. Aucun tirage : empreintes inchangées

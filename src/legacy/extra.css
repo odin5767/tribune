@@ -82,4 +82,9 @@ textarea{resize:vertical;font-size:13px;font-family:ui-monospace,monospace}
 .unek{display:inline-block;background:var(--c1);color:var(--c2);font:600 10px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.8px;padding:1px 6px;border-radius:3px}
 .une h3{font:800 24px/1.12 Georgia,serif;margin:4px 0 6px}.une.D h3{color:#5a1414}.une p{margin:0;font-size:13.5px;line-height:1.45;color:#3a362e}
 @media(max-width:600px){.uneb{grid-template-columns:1fr}.une h3{font-size:20px}}
+.tf-tro{display:block;width:100%;box-sizing:border-box;margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:#fbf7ea;border:1px solid #e8dcb5}.tf-trot{display:block;font:18px Anton,sans-serif;letter-spacing:.3px;margin-bottom:8px;color:#6b4e00}
+.tf-trcs{display:flex;gap:10px;flex-wrap:wrap}.tf-trc{flex:1 1 170px;display:flex;flex-direction:column;background:#fff;border-radius:8px;padding:8px 10px;border-left:4px solid #d4a017}.tf-trc i{font-style:normal;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#8a6d1a}.tf-trc b{font-size:16px}.tf-trc small{color:#666}
+.tf-et{display:flex;flex-direction:column;gap:6px;padding:10px 6px;border-radius:8px;background:repeating-linear-gradient(0deg,#2f8a46 0 22px,#2a7d3f 22px 44px)}.tf-etl{display:flex;justify-content:space-around;gap:4px}
+.tf-etj{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;flex:1;color:#fff;font-size:12px;line-height:1.2}.tf-etj b{background:#0008;border-radius:5px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tf-etj small{opacity:.85;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tf-etj.me b{background:var(--c1);color:var(--c2);box-shadow:0 0 0 2px #ffd400}
+.tf-trja{display:block;margin-top:8px}
 </style>

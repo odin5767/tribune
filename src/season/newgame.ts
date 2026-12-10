@@ -227,6 +227,8 @@ export function completer(g: GameState): GameState {
   if (o.dl == null) o.dl = true;
   // résumé du dernier match en images (actions clés gardées dans g.last.ev)
   if (o.res == null) o.res = true;
+  // trophées de fin de saison dans le bilan (joueur de la saison, équipe type de la division)
+  if (o.troph == null) o.troph = true;
   return g;
 }
 
