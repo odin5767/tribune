@@ -242,6 +242,8 @@ export interface GameState {
   /** Assemblée générale (réglage g.opt.ag) : votes perdus de suite, poids de l'actionnaire principal (recapitalisations) */
   agl?: number;
   grp?: Tribunes;
+  /** Dernier jour du mercato (réglage g.opt.dl) : étape où ses appels ont été posés */
+  dlc?: number;
   agp?: number;
   pcw?: number;
   prom?: Promesse[];

@@ -239,6 +239,9 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
 - `src/season/multiplex.ts` : multiplex de la dernière journée (`playLeague` range `mx` dans le match en direct : classement d'avant,
   résultats, minutes des buts tirées d'un générateur propre, aucun tirage de la partie) ; `multiplexVue(mx, minute)` sert à Live.svelte
   et à l'écran de référence.
+- `src/events/deadline.ts` : dernier jour du mercato (réglage `G.opt.dl`) : la veille de la fermeture (`dernierJour`, `G.dlc`), jusqu'à
+  trois appels (dossiers `dl`, 11 h 05, 17 h 40, 23 h 52) : joueur bradé par un club aux abois, offre folle pour l'un de nos cinq
+  meilleurs, joueur mécontent qui force son départ.
 
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2

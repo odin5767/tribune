@@ -193,4 +193,6 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
 ## Étape 7 — Moments forts
 - [x] Multiplex de la dernière journée (`src/season/multiplex.ts`) : pendant notre match en direct, les autres matchs de la
   division et le classement minute par minute (zones, flèches, place en direct). Aucun tirage : empreintes et banc inchangés
-- [ ] Dernier jour du mercato, heure par heure
+- [x] Dernier jour du mercato (`src/events/deadline.ts`, réglage `G.opt.dl`) : la veille de la fermeture, jusqu'à trois appels
+  heure par heure (joueur bradé, offre folle pour l'un des nôtres, joueur qui force son départ). Empreintes inchangées ;
+  banc (graine 100, 8 × 50) : budget moyen L1 127,6 → 124,2 M€, dans le bruit

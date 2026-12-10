@@ -213,6 +213,8 @@ export function completer(g: GameState): GameState {
   // groupes de supporters (étape 6) : humeurs de départ d'après l'humeur générale
   if (o.grp == null) o.grp = true;
   if (o.grp && !g.grp) g.grp = grpInit(g);
+  // dernier jour du mercato, heure par heure (étape 7)
+  if (o.dl == null) o.dl = true;
   return g;
 }
 
