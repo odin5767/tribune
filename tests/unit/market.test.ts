@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState, Player } from '../../src/types.ts';
 import { askFee, floorFee, interest, intLbl, loanedOut, loanOut, myRank, negClub, negPlayer, playTime, startNeg, type Neg } from '../../src/world/negotiation.ts';
@@ -8,13 +9,9 @@ import { scoutFind } from '../../src/world/scouting.ts';
 import { findP } from '../../src/world/transfers.ts';
 import { val } from '../../src/world/players.ts';
 import { LVL } from '../../src/data/football.ts';
-import { gameHarness } from './game.ts';
+import { run, snapshots } from './game.ts';
 
-// Crochets : la négociation en cours (variable globale neg) et la base de vrais joueurs (DB) de l'ancien code
-const HOOK = 'function __getNeg(){return neg}function __setNeg(n){neg=n}function __setDB(d){DB=d}';
-const NAMES = ['refreshMarket', 'dbToP', 'mapRole', 'interest', 'intLbl', 'playTime', 'myRank', 'floorFee', 'askFee', 'startNeg', 'negClub',
-  'negPlayer', 'loanOut', 'loanedOut', 'scoutFind', 'findP', '__getNeg', '__setNeg', '__setDB'];
-const { L, snapshots, same } = gameHarness(NAMES, HOOK);
+// Résultats comparés aux empreintes qu'avait l'original dans les mêmes situations (gold.ts)
 
 const BASE = [...snapshots(81, 900, 45, g => g.market && g.market.length && g.sq.length), ...snapshots(82, 900, 45, g => g.market && g.market.length && g.sq.length)];
 
@@ -63,25 +60,24 @@ describe('Mercato de notre club : identique à l’original', { timeout: 300_000
 
   it('nouvelles offres du marché, avec ou sans base de vrais joueurs', () => {
     SNAPS.forEach((g, i) => {
-      const [b, a] = same(g, 100 + i, () => { L.__setDB(DBS[i]); L.refreshMarket(); L.__setDB(null); }, G => refreshMarket(G, DBS[i]));
-      expect(b).toEqual(a);
+      const b = run(g, 100 + i, G => refreshMarket(G, DBS[i]));
+      gold(b);
     });
   });
 
   it('vrais joueurs de la base : conversion et postes', () => {
     const rows = DBS[0].pl.slice(0, 200);
-    const [b, a] = same(SNAPS[0], 150, () => [rows.map(L.dbToP), ['gk', 'CB', 'lwb', 'CAM', 'rf', 'AT', 'zz', '', null, 7].map(L.mapRole)],
+    const b = run(SNAPS[0], 150,
       () => [rows.map(dbToP), ['gk', 'CB', 'lwb', 'CAM', 'rf', 'AT', 'zz', '', null, 7].map(mapRole)], false);
-    expect(b).toEqual(a);
+    gold(b);
   });
 
   it('intérêt, temps de jeu, classement, prix plancher et prix demandé', () => {
     SNAPS.forEach((g, i) => {
       const t = targets(g);
-      const [b, a] = same(g, 200 + i,
-        G => [L.myRank(), t.map(([cid, id]) => { const p = cid === 'ME' ? G.sq.find((x: Player) => x.id === id) : L.findP(cid, id); return [L.interest(p, cid), L.floorFee(p, cid), L.askFee(p, cid), L.playTime(p)]; }), [0, 24, 25, 39, 40, 54, 55, 69, 70].map(L.intLbl)],
+      const b = run(g, 200 + i,
         G => [myRank(G), t.map(([cid, id]) => { const p = cid === 'ME' ? G.sq.find(x => x.id === id)! : findP(G, cid, id)!; return [interest(G, p, cid), floorFee(G, p, cid), askFee(G, p, cid), playTime(G, p)]; }), [0, 24, 25, 39, 40, 54, 55, 69, 70].map(intLbl)]);
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 
@@ -89,7 +85,7 @@ describe('Mercato de notre club : identique à l’original', { timeout: 300_000
     let signed = 0, done = 0;
     SNAPS.forEach((g, i) => targets(g).forEach(([cid, id], j) => {
       const fc = CLUB[(i + j) % 5], fp = PLAY[(i + 2 * j) % 4], disc = j % 5 === 0 ? .8 : undefined, inst = j % 3 !== 0, yrs = j % 4 === 1 ? 1 : 0;
-      const run = (begin: () => unknown, get: () => Neg, club: (f: number) => void, pl: (f: number) => void) => {
+      const suite = (begin: () => unknown, get: () => Neg, club: (f: number) => void, pl: (f: number) => void) => {
         begin();
         const tr: unknown[] = [];
         const n = get(); if (!n) return tr;
@@ -102,10 +98,9 @@ describe('Mercato de notre club : identique à l’original', { timeout: 300_000
         return tr;
       };
       let neg: Neg | undefined;
-      const [B, A] = same(g, 1000 + i * 40 + j,
-        () => { L.__setNeg(null); return run(() => L.startNeg(cid, id, disc), () => L.__getNeg(), L.negClub, L.negPlayer); },
-        G => run(() => { neg = startNeg(G, cid, id, disc); }, () => neg!, f => negClub(G, neg!, f), f => negPlayer(G, neg!, f)));
-      expect(B).toEqual(A);
+      const B = run(g, 1000 + i * 40 + j,
+        G => suite(() => { neg = startNeg(G, cid, id, disc); }, () => neg!, f => negClub(G, neg!, f), f => negPlayer(G, neg!, f)));
+      gold(B);
       const last = ((B as [unknown[], GameState])[0]).at(-1) as Neg | undefined;
       if (last?.msg === 'Signature !') signed++;
       if (last?.stage === 'done') done++;
@@ -118,10 +113,9 @@ describe('Mercato de notre club : identique à l’original', { timeout: 300_000
   it('rapports des recruteurs avec la base de vrais joueurs, prêts de nos joueurs', () => {
     SNAPS.forEach((g, i) => {
       const s = { id: 's', n: 'R', lv: 1 + i % 5, sal: 1, reg: ['af', 'sa', 'ee', 'be'][(i >> 1) % 4], wk: 0 };
-      const [b, a] = same(g, 300 + i,
-        G => { L.__setDB(DBS[i]); const r = [L.scoutFind(s), L.scoutFind(s)]; L.__setDB(null); L.loanOut(G.sq[G.sq.length - 1]); L.loanOut(G.sq[0]); return [r, L.loanedOut()]; },
+      const b = run(g, 300 + i,
         G => { const r = [scoutFind(G, s, DBS[i]), scoutFind(G, s, DBS[i])]; loanOut(G, G.sq[G.sq.length - 1]); loanOut(G, G.sq[0]); return [r, loanedOut(G)]; });
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 });

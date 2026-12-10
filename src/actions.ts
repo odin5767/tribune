@@ -1,6 +1,6 @@
 // Actions nommées : tout ce qu'un bouton de l'interface fait à la partie. L'interface (ui.js) n'écrit plus directement
 // dans l'état : elle appelle une action, puis enregistre et redessine (act). Portage fidèle des gestionnaires de clics
-// de ui.js (copie figée dans tests/ref/ui-handlers.js), même ordre de tirages au hasard.
+// de ui.js (vérifié par tests/unit/actions.test.ts), même ordre de tirages au hasard.
 // Ce qui ne touche que l'écran (onglet ouvert, fiche affichée, tri, négociation à l'écran…) reste dans ui.js.
 import type { GameState } from './types.ts';
 import { CONS, DIV, type ConsigneK } from './data/football.ts';

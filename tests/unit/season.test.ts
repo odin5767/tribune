@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import { DIV, LVL } from '../../src/data/football.ts';
 import type { Club, DivIndex, GameState, Player } from '../../src/types.ts';
 import { genClub, newName } from '../../src/world/clubs.ts';
 import { rec, table } from '../../src/season/standings.ts';
 import { ageP, aiFill, aiRoll, worldMoves } from '../../src/season/offseason.ts';
-import { gameHarness } from './game.ts';
+import { run, snapshots } from './game.ts';
 
-const { L, snapshots, same } = gameHarness(['ageP', 'aiFill', 'aiRoll', 'worldMoves', 'table', 'rec', 'genClub', 'newName']);
 
 // 2 mondes, photographiés en cours de saison (classements partiels, effectifs complets)
 const SNAPS = [...snapshots(21, 1000, 70, g => g.tab && g.L), ...snapshots(22, 1000, 70, g => g.tab && g.L)];
@@ -29,10 +29,9 @@ describe('Saison : identique à l’original, sur des parties réelles', { timeo
   it('vieillissement de tous les joueurs du monde (jeunes, confirmés, vétérans)', () => {
     SNAPS.slice(0, 6).forEach((g, i) => {
       const players = Object.values(g.clubs).flatMap(c => c.sq);
-      const [b, a] = same(g, 10 + i,
-        G => Object.values(G.clubs as Record<string, Club>).flatMap(c => c.sq).map((p, k) => [L.ageP(p, k % 2, 30 + k % 50, k % 4), p]),
+      const b = run(g, 10 + i,
         G => Object.values(G.clubs).flatMap(c => c.sq).map((p, k) => [ageP(p, k % 2, 30 + k % 50, k % 4), p]), false);
-      expect(b).toEqual(a);
+      gold(b);
       expect(new Set(players.map(p => p.age)).size).toBeGreaterThan(15);
     });
   });
@@ -40,10 +39,10 @@ describe('Saison : identique à l’original, sur des parties réelles', { timeo
   it('création de clubs (3 divisions, rang imposé ou au hasard, nom imposé ou tiré)', () => {
     SNAPS.forEach((g, i) => {
       const args: [DivIndex, string | null, number | null][] = [[0, null, null], [1, null, .3], [2, 'Racing Test', null], [0, null, .6]];
-      const [b, a] = same(g, 20 + i, () => args.map(x => L.genClub(...x)), G => args.map(x => genClub(G, ...x)));
-      expect(b).toEqual(a);
-      const [b2, a2] = same(g, 30 + i, () => [L.newName(), L.newName()], G => [newName(G), newName(G)]);
-      expect(b2).toEqual(a2);
+      const b = run(g, 20 + i, G => args.map(x => genClub(G, ...x)));
+      gold(b);
+      const b2 = run(g, 30 + i, G => [newName(G), newName(G)]);
+      gold(b2);
     });
   });
 
@@ -51,10 +50,9 @@ describe('Saison : identique à l’original, sur des parties réelles', { timeo
     SNAPS.forEach((g, i) => {
       const h: GameState = plain(g);
       Object.values(h.clubs).forEach((c, k) => { c.sq = c.sq.slice(0, 10 + k % 9); if (k % 3 === 0) delete c.bt; });
-      const [b, a] = same(h, 40 + i,
-        G => Object.values(G.clubs as Record<string, Club>).forEach(c => L.aiFill(c, 22)),
+      const b = run(h, 40 + i,
         G => Object.values(G.clubs).forEach(c => aiFill(c, 22)));
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 
@@ -64,26 +62,26 @@ describe('Saison : identique à l’original, sur des parties réelles', { timeo
       // des clubs fraîchement promus ou sans rang budgétaire, comme après une montée
       Object.values(h.clubs).forEach((c, k) => { if (k % 7 === 0) delete c.bt; if (k % 7 === 1) c.bdiv = Math.max(0, c.div - 1); });
       if (i % 4 === 3) delete h.tab;
-      const [b, a] = same(h, 50 + i, () => L.aiRoll(), G => aiRoll(G));
-      expect(b).toEqual(a);
+      const b = run(h, 50 + i, G => aiRoll(G));
+      gold(b);
     });
   });
 
   it('montées, descentes et nouveaux clubs de Ligue 3 (notre club compris)', () => {
     SNAPS.forEach((g, i) => {
-      const [b, a] = same(withMoves(g), 60 + i, () => L.worldMoves(), G => worldMoves(G));
-      expect(b).toEqual(a);
+      const b = run(withMoves(g), 60 + i, G => worldMoves(G));
+      gold(b);
     });
   });
 
   it('classements', () => {
     SNAPS.forEach((g, i) => {
-      const [b, a] = same(g, 1, () => [0, 1, 2].map(L.table), G => [0, 1, 2].map(d => table(G, d)), false);
-      expect(b).toEqual(a);
+      const b = run(g, 1, G => [0, 1, 2].map(d => table(G, d)), false);
+      gold(b);
       const ids = g.L[i % 3];
-      const [b2, a2] = same(g, 1, G => { [[0, 1, 2, 2], [2, 3, 0, 1], [4, 5, 1, 1]].forEach(([x, y, u, v]) => L.rec(G.tab[i % 3], ids[x], ids[y], u, v)); },
+      const b2 = run(g, 1,
         G => { [[0, 1, 2, 2], [2, 3, 0, 1], [4, 5, 1, 1]].forEach(([x, y, u, v]) => rec(G.tab![i % 3], ids[x], ids[y], u, v)); });
-      expect(b2).toEqual(a2);
+      gold(b2);
     });
   });
 });

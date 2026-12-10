@@ -1,0 +1,253 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 1`] = `"38373fdf4460374d"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 2`] = `"d2a1d125935a1f7d"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 3`] = `"af8f9b08906d826f"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 4`] = `"51580f7313855be9"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 5`] = `"49b37682dc7d7d1a"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 6`] = `"9f81eb628b593310"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 7`] = `"938cc98cb4506cd4"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 8`] = `"c37c895d7e62e009"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 9`] = `"b450d6694328d22d"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 10`] = `"afdbc926a7895186"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 11`] = `"36b389d5aba51b11"`;
+
+exports[`Fin de saison : identique à l’original > ourRoll : effectif, prêts, académie, dette 12`] = `"f6ade5f6de435c0c"`;
+
+exports[`Fin de saison : identique à l’original > repêchage : tirages juste autour de 30 % (le premier tirage de seasonEnd) 1`] = `"fa207a7401dff99a"`;
+
+exports[`Fin de saison : identique à l’original > repêchage : tirages juste autour de 30 % (le premier tirage de seasonEnd) 2`] = `"f3e659dd78bb6f3f"`;
+
+exports[`Fin de saison : identique à l’original > repêchage : tirages juste autour de 30 % (le premier tirage de seasonEnd) 3`] = `"bb79ebcbf2412612"`;
+
+exports[`Fin de saison : identique à l’original > repêchage : tirages juste autour de 30 % (le premier tirage de seasonEnd) 4`] = `"a6204584e370a130"`;
+
+exports[`Fin de saison : identique à l’original > repêchage : tirages juste autour de 30 % (le premier tirage de seasonEnd) 5`] = `"ff1c189f667da085"`;
+
+exports[`Fin de saison : identique à l’original > repêchage : tirages juste autour de 30 % (le premier tirage de seasonEnd) 6`] = `"6359362aa0d54ac9"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 1`] = `"1f3068e7c029e570"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 2`] = `"b8333870b9bda58b"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 3`] = `"306ae9f2f90439fb"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 4`] = `"9cbe1130ff78daf1"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 5`] = `"da6f63cbbc510ae0"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 6`] = `"e1f1dc41aab23ae5"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 7`] = `"1939ddcc7448c92a"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 8`] = `"29ea6724ed190bb5"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 9`] = `"f40def071e09891f"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 10`] = `"fc8d1a6ba78d8c62"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 11`] = `"f7227400344c8039"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 12`] = `"958c215cffe3264d"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 13`] = `"cb368e809823adc5"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 14`] = `"b4117c5068513a9a"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 15`] = `"53cb57b283ccec59"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 16`] = `"89aa09880c890f90"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 17`] = `"974a8c7948fa0a9e"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 18`] = `"2435cad35cd31b26"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 19`] = `"1ee49480cae0cf8a"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 20`] = `"b9ac06cef1cdf815"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 21`] = `"c788143f9fd1c8ab"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 22`] = `"79b49143c98ff5e4"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 23`] = `"61dfe61c254c445b"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 24`] = `"f1c94e3c17910666"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 25`] = `"6921fb974ec05c6a"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 26`] = `"df9475fead16457a"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 27`] = `"2e7ba4ed5d64d4f6"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 28`] = `"4b453b3cf85c5e5a"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 29`] = `"293f3b3df77f30c0"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 30`] = `"2dc239def1840d3a"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 31`] = `"0332ff7cf2374f25"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 32`] = `"c07ff82e95153bfd"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 33`] = `"38acabfdc7129a03"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 34`] = `"595717bb672ef4aa"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 35`] = `"e8bfb4828c203182"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 36`] = `"d7a4d5b9a36ea614"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 37`] = `"c6b0d2477d860970"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 38`] = `"6890af3f57cae781"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 39`] = `"e220e4734017eee5"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 40`] = `"a46fd57f4eed7a89"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 41`] = `"3a15887a22b337f5"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 42`] = `"eea8ff068d5e1f47"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 43`] = `"77211b796cab38f9"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 44`] = `"4504cdf3c50af066"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 45`] = `"6c3dafdb9565e775"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 46`] = `"18e9bbd8441e4d85"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 47`] = `"c436d5b5016d6aa5"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 48`] = `"c70e612653fda7cb"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 49`] = `"7c20df6fd689226c"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 50`] = `"b95024f28b7ea298"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 51`] = `"18a9e969e0ecc4e3"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 52`] = `"9610be6602532499"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 53`] = `"90b015d088e0d345"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 54`] = `"7f949fa4b350bbac"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 55`] = `"84483603aec73efb"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 56`] = `"8d9968b09936add3"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 57`] = `"862fd15c4400c0a9"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 58`] = `"833ba7bbbe48a3d3"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 59`] = `"a6aba217e9bc47ae"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 60`] = `"b5672a97556e3205"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 61`] = `"45f142697381f5fd"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 62`] = `"a6c7bd9c01105fb3"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 63`] = `"4cdaaf03bd08d360"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 64`] = `"177b8ccfcdd59dc1"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 65`] = `"6520e790b6e61492"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 66`] = `"ae67a040f1837338"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 67`] = `"6edeefd5ecb76ce3"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 68`] = `"1c450b2c79a66f3a"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 69`] = `"a305ad2deef57a5d"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 70`] = `"7335f6a4587de7b9"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 71`] = `"1dbc95f88a38d048"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 72`] = `"49ffef5f23aabf08"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 73`] = `"5996ecb81d2eb12c"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 74`] = `"de47e69e9c8a8619"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 75`] = `"2ff0a9198e6c679f"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 76`] = `"5634c4b2241c6d9b"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 77`] = `"405213c694f6420e"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 78`] = `"0e96876e190ab071"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 79`] = `"4dd1bf903f5f15af"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 80`] = `"d544a3fcd3f90f5b"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 81`] = `"2d7eb65b4f867e53"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 82`] = `"a5e2f40deb7ce79f"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 83`] = `"b3c59ee0261cbf3e"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 84`] = `"2063fad47673a31f"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 85`] = `"9eb1dea132c7dedf"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 86`] = `"60015f3efc3d3991"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 87`] = `"1d2e10bea6c91ced"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 88`] = `"b09b1a00a5f0bd0c"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 89`] = `"6600afd7c64afd9d"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 90`] = `"d28265f475ad5f9c"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 91`] = `"02bf4a85e0746af2"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 92`] = `"b3b62b91152fe795"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 93`] = `"61aaff644a2a58ea"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 94`] = `"47f5295d84b70a6f"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 95`] = `"d0109ced017178cd"`;
+
+exports[`Fin de saison : identique à l’original > seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi 96`] = `"87adb249942255e9"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 1`] = `"02c38bde50f38e59"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 2`] = `"e8c77448c616b98f"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 3`] = `"8d57dad2b0453dd5"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 4`] = `"c1742508ae80a301"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 5`] = `"9b54c0724c8d423d"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 6`] = `"1be5df620ecc5b40"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 7`] = `"de734ac3f2766957"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 8`] = `"ac3bde87f705446a"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 9`] = `"50a2f9edb9afc02a"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 10`] = `"312935ff6293976e"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 11`] = `"b7382397e67b03b0"`;
+
+exports[`Fin de saison : identique à l’original > vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées 12`] = `"0d893d233b566508"`;

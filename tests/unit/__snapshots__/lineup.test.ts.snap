@@ -1,0 +1,605 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 1`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 2`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 3`] = `"582f3a3860b500aa"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 4`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 5`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 6`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 7`] = `"4f54d9f6c2b7a1de"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 8`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 9`] = `"8eedf2155185158f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 10`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 11`] = `"fe3385d98ef08133"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 12`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 13`] = `"148b196fc1904b08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 14`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 15`] = `"b2bc1a3022bd7e64"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 16`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 17`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 18`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 19`] = `"a1a92774efd90bed"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 20`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 21`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 22`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 23`] = `"1103f9324f13a080"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 24`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 25`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 26`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 27`] = `"645be420865fab49"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 28`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 29`] = `"50988b10de2d6e33"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 30`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 31`] = `"4f54d9f6c2b7a1de"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 32`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 33`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 34`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 35`] = `"ea538ad9c27d2dad"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 36`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 37`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 38`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 39`] = `"99d459e336993e88"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 40`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 41`] = `"fe84e8dd1018a5ae"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 42`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 43`] = `"c80bc02f0f0d08e9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 44`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 45`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 46`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 47`] = `"fab893b5a3a32252"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 48`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 49`] = `"cab43c815e16ef8c"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 50`] = `"84296f169ae19b89"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 51`] = `"582f3a3860b500aa"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 52`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 53`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 54`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 55`] = `"bca59bceb1cabe5b"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 56`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 57`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 58`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 59`] = `"d3ea2cef3dcf2210"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 60`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 61`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 62`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 63`] = `"b2bc1a3022bd7e64"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 64`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 65`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 66`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 67`] = `"c80bc02f0f0d08e9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 68`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 69`] = `"73314615f424470a"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 70`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 71`] = `"bc70ffaa6e9ae27e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 72`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 73`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 74`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 75`] = `"582f3a3860b500aa"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 76`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 77`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 78`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 79`] = `"2092e8a3e7d62fa5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 80`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 81`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 82`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 83`] = `"816206e8aaeb51e1"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 84`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 85`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 86`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 87`] = `"b2bc1a3022bd7e64"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 88`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 89`] = `"809661c2b087bd1d"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 90`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 91`] = `"c80bc02f0f0d08e9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 92`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 93`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 94`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 95`] = `"e8e562c7b5cd9442"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 96`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 97`] = `"148b196fc1904b08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 98`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 99`] = `"b05b51c1a2090906"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 100`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 101`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 102`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 103`] = `"4f54d9f6c2b7a1de"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 104`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 105`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 106`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 107`] = `"d6631fa2523e09f4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 108`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 109`] = `"e5cbc0204147077c"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 110`] = `"84296f169ae19b89"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 111`] = `"4fe383481b2e1ec6"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 112`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 113`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 114`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 115`] = `"c80bc02f0f0d08e9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 116`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 117`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 118`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 119`] = `"8923397bd5dfd30e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 120`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 121`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 122`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 123`] = `"582f3a3860b500aa"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 124`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 125`] = `"fe84e8dd1018a5ae"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 126`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 127`] = `"4f54d9f6c2b7a1de"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 128`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 129`] = `"8eedf2155185158f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 130`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 131`] = `"c427f6562687c1d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 132`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 133`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 134`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 135`] = `"b2bc1a3022bd7e64"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 136`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 137`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 138`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 139`] = `"4034b9729d938d4b"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 140`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 141`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 142`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 143`] = `"ba11d98e5613add5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 144`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 145`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 146`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 147`] = `"582f3a3860b500aa"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 148`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 149`] = `"50988b10de2d6e33"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 150`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 151`] = `"4f54d9f6c2b7a1de"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 152`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 153`] = `"ad83874063818157"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 154`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 155`] = `"d928d8db51397e95"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 156`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 157`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 158`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 159`] = `"99d459e336993e88"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 160`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 161`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 162`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 163`] = `"c80bc02f0f0d08e9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 164`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 165`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 166`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 167`] = `"fc55319ce2e3b0b6"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 168`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 169`] = `"cab43c815e16ef8c"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 170`] = `"84296f169ae19b89"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 171`] = `"582f3a3860b500aa"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 172`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 173`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 174`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 175`] = `"4f54d9f6c2b7a1de"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 176`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 177`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 178`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 179`] = `"d3ea2cef3dcf2210"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 180`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 181`] = `"148b196fc1904b08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 182`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 183`] = `"b2bc1a3022bd7e64"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 184`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 185`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 186`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 187`] = `"c80bc02f0f0d08e9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 188`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 189`] = `"94e59dce8a5d2d6c"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 190`] = `"1b90115ea0ee5363"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 191`] = `"0392bdf56a357ab9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 192`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 193`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 194`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 195`] = `"645be420865fab49"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 196`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 197`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 198`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 199`] = `"2092e8a3e7d62fa5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 200`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 201`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 202`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 203`] = `"771597a2e9be3a35"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 204`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 205`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 206`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 207`] = `"b2bc1a3022bd7e64"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 208`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 209`] = `"405d4782dd38633b"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 210`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 211`] = `"c80bc02f0f0d08e9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 212`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 213`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 214`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 215`] = `"2f6399f7f9721283"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 216`] = `"8114bb6539817b8e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 217`] = `"2b1cf975f83dae54"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 218`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 219`] = `"b05b51c1a2090906"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 220`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 221`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 222`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 223`] = `"bca59bceb1cabe5b"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 224`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 225`] = `"5b3f38a2296364d5"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 226`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 227`] = `"8f75b2fedbd5768e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 228`] = `"cae1fd4b20339a9e"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 229`] = `"e5cbc0204147077c"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 230`] = `"84296f169ae19b89"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 231`] = `"b2bc1a3022bd7e64"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 232`] = `"bbac75fa9585af08"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 233`] = `"86e3f66a65cc2a3f"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 234`] = `"aa7f3a4ee23c46f8"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 235`] = `"c80bc02f0f0d08e9"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 236`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 237`] = `"ad83874063818157"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 238`] = `"1d8fc6ceb1f94c63"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 239`] = `"978fb28532e915ee"`;
+
+exports[`Composition : identique à l’original > bestXI avec beaucoup d’égalités, peu de joueurs, ou des notes invalides (NaN) 240`] = `"772cc79e3ed307e4"`;
+
+exports[`Composition : identique à l’original > bestXI de notre club (forme, moral, joueur imposé) 1`] = `"261285ff1b1f7c48"`;
+
+exports[`Composition : identique à l’original > bestXI, styleFit et avgE pour chaque club de la sauvegarde, dans les 8 systèmes 1`] = `"e23a7f064d79caa3"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 1`] = `"e01eee10dae12b7c"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 2`] = `"07866539be906e43"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 3`] = `"93be7bb2babc9667"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 4`] = `"7369d95e6f578205"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 5`] = `"05a200508cb50a89"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 6`] = `"5620a94d68ef1129"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 7`] = `"d1da17da49a41ba3"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 8`] = `"3319056def777838"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 9`] = `"079a81143601995f"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 10`] = `"d6dc070492bdfeed"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 11`] = `"3c0d3f55e0b8d93f"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 12`] = `"5517e2bac95dde14"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 13`] = `"7510ee14e3f620a4"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 14`] = `"4135ab71b5c4d71d"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 15`] = `"34f8cb177132ea98"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 16`] = `"7dc48c525a41c997"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 17`] = `"82c26dc6ccb6e197"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 18`] = `"2cffe84575b1955b"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 19`] = `"5cf1bfea54cc7e50"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 20`] = `"8defdd2cfbdcdc63"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 21`] = `"cb4a13c961844bce"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 22`] = `"3f9383b6c63de213"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 23`] = `"9fed81c1bb7c5065"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 24`] = `"068ea1cc2026390c"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 25`] = `"1c1a81c4d4a687e4"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 26`] = `"67073c447fa3bb8a"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 27`] = `"a6e746ccb7251d35"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 28`] = `"ebe7caf21ea06636"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 29`] = `"62892402f926e664"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 30`] = `"01bebf31fd9333bf"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 31`] = `"464a8332db3f56e4"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 32`] = `"fce9aa85add1d049"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 33`] = `"cbaa63caeb66d96f"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 34`] = `"a5940f9dde8a60c3"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 35`] = `"51b9799e22bd44c6"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 36`] = `"2b0f66df2a6bfd21"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 37`] = `"bad6a2c21e60910a"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 38`] = `"83134efdfce7005c"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 39`] = `"a2643071c7da0366"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 40`] = `"791c3f8745efbaca"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 41`] = `"76eb6faccb385464"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 42`] = `"01e615d7154c7a4a"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 43`] = `"29ef5144669139ef"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 44`] = `"d9e17c9fa5d1f6da"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 45`] = `"b8940a91995e42d8"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 46`] = `"26fb4f4db3e7d8e4"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 47`] = `"e96b3691c32458d7"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 48`] = `"a8a65ebdf898a361"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 49`] = `"b5e4c7ecea952ad7"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 50`] = `"16ae80fdfcc13a14"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 51`] = `"5ac543482c4c8c89"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 52`] = `"ca4b027c3351d416"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 53`] = `"afe618e581b518fc"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 54`] = `"5151fb1f71f0ae72"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 55`] = `"2b7dcfd5fdf9e8a5"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 56`] = `"8efb5a2ed1886e4c"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 57`] = `"90557d9fa2254aaf"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 58`] = `"4d0409b324be7c2c"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 59`] = `"2a3980d01c6f5213"`;
+
+exports[`Composition : identique à l’original > chooseForm, chooseSty et clubStr sur 60 effectifs générés 60`] = `"7d289b75d72833fb"`;

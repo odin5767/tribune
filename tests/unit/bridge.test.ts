@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { srng } from '../../src/util/random.ts';
 import { val } from '../../src/world/players.ts';
 import type { DbRow } from '../../src/world/market.ts';
-import { loadBuilt, loadGame } from '../../scripts/legacy-vm.ts';
+import { loadBuilt } from '../../scripts/legacy-vm.ts';
 
-// Le jeu assemblé pour le navigateur (portage TypeScript + src/legacy/bridge.js) contre l'original (src/legacy) :
-// mêmes appels, sous les anciens noms, avec la même graine → même résultat et même partie.
+// Le jeu assemblé pour le navigateur (portage TypeScript + src/legacy/bridge.js) : les appels de l'interface, sous les anciens
+// noms, avec la même graine, doivent donner le résultat et la partie qu'ils donnaient avec l'original (empreintes, gold.ts).
 const EV = 'globalThis.__ev=s=>{try{return JSON.parse(JSON.stringify(eval(s))??null)}catch(e){return "ERREUR "+e.message}};';
-const OLD = loadGame(['__ev'], EV), NEW = loadBuilt(['__ev'], EV);
-type Game = typeof OLD;
+const NEW = loadBuilt(['__ev'], EV);
 
 const strip = (g: any) => { const h = plain(g); if (h) delete h.saved; return h; };
 
-/** Des parties réelles de l'original, photographiées tous les `every` clics */
+/** Des parties réelles, photographiées tous les `every` clics */
 function photos(seed: number, n: number, every: number): any[] {
-  OLD.setRandom(srng(seed)); OLD.setG(null);
+  NEW.setRandom(srng(seed)); NEW.setG(null);
   const out: any[] = [];
   for (let i = 0; i < n; i++) {
-    if (OLD.L.botStep() === 'over') OLD.setG(null);
-    if (i % every === every - 1 && OLD.getG()) out.push(strip(OLD.getG()));
+    if (NEW.L.botStep() === 'over') NEW.setG(null);
+    if (i % every === every - 1 && NEW.getG()) out.push(strip(NEW.getG()));
   }
   return out;
 }
@@ -82,9 +82,9 @@ const CALLS = [
 ];
 
 function compare(g: any, seed: number, call: string): void {
-  const run = (x: Game) => { x.setG(plain(g)); x.setRandom(srng(seed)); const r = x.L.__ev(call); return [r, strip(x.getG())]; };
-  const a = run(OLD), b = run(NEW);
-  expect(b, call).toEqual(a);
+  NEW.setG(plain(g)); NEW.setRandom(srng(seed));
+  const r = NEW.L.__ev(call);
+  gold([r, strip(NEW.getG())], call);
 }
 
 describe('Jeu assemblé (portage + bridge.js) : identique à l’original', { timeout: 400_000 }, () => {
@@ -95,25 +95,26 @@ describe('Jeu assemblé (portage + bridge.js) : identique à l’original', { ti
   it('chaque appel de l’interface donne le même résultat et la même partie', () => {
     let k = 0;
     for (const call of CALLS) PHOTOS.forEach((g, i) => { if ((i + k++) % 3 === 0) compare(g, 500 + i, call); });
-    for (const x of [OLD, NEW]) x.L.__ev('(DB=null,setup.rc="",setup.name="FC Valcourt",setup.p=0,setup.c=0,0)');
+    NEW.L.__ev('(DB=null,setup.rc="",setup.name="FC Valcourt",setup.p=0,setup.c=0,0)');
   });
 
   it('parties complètes jouées par le bot (scripts/bot.js) : identiques clic par clic', () => {
     for (const seed of [11, 12]) {
-      OLD.setG(null); NEW.setG(null); OLD.setRandom(srng(seed)); NEW.setRandom(srng(seed));
+      const clics: string[] = [];
+      NEW.setG(null); NEW.setRandom(srng(seed));
       for (let i = 0; i < 1500; i++) {
-        const x = OLD.L.botStep(), y = NEW.L.botStep();
-        expect(y, `clic ${i}`).toBe(x);
-        if (x === 'over') { OLD.setG(null); NEW.setG(null); }
-        if (i % 50 === 49) expect(strip(NEW.getG()), `clic ${i}`).toEqual(strip(OLD.getG()));
+        const x = NEW.L.botStep(); clics.push(x);
+        if (x === 'over') NEW.setG(null);
+        gold(strip(NEW.getG()), `clic ${i}`);
       }
+      gold(clics);
     }
   });
 });
 
 describe('Classement entre deux saisons (règle)', { timeout: 300_000 }, () => {
   it('chaque club du classement a un nom, même s’il vient de quitter le monde (relégué en National 2)', () => {
-    for (const x of [OLD, NEW]) {
+    for (const x of [NEW]) {
       x.setRandom(srng(5)); x.setG(null);
       let between = 0, gone = 0;
       for (let i = 0; i < 4000; i++) {

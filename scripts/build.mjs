@@ -1,7 +1,8 @@
 // Assemble le jeu jouable en un seul fichier : dist/index.html. Ordre : données (data/*.json), portage TypeScript
 // (src/browser.ts, assemblé par bundle.mjs), interface Svelte (src/ui/, assemblée par svelte.mjs), jonction (src/legacy/bridge.js),
 // puis l'ancienne interface (visuals.js, ui.js).
-// L'ancienne logique (core.js, engine.js, sim.js, season.js, events.js) n'est plus dans le jeu : elle sert de référence aux tests.
+// L'ancienne logique (core.js, engine.js, sim.js, season.js, events.js) a été retirée : ses résultats restent, sous forme
+// d'empreintes, la référence des tests (tests/unit/gold.ts).
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -15,7 +16,7 @@ export const ORDER = ['bridge.js', 'visuals.js', 'ui.js'];
 /** Fichiers de l'application installable copiés tels quels de src/pwa dans dist (plus sw.js, marqué de la version) */
 export const PWA_FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 export async function build({ expose = false } = {}) {
-  // Les données d'abord : core.js et la suite utilisent DIV, FS, STYL…
+  // Les données d'abord : le portage et l'interface utilisent DIV, FS, STYL…
   const js = dataPrelude() + bundle() + await svelteBundle() + ORDER.map(f => read(f) + '\n').join('');
   const hook = expose ? 'window.__G=()=>G;window.__set=f=>{G=f(G)};window.__kv=k=>kvGet(k);window.__setup=()=>setup;window.__render=()=>render();window.__legacy={flt:k=>{flt=k},bureau:()=>bureau(),finances:()=>finances(),club:()=>club(),mercato:()=>mercato(),stade:()=>stade(),sponsors:()=>sponsors(),tactique:()=>tactique(),identite:()=>identite(),recherche:()=>recherche(),scout:()=>scout(),acad:()=>acad(),med:()=>med(),classement:()=>classement(),clubs:()=>clubs(),monde:()=>monde(),perso:()=>perso(),histoire:()=>histoire(),saves:()=>saves(),cadre:()=>cadreRef(),sheetV:()=>sheet,nego:()=>(!liveQ.length&&neg&&!G.modal)?negHTML():"",negV:x=>{neg=x},negG:()=>neg,clubSheet:x=>{clubSheet=x},clubSheetV:()=>clubSheet,modaleRef:()=>liveQ.length?"":modalHTML(),doA:(fn,...a)=>{A[fn](...a);act()},cmpFiche:()=>(!liveQ.length&&cmpOpen&&!G.modal)?cmpHTML():"",cmpOpenS:x=>{cmpOpen=x},cmpOpenV:()=>cmpOpen,clubFiche:()=>(!liveQ.length&&clubSheet&&!G.modal&&!sheet&&!neg)?clubHTML():"",fiche:()=>(!liveQ.length&&sheet&&!G.modal&&!neg)?sheetHTML():"",sheet:x=>{sheet=x},liveQ:()=>liveQ,liveRef:(m,skip)=>{const sv=live,L=liveQ[0];live={q:L,m,sp:1,skip:skip?1:0,g:L.evs.filter(e=>e.m<=m&&e.t=="goal").length};const d=document.createElement("div");d.innerHTML=liveHTML();document.body.prepend(d);try{liveDraw()}finally{d.remove();live=sv}return d.innerHTML},saveErr:t=>{saveErr=t},kv:(k,v)=>kvSet(k,v),slot:()=>SLOT,delAsk:n=>{delAsk=n},expTxt:t=>{expTxt=t},ltab:d=>{ltab=d},ltabV:()=>ltab,srch:o=>Object.assign(srch,o),cmp:a=>{cmp=a},cmpN:()=>cmp.length,mflt:k=>{mflt=k},tab:t=>{tab=t}};\n' : '';
   // version de test : les anciens écrans (tests/ref/ui-screens.js), référence de tests/onglets.mjs, après ui.js dont ils lisent l'état

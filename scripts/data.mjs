@@ -1,4 +1,4 @@
-// Données du jeu (data/*.json) pour l'ancien code : chaque clé devient une constante JavaScript.
+// Données du jeu (data/*.json) pour l'interface : chaque clé devient une constante JavaScript.
 // Ex. data/divisions.json { "DIV": [...], "LVL": [...] } → const DIV=[...];const LVL=[...];
 // Les clés qui commencent par « _ » (ex. _doc) sont des commentaires et sont ignorées.
 // Utilisé par scripts/build.mjs (jeu), scripts/legacy-vm.ts (banc Node et tests).
@@ -10,7 +10,7 @@ export const DATA_FILES = ['divisions.json', 'competitions.json', 'noms.json', '
 /** Lit un fichier de data/ */
 export const readData = f => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
 
-/** Code JavaScript qui définit toutes les constantes de données, à placer avant core.js */
+/** Code JavaScript qui définit toutes les constantes de données, à placer en tête du jeu */
 export function dataPrelude() {
   const seen = new Map();
   let js = '/* ---------- Données (générées depuis data/*.json) ---------- */\n';

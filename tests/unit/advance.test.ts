@@ -1,20 +1,18 @@
-import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState } from '../../src/types.ts';
 import { advance } from '../../src/season/advance.ts';
 import { botGame, botStep } from '../../src/season/bot.ts';
-import { gameHarness } from './game.ts';
+import { jouer, run } from './game.ts';
+import { photographier } from './espion.ts';
 
-// Crochet : photo de la partie avant chaque « Continuer » de l'ancien code
-const HOOK = 'var __adv=[];const __ad=advance;advance=function(){__adv.push(JSON.parse(JSON.stringify(G)));return __ad()};'
-  + 'function __takeAdv(){const e=__adv;__adv=[];return e}';
-const { game, L, same } = gameHarness(['advance', '__takeAdv'], HOOK);
+// Crochet : photo de la partie avant chaque « Continuer » (appelé par le bot). Résultats comparés aux empreintes de l'original (gold.ts)
+vi.mock('../../src/season/advance.ts', async orig => (await import('./espion.ts')).espionner(await orig(), ['advance']));
 
 function steps(seed: number, n: number): GameState[] {
-  game.setRandom(srng(seed)); game.setG(null);
-  for (let i = 0; i < n; i++) if (game.L.botStep() === 'over') game.setG(null);
-  return game.L.__takeAdv();
+  return photographier<GameState>(() => jouer(seed, n));
 }
 const ALL = [...steps(101, 800), ...steps(102, 800)].map(g => { delete g.saved; return g; });
 const BASE = ALL.filter((_, i) => i % 4 === 0);
@@ -37,25 +35,22 @@ function strong(g: GameState, i: number): GameState {
   return h;
 }
 
-/** Ancien code et portage joués côte à côte depuis l'état g (ou une nouvelle partie), comparés tous les `every` clics */
+/** Le bot joue depuis l'état g (ou une nouvelle partie) ; la partie est comparée à l'original tous les `every` clics, et la suite des clics à la fin */
 function lockstep(g: GameState | null, seed: number, n: number, every: number): { actions: Record<string, number>; seasons: Set<number> } {
-  game.setG(g ? plain(g) : null); game.setRandom(srng(seed));
   const s = botGame(); s.g = g ? plain(g) : null; setRandom(srng(seed));
-  const actions: Record<string, number> = {}, seasons = new Set<number>();
+  const actions: Record<string, number> = {}, seasons = new Set<number>(), clics: string[] = [];
   try {
     for (let i = 0; i < n; i++) {
-      const x = game.L.botStep(), y = botStep(s);
-      expect(y, `clic ${i}`).toBe(x);
-      actions[x] = (actions[x] || 0) + 1;
-      if (x === 'over') { game.setG(null); s.g = null; }
+      const x = botStep(s);
+      actions[x] = (actions[x] || 0) + 1; clics.push(x);
+      if (x === 'over') s.g = null;
       if (s.g) seasons.add(s.g.season);
       if (i % every === every - 1 || i === n - 1) {
-        const A = plain(game.getG()) as GameState | null, B = plain(s.g) as GameState | null;
-        if (A) delete A.saved;
-        expect(B, `clic ${i}`).toEqual(A);
+        gold(s.g, `clic ${i}`);
       }
     }
   } finally { setRandom(Math.random); }
+  gold(clics);
   return { actions, seasons };
 }
 
@@ -74,8 +69,8 @@ describe('Boucle « Continuer » et bot : identiques à l’original', { timeout
       else if (i % 5 === 0 && h.inf) {                    // salle de musculation construite, joueurs fatigués
         h.inf.lvl.mus = 1 + i % 3; h.sq.forEach((p, k) => { p.fit = 40 + k % 30; });
       }
-      const [b, a] = same(h, 100 + i, G => { L.advance(); delete G.saved; }, G => advance(G));
-      expect(b).toEqual(a);
+      const b = run(h, 100 + i, G => advance(G));
+      gold(b);
     });
     expect([...seen].sort()).toEqual(expect.arrayContaining(['C', 'I', 'L', 'P']));
   });

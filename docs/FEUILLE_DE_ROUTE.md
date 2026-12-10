@@ -22,7 +22,7 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   - [x] Calendrier de notre saison : `ourMatch`, championnat, trêve, coupes, Europe, barrages journée par journée (`playPO`),
     recruteurs, chantiers (`season/matchday.ts`)
   - [x] Boucle `advance` (`season/advance.ts`, sans sauvegarde ni affichage) et bot du banc (`season/bot.ts`) : le portage
-    joue seul des parties complètes, identiques à l'original (mêmes empreintes, `npm run fingerprint -- --ts`)
+    joue seul des parties complètes, identiques à l'original (mêmes empreintes, `npm run fingerprint`)
   - [x] Corrigé : les intérêts de la dette étaient appliqués deux fois dans `ourRoll` (+10,25 % par an au lieu de 5 %).
     Banc inchangé (moyennes dans le bruit) ; dette du club endetté après 15 saisons : 4,3-6,1 M€ avant, 2,0-2,7 M€ après
   - [x] `world/transfers.ts` : mercato des clubs IA (`aiWindow`), acheteurs, ventes de nos joueurs
@@ -48,8 +48,10 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     réparti (moteur de match et attributs `atv`, `rl`/`fit`, `aiFill`) : plus de gros morceau évident.
 - [x] Le jeu tourne sur le portage : `scripts/bundle.mjs` assemble le TypeScript (sans outil de plus) et
   `src/legacy/bridge.js` le relie à l'interface (ui.js inchangée). Empreintes, banc et parties complètes identiques à l'original
-- [ ] L'ancienne logique (`core.js`, `engine.js`, `sim.js`, `season.js`, `events.js`) n'est plus dans le jeu mais reste
-  la référence des tests d'équivalence : à retirer quand les tests du portage n'en auront plus besoin
+- [x] L'ancienne logique (`core.js`, `engine.js`, `sim.js`, `season.js`, `events.js`) et la copie des anciens gestionnaires
+  de clics (`tests/ref/ui-handlers.js`) sont retirées. Leurs résultats sur chaque situation des tests sont gardés en empreintes
+  (`tests/unit/gold.ts`, `__snapshots__/`, 16 600 environ) : les tests d'équivalence comparent le portage à ces empreintes.
+  Empreintes des parties (`npm run fingerprint`) inchangées
 - [x] Corrigé (original et portage) : entre deux saisons (bilan, National 2), l'écran Classement plantait, car le
   classement final contenait des clubs déjà retirés du monde. Leur nom et leur niveau restent dans `G.gone` jusqu'au
   début de la saison suivante (champ facultatif : les anciennes sauvegardes s'affichent avec « — »)

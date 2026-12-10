@@ -1,22 +1,21 @@
-import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState } from '../../src/types.ts';
 import { buildCal, buildWorld, completer, DEFAULT_SETUP, migrate, newGame, startSeason, type Setup } from '../../src/season/newgame.ts';
 import type { Db, DbRow } from '../../src/world/market.ts';
 import { val } from '../../src/world/players.ts';
 import { cSty } from '../../src/world/ourclub.ts';
-import { gameHarness } from './game.ts';
+import { jouer, run } from './game.ts';
+import { photographier } from './espion.ts';
 
-// Crochets : photo de la partie avant chaque début de saison ; paramétrage (setup) et base (DB) de l'ancien code
-const HOOK = 'var __ss=[];const __sS=startSeason;startSeason=function(){__ss.push(JSON.parse(JSON.stringify(G)));return __sS()};'
-  + 'function __takeSS(){const e=__ss;__ss=[];return e}function __setSetup(s){setup=s}function __setDB(d){DB=d}';
-const { game, L, same } = gameHarness(['newGame', 'buildWorld', 'buildCal', 'startSeason', 'migrate', '__takeSS', '__setSetup', '__setDB'], HOOK);
+// Crochet : photo de la partie avant chaque début de saison (appelé par le bot, pas par newGame). Résultats comparés aux
+// empreintes de l'original (gold.ts)
+vi.mock('../../src/season/newgame.ts', async orig => (await import('./espion.ts')).espionner(await orig(), ['startSeason']));
 
 function starts(seed: number, steps: number): GameState[] {
-  game.setRandom(srng(seed)); game.setG(null);
-  for (let i = 0; i < steps; i++) if (game.L.botStep() === 'over') game.setG(null);
-  return game.L.__takeSS().filter((g: GameState) => g && g.L);
+  return photographier<GameState>(() => jouer(seed, steps)).filter(g => g && g.L);
 }
 const BASE = [...starts(91, 1500), ...starts(92, 1500)];
 
@@ -37,16 +36,12 @@ function fakeDb(g: GameState, k0 = 0): Db {
 }
 const DB = fakeDb(BASE[0]);
 
-/** Nouvelle partie, ancienne et nouvelle, même graine : les deux états complets */
-function both(setup: Setup, db: Db | null, seed: number): [GameState, GameState] {
-  game.setRandom(srng(seed)); game.setG(null); L.__setSetup(setup); L.__setDB(db);
-  L.newGame();
-  const A = plain(game.getG()) as GameState; delete A.saved;
-  L.__setDB(null);
+/** Nouvelle partie, graine fixée : l'état complet */
+function nouvelle(setup: Setup, db: Db | null, seed: number): GameState {
   setRandom(srng(seed));
   const B = plain(newGame(setup, db)) as GameState;
   setRandom(Math.random);
-  return [B, A];
+  return B;
 }
 
 /**
@@ -76,8 +71,8 @@ describe('Création d’une partie et début de saison : identiques à l’origi
   it('nouvelle partie : chaque profil, chaque couleur, nom vide, difficulté', () => {
     for (let i = 0; i < 12; i++) {
       const s: Setup = { ...DEFAULT_SETUP, p: i % 3, c: i % 6, name: ['Olympique Test', '  ', ''][i % 3], city: i % 4 ? 'Lormont ' : ' ', diff: [undefined, 0, 1, 2][i % 4], motto: 'Allez', cr: { sh: i, pat: 0, sym: 1, jp: 0 } };
-      const [b, a] = both(s, null, 10 + i);
-      expect(b).toEqual(a);
+      const b = nouvelle(s, null, 10 + i);
+      gold(b);
     }
   });
 
@@ -85,9 +80,9 @@ describe('Création d’une partie et début de saison : identiques à l’origi
     const rcs = ['', 'Vrai club 0', 'Vrai club 1', 'Vrai club 2', 'Vrai club 3', 'Vrai club 99', 'Vrai club 125', 'Vrai club 122'];
     rcs.forEach((rc, i) => {
       const db = fakeDb(BASE[0], i);
-      const [b, a] = both({ ...DEFAULT_SETUP, p: i % 3, rc, use: i !== 5 }, db, 50 + i);
+      const b = nouvelle({ ...DEFAULT_SETUP, p: i % 3, rc, use: i !== 5 }, db, 50 + i);
       if (rc && i !== 5) expect(b.club.name).toBe(rc);
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 
@@ -95,8 +90,8 @@ describe('Création d’une partie et début de saison : identiques à l’origi
     SNAPS.slice(0, 6).forEach((g, i) => {
       const h: GameState = plain(g), x = Object.keys(h.clubs).find(id => h.clubs[id].div === (h.div + 1) % 3)!;
       h.L[h.div].push('extra'); h.clubs.extra = { ...plain(h.clubs[x]), id: 'extra', n: 'Club en trop', div: h.div, s: i % 2 ? 1 : 99 };
-      const [b, a] = same(h, 400 + i, () => L.startSeason(), G => startSeason(G));
-      expect(b).toEqual(a);
+      const b = run(h, 400 + i, G => startSeason(G));
+      gold(b);
       const after = (b as [unknown, GameState])[1];
       after.L.forEach(l => expect(l).toHaveLength(18));
       expect(after.L[after.div]).toContain('ME');
@@ -109,8 +104,8 @@ describe('Création d’une partie et début de saison : identiques à l’origi
   it('début de saison, sur des parties réelles et les variantes', () => {
     [...BASE, ...SNAPS].forEach((g, i) => {
       const db = g.useDb ? DB : null;
-      const [b, a] = same(g, 100 + i, () => { L.__setDB(db); L.startSeason(); L.__setDB(null); }, G => startSeason(G, db));
-      expect(b).toEqual(a);
+      const b = run(g, 100 + i, G => startSeason(G, db));
+      gold(b);
     });
   });
 
@@ -118,22 +113,21 @@ describe('Création d’une partie et début de saison : identiques à l’origi
     SNAPS.slice(0, 6).map(g => { const h: GameState = plain(g); h.useDb = true; return h; }).forEach((g, i) => {
       // la base, et un club repris dans notre division ou dans une autre
       const db = i < 5 ? DB : null, rc = ['', 'Vrai club 1', 'Vrai club 2', 'Vrai club 0', 'Vrai club 121', ''][i];
-      const [b, a] = same(g, 200 + i, () => { L.__setDB(db); L.buildWorld(rc); L.__setDB(null); }, G => buildWorld(G, db, rc));
-      expect(b).toEqual(a);
+      const b = run(g, 200 + i, G => buildWorld(G, db, rc));
+      gold(b);
     });
     const years = Array.from({ length: 40 }, (_, k) => 2026 + k);
-    expect(plain(years.map(buildCal))).toEqual(plain(years.map(L.buildCal)));
+    gold(years.map(buildCal));
     const olds = [null, { cash: 5 }, { v: 3, cash: 7, tuto: 3 }, { v: 3, cash: 1, opt: { live: false }, fin: [1], sea: { rev: 1 }, diff: 0 }, { v: 4, cash: 2 }];
-    expect(plain(olds.map(o => migrate(plain(o) as unknown as GameState)))).toEqual(plain(olds.map(o => L.migrate(plain(o)))));
+    gold(olds.map(o => migrate(plain(o) as unknown as GameState)));
   });
   it('migrate : sauvegarde d’avant les styles de jeu et les postes détaillés (entraîneur sans sty, joueurs sans ro), comme l’original', () => {
     BASE.slice(0, 8).forEach((b, k) => {
       const old = plain(b); delete old.coach.sty; delete old.coach.ps; old.coach.f = '4-4-2';
       const all = [...old.sq, ...Object.values(old.clubs as Record<string, any>).flatMap((c: any) => c.sq), ...old.free];
       all.forEach((p: any, i: number) => { if (i % 3 === k % 3) { delete p.ro; delete p.r2; } });
-      game.setRandom(srng(500 + k)); const a = L.migrate(plain(old));
       setRandom(srng(500 + k)); const c = migrate(plain(old)); setRandom(Math.random);
-      expect(plain(c), `partie ${k}`).toEqual(plain(a));
+      gold(c, `partie ${k}`);
     });
   });
 });

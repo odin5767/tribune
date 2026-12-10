@@ -1,7 +1,7 @@
 // Jonction entre l'interface (ui.js, visuals.js) et le portage TypeScript (T, assemblé par scripts/bundle.mjs).
 // L'interface appelle toujours les anciens noms, sans paramètre d'état (advance(), log(t)…) : ici, chacun appelle
-// la fonction du portage avec l'état G. Le jeu n'utilise plus core.js, engine.js, sim.js, season.js ni events.js
-// (ils restent la référence des tests d'équivalence). Ici restent : l'état de l'interface, la sauvegarde,
+// la fonction du portage avec l'état G. L'ancienne logique (core.js, engine.js, sim.js, season.js, events.js) a été
+// retirée ; ses résultats restent la référence des tests (empreintes, tests/unit/gold.ts). Ici restent : l'état de l'interface, la sauvegarde,
 // quelques aides d'affichage et la lecture du fichier CSV de vrais joueurs (copiés de core.js et season.js).
 
 // --- Aides d'affichage et état de l'interface (core.js) ---

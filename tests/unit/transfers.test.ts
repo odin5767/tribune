@@ -1,21 +1,20 @@
-import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import { DIV } from '../../src/data/football.ts';
 import type { GameState, Player } from '../../src/types.ts';
 import { val } from '../../src/world/players.ts';
 import { aiWindow, buyerFor, findP, removeP, transferOut } from '../../src/world/transfers.ts';
-import { gameHarness } from './game.ts';
+import { jouer, run } from './game.ts';
+import { photographier } from './espion.ts';
 
-// Crochet : photo de la partie juste avant chaque fenêtre de transferts des clubs IA (été, hiver, National 2)
-const HOOK = 'const __aw=aiWindow;var __wins=[];aiWindow=function(){__wins.push(JSON.parse(JSON.stringify(G)));return __aw()};'
-  + 'function __takeWins(){const e=__wins;__wins=[];return e}';
-const { game, L, same } = gameHarness(['aiWindow', 'findP', 'removeP', 'buyerFor', 'transferOut', '__takeWins'], HOOK);
+// Crochet : photo de la partie juste avant chaque fenêtre de transferts des clubs IA (été, hiver, National 2).
+// Résultats comparés aux empreintes de l'original (gold.ts)
+vi.mock('../../src/world/transfers.ts', async orig => (await import('./espion.ts')).espionner(await orig(), ['aiWindow']));
 
 function windows(seed: number, steps: number): GameState[] {
-  game.setRandom(srng(seed)); game.setG(null);
-  for (let i = 0; i < steps; i++) if (game.L.botStep() === 'over') game.setG(null);
-  return game.L.__takeWins();
+  return photographier<GameState>(() => jouer(seed, steps));
 }
 const BASE = [...windows(41, 700), ...windows(42, 700)];
 
@@ -41,8 +40,8 @@ describe('Mercato IA : identique à l’original', { timeout: 180_000 }, () => {
   it('fenêtre de transferts des clubs IA', () => {
     let resale = 0;
     SNAPS.forEach((g, i) => {
-      const [b, a] = same(g, 800 + i, () => L.aiWindow(), G => aiWindow(G));
-      expect(b).toEqual(a);
+      const b = run(g, 800 + i, G => aiWindow(G));
+      gold(b);
       if ((b as [unknown, GameState])[1].cash !== g.cash) resale++;
     });
     expect(resale).toBeGreaterThan(0); // le pourcentage à la revente a bien été versé au moins une fois
@@ -53,14 +52,11 @@ describe('Mercato IA : identique à l’original', { timeout: 180_000 }, () => {
     SNAPS.filter(g => g.sq.length && g.abroad).forEach((g, i) => {
       const c = Object.values(g.clubs)[i % 10], p = c.sq[1], f = g.free[0];
       const ab = g.abroad[0];
-      const [b, a] = same(g, 900 + i,
-        G => [L.findP(c.id, p.id), f && L.findP('FREE', f.id), ab && L.findP('ABR', ab.id), L.findP('nulle-part', 'x'), L.findP(c.id, 'x'),
-          L.buyerFor(G.sq[i % G.sq.length], i % 3), L.buyerFor(G.sq[0], 2),
-          L.removeP(c.id, L.findP(c.id, p.id)), f && L.removeP('FREE', L.findP('FREE', f.id)), ab && L.removeP('ABR', L.findP('ABR', ab.id))],
+      const b = run(g, 900 + i,
         G => [findP(G, c.id, p.id), f && findP(G, 'FREE', f.id), ab && findP(G, 'ABR', ab.id), findP(G, 'nulle-part', 'x'), findP(G, c.id, 'x'),
           buyerFor(G, G.sq[i % G.sq.length], i % 3), buyerFor(G, G.sq[0], 2),
           removeP(G, c.id, findP(G, c.id, p.id)!), f && removeP(G, 'FREE', findP(G, 'FREE', f.id)!), ab && removeP(G, 'ABR', findP(G, 'ABR', ab.id)!)]);
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 
@@ -68,10 +64,9 @@ describe('Mercato IA : identique à l’original', { timeout: 180_000 }, () => {
     SNAPS.filter(g => g.sq.length).slice(0, 8).forEach((g, i) => {
       const ids = [...Object.values(g.clubs).slice(0, 8).flatMap(c => c.sq), ...g.sq].map(p => p.id);
       const all = (G: any) => [...Object.values(G.clubs as Record<string, { sq: Player[] }>).flatMap(c => c.sq), ...G.sq] as Player[];
-      const [b, a] = same(g, 990 + i,
-        G => ids.map((id, k) => L.buyerFor(all(G).find(p => p.id === id), k % 3)?.id ?? null),
+      const b = run(g, 990 + i,
         G => ids.map((id, k) => buyerFor(G, all(G).find(p => p.id === id)!, k % 3)?.id ?? null), false);
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 
@@ -81,10 +76,9 @@ describe('Mercato IA : identique à l’original', { timeout: 180_000 }, () => {
       if (i % 2) p.age = 21; if (i % 3 === 0) h.forced = p.id; p.tm = 90 * (i % 2);
       const buyer = i % 4 === 3 ? null : Object.keys(h.clubs)[i % 30];
       const fee = [0, 2.5e5, 3e6, 1.2e7][i % 4];
-      const [b, a] = same(h, 950 + i,
-        G => L.transferOut(G.sq.find((x: Player) => x.id === p.id), fee, buyer && G.clubs[buyer]),
+      const b = run(h, 950 + i,
         G => transferOut(G, G.sq.find(x => x.id === p.id)!, fee, buyer ? G.clubs[buyer] : null));
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 });

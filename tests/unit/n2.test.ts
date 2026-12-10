@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState } from '../../src/types.ts';
 import { aiM, pens, play, pois, rr } from '../../src/season/fastmatch.ts';
@@ -7,18 +8,14 @@ import { duel, playoffs, sOf, worldFast } from '../../src/season/playoffs.ts';
 import { n2Season } from '../../src/season/seasonEnd.ts';
 import { str, xi, xiAvg } from '../../src/world/ourclub.ts';
 import { table } from '../../src/season/standings.ts';
-import { gameHarness } from './game.ts';
+import { jouer, run } from './game.ts';
+import { photographier } from './espion.ts';
 
-// Crochet : photo de la partie juste avant chaque saison en National 2
-const HOOK = 'const __n2=n2Season;var __n2s=[];n2Season=function(){__n2s.push(JSON.parse(JSON.stringify(G)));return __n2()};'
-  + 'function __takeN2(){const e=__n2s;__n2s=[];return e}';
-const { game, L, same } = gameHarness(['pois', 'play', 'aiM', 'pens', 'rr', 'duel', 'playoffs', 'sOf', 'worldFast', 'n2Season',
-  'xi', 'xiAvg', 'str', '__takeN2'], HOOK);
+// Crochet : photo de la partie juste avant chaque saison en National 2. Résultats comparés aux empreintes de l'original (gold.ts)
+vi.mock('../../src/season/seasonEnd.ts', async orig => (await import('./espion.ts')).espionner(await orig(), ['n2Season']));
 
 function n2s(seed: number, steps: number): GameState[] {
-  game.setRandom(srng(seed)); game.setG(null);
-  for (let i = 0; i < steps; i++) if (game.L.botStep() === 'over') game.setG(null);
-  return game.L.__takeN2();
+  return photographier<GameState>(() => jouer(seed, steps));
 }
 const BASE = [...n2s(51, 900), ...n2s(52, 900)].slice(0, 10);
 /**
@@ -41,33 +38,28 @@ describe('National 2, barrages, matchs rapides : identiques à l’original', { 
   it(`assez de saisons en National 2 réelles (${BASE.length})`, () => expect(BASE.length).toBeGreaterThanOrEqual(6));
 
   it('buts (Poisson), score d’un match, tirs au but, calendrier aller-retour', () => {
-    const [b, a] = same(BASE[0], 1,
-      () => [[.2, 1, 2.5, 4.2].map(l => Array.from({ length: 50 }, () => L.pois(l))),
-        [[60, 60, 0], [75, 55, 2.5], [50, 80, 2.5]].map(([x, y, h]) => Array.from({ length: 50 }, () => L.play(x, y, h))),
-        Array.from({ length: 6000 }, (_, k) => L.pens(60 + k % 15, 67 - k % 13)), [4, 6, 18, 20].map(n => L.rr(n))],
+    const b = run(BASE[0], 1,
       () => [[.2, 1, 2.5, 4.2].map(l => Array.from({ length: 50 }, () => pois(l))),
         [[60, 60, 0], [75, 55, 2.5], [50, 80, 2.5]].map(([x, y, h]) => Array.from({ length: 50 }, () => play(x, y, h))),
         Array.from({ length: 6000 }, (_, k) => pens(60 + k % 15, 67 - k % 13)), [4, 6, 18, 20].map(n => rr(n))], false);
-    expect(b).toEqual(a);
+    gold(b);
   });
 
   it('matchs IA, force de notre club et de notre onze', () => {
     SNAPS.forEach((g, i) => {
       const ids = Object.keys(g.clubs);
-      const [b, a] = same(g, 10 + i,
-        () => [ids.slice(0, 20).map((id, k) => L.aiM(id, ids[k + 1])), ids.slice(0, 5).map(L.sOf), L.sOf('ME'), L.str(), L.xiAvg(), L.xi().map((x: any) => [x.sl, x.p?.id, x.e])],
+      const b = run(g, 10 + i,
         G => [ids.slice(0, 20).map((id, k) => aiM(G, id, ids[k + 1])), ids.slice(0, 5).map(id => sOf(G, id)), sOf(G, 'ME'), str(G), xiAvg(G), xi(G).map(x => [x.sl, x.p?.id, x.e])], false);
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 
   it('confrontations entre clubs IA (un match, aller-retour)', () => {
     SNAPS.forEach((g, i) => {
       const ids = Object.keys(g.clubs);
-      const [b, a] = same(g, 20 + i,
-        () => ids.slice(0, 30).map((id, k) => L.duel(id, ids[k + 1], k % 2 === 1, 'Essai')),
+      const b = run(g, 20 + i,
         G => ids.slice(0, 30).map((id, k) => duel(G, id, ids[k + 1], k % 2 === 1, 'Essai')));
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 
@@ -75,23 +67,23 @@ describe('National 2, barrages, matchs rapides : identiques à l’original', { 
     SNAPS.forEach((g, i) => {
       // un monde avec des classements complets : la saison du monde de l’ancien code, avant ses play-offs
       const h: GameState = plain(g);
-      const [b, a] = same(h, 30 + i, () => L.playoffs(), G => playoffs(G));
-      expect(b).toEqual(a);
+      const b = run(h, 30 + i, G => playoffs(G));
+      gold(b);
     });
   });
 
   it('saison du monde sans nous (calendrier, 34 journées, barrages, intersaison, mercato)', () => {
     SNAPS.slice(0, 6).forEach((g, i) => {
-      const [b, a] = same(g, 40 + i, () => L.worldFast(), G => worldFast(G));
-      expect(b).toEqual(a);
+      const b = run(g, 40 + i, G => worldFast(G));
+      gold(b);
     });
   });
 
   it('notre saison en National 2 (remontée, échec, clauses, renvoi)', () => {
     const seen = new Set<string>();
     SNAPS.forEach((g, i) => {
-      const [b, a] = same(g, 50 + i, () => L.n2Season(), G => n2Season(G));
-      expect(b).toEqual(a);
+      const b = run(g, 50 + i, G => n2Season(G));
+      gold(b);
       const h = (b as [unknown, GameState])[1], txt = h.modal!.lines!.join(' ');
       seen.add(h.modal!.k);
       if (txt.includes('Clause de relégation')) seen.add('clause');

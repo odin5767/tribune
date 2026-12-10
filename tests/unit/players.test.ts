@@ -1,54 +1,51 @@
 import { describe, expect, it } from 'vitest';
 import { attrs, atv, fit, genOff, genPlayer, genSquad, mkP, rl, val, wageOf } from '../../src/world/players.ts';
+import { gold } from './gold.ts';
 import { FN, ROLES } from '../../src/data/football.ts';
 import type { Player, Role } from '../../src/types.ts';
-import { both, legacy, plain, save } from './helpers.ts';
+import { seeded, save } from './helpers.ts';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 const allPlayers = (g = save()): Player[] => [...g.sq, ...Object.values(g.clubs).flatMap(c => c.sq), ...g.free];
 
-describe('Création de joueurs : mêmes tirages que l’original', () => {
+// Chaque résultat doit avoir l'empreinte qu'avait l'ancien code (core.js) avec la même graine (gold.ts).
+describe('Création de joueurs : mêmes tirages que l’original', { timeout: 60_000 }, () => {
   it('genSquad sur 200 graines (niveaux L3, L2, L1, centre de formation)', () => {
     for (const s of SEEDS) {
       const lvl = [52, 61, 72][s % 3], young = s % 5 === 0;
-      const [a, b] = both(s, () => legacy.genSquad(lvl, young), () => genSquad(lvl, young));
-      expect(b).toEqual(a);
+      gold(seeded(s, () => genSquad(lvl, young)));
     }
   });
   it('genPlayer et mkP', () => {
     for (const s of SEEDS) {
       const div = (s % 3) as 0 | 1 | 2, young = s % 2 === 0;
-      const [g1, g2] = both(s, () => legacy.genPlayer(div, null, young), () => genPlayer(div, null, young));
-      expect(g2).toEqual(g1);
-      const [a, b] = both(s, () => legacy.mkP('M', 64, 24, 70, null, 'MOC'), () => mkP('M', 64, 24, 70, null, 'MOC'));
-      expect(b).toEqual(a);
+      gold(seeded(s, () => genPlayer(div, null, young)));
+      gold(seeded(s, () => mkP('M', 64, 24, 70, null, 'MOC')));
     }
   });
   it('genOff', () => {
     for (const s of SEEDS) for (const [pos, ro] of [['D', 'DC'], ['A', undefined], ['G', 'GB']] as const) {
-      const [a, b] = both(s, () => legacy.genOff(pos, ro), () => genOff(pos, ro));
-      expect(b).toEqual(a);
+      gold(seeded(s, () => genOff(pos, ro)));
     }
   });
 });
 
-describe('Joueurs d’une vraie sauvegarde (anciens, sans poste précis)', () => {
+describe('Joueurs d’une vraie sauvegarde (anciens, sans poste précis)', { timeout: 60_000 }, () => {
   it('la sauvegarde ne contient bien aucun poste précis', () => {
     expect(allPlayers().some(p => p.ro)).toBe(false);
   });
   it('rl() déduit le même poste (et poste secondaire) que l’original', () => {
-    const A = allPlayers(), B = allPlayers();
-    A.forEach(p => legacy.rl(p));
+    const B = allPlayers();
     B.forEach(p => rl(p));
-    expect(plain(B)).toEqual(plain(A));
+    gold(B);
     expect(B.length).toBeGreaterThan(1000);
   });
   it('fit() sur toutes les cases, attributs, valeur et salaire', () => {
-    const A = allPlayers(), B = allPlayers();
+    const B = allPlayers();
     const roles = Object.keys(ROLES) as Role[];
     const res = (P: Player[], f: any, at: any, a1: any, v: any, w: any) =>
       P.map(p => [roles.map(r => f(p, r)), at(p), a1(p, 'TIR'), v(p), w(p)]);
-    expect(res(B, fit, attrs, atv, val, wageOf)).toEqual(plain(res(A, legacy.fit, legacy.attrs, legacy.atv, legacy.val, legacy.wageOf)));
+    gold(res(B, fit, attrs, atv, val, wageOf));
   });
 });
 

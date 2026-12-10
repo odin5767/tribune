@@ -10,7 +10,7 @@ supporters, actionnaires, DNCG.
 - Le réalisme prime : chiffres, formats de compétition, économie proches du football français réel.
 - Avancer par **petites étapes** : une fonctionnalité → `npm test` → `npm run balance` → commit.
 - Ne jamais casser les sauvegardes existantes : toute modification de la structure de `G`
-  passe par `migrate()` (dans core.js) avec un test de chargement d'une ancienne sauvegarde.
+  passe par `migrate()` (dans src/season/newgame.ts) avec un test de chargement d'une ancienne sauvegarde.
 - Ne pas ajouter de dépendance sans le dire et expliquer pourquoi.
 - Après une modification de l'équilibre (moteur, économie, IA), lancer
   `npm run balance -- 50 --jobs 8 --seed 100` avant ET après (mêmes graines) et montrer les deux tableaux.
@@ -46,10 +46,10 @@ supporters, actionnaires, DNCG.
   - Avec `--jobs` 4 ou plus, le budget moyen des mondes doit rester dans les repères de réalisme ci-dessous (sinon échec) ;
     la tendance des budgets (% par saison) est affichée pour information.
 - `npm run fingerprint -- 15 1,2,3` : empreinte exacte de l'état de la partie après 15 saisons pour
-  chaque graine ; sert à prouver qu'une optimisation ne change rien au jeu. L'empreinte « canonique » (clés triées)
-  est suivie de l'empreinte « brute » (ordre des champs compris). Avec `--ts`, la partie est jouée par le portage
-  TypeScript (`src/season/bot.ts`) ; avec `--built`, par le jeu assemblé pour le navigateur (portage + `bridge.js`).
-  Les trois modes doivent donner les mêmes empreintes canoniques (graine 1 : 7a1e86c9adb775ec).
+  chaque graine ; sert à prouver qu'une optimisation ne change rien au jeu. L'empreinte est « canonique » (clés triées).
+  La partie est jouée par le portage TypeScript (`src/season/bot.ts`) ; avec `--built`, par le jeu assemblé pour le
+  navigateur (portage + `bridge.js`). Les deux modes doivent donner les mêmes empreintes, celles de l'ancien code
+  (graine 1 : 7a1e86c9adb775ec, 2 : 93d6156754013932, 3 : 5bca9834fce97726).
 - `npm run balance:browser -- 30` : l'ancien banc, qui clique dans le vrai jeu (lent ; ne mesure pas
   les saisons de National 2)
 - Node ≥ 23.6 requis (exécution directe des fichiers `.ts`)
@@ -111,18 +111,17 @@ supporters, actionnaires, DNCG.
   négociation affichée), la lecture du fichier CSV et le choix de l'emplacement de sauvegarde. Avant la partie, l'écran de
   création (Svelte) modifie le paramétrage `setup` par ses propres actions (`A.choisirProfil(i)`…, qui reçoivent `setup`).
 
-**La logique du jeu se modifie désormais dans `src/` (TypeScript).** `core.js`, `engine.js`, `sim.js`, `season.js` et
-`events.js` ne sont plus dans le jeu : ils restent la référence des tests d'équivalence (ne pas les modifier, sauf pour
-corriger aussi l'original). Une fonction ajoutée au portage et utilisée par l'interface passe par `bridge.js` ;
-`tests/unit/bridge.test.ts` compare le jeu assemblé à l'original (appels de l'interface et parties complètes) ;
-`tests/unit/actions.test.ts` compare les boutons (clics simulés) aux gestionnaires d'origine, figés dans `tests/ref/ui-handlers.js`.
+**La logique du jeu se modifie dans `src/` (TypeScript).** L'ancienne logique (`core.js`, `engine.js`, `sim.js`, `season.js`,
+`events.js`) a été retirée ; ses résultats restent la référence des tests sous forme d'empreintes (voir plus bas). Une fonction
+ajoutée au portage et utilisée par l'interface passe par `bridge.js` ; `tests/unit/bridge.test.ts` vérifie le jeu assemblé
+(appels de l'interface et parties complètes) ; `tests/unit/actions.test.ts` les boutons (clics simulés sur des parties réelles).
 
 ## Données du jeu (data/*.json)
 Les tableaux de référence sont dans `data/*.json`, **source unique** partagée par le jeu et le TypeScript :
 `divisions.json` (DIV, LVL), `competitions.json` (coupes, Europe), `noms.json` (prénoms, noms, villes,
 clubs européens), `football.json` (postes, systèmes, styles, attributs, profils d'entraîneur),
 `club.json` (profils, couleurs, régions, médias, blessures, personnages des dossiers `NPCD`), `sponsors.json`, `stade.json`.
-- Chaque clé de premier niveau devient une constante JavaScript placée avant `core.js`
+- Chaque clé de premier niveau devient une constante JavaScript placée en tête du jeu
   (`scripts/data.mjs`, utilisé par `build.mjs` et par le banc Node) ; les clés commençant par `_` sont des commentaires.
 - Pour changer un chiffre : modifier le JSON, puis `npm test` (les tests de `tests/unit/data.test.ts`
   vérifient la cohérence : 11 cases par système, proportions à 100 %, postes existants…).
@@ -195,16 +194,20 @@ Le jeu tourne sur le portage TypeScript, un portage **fidèle** de l'ancien code
   `oppSide(opp, oppS, clubs, myName)` reçoit `G.clubs` et `G.club.name` au lieu de lire `G`.
 - Fonctions pures : pas de `G` global, l'état utile est passé en paramètre (ex. `forced` dans `bestXI`).
 
-Tests d'équivalence : `tests/legacy.ts` charge l'ancien code dans Node (module `vm`) ; pour l'économie,
-`tests/unit/economy.test.ts` charge le jeu complet (`loadGame`), le fait jouer par le bot et compare les deux versions
-sur des photos de parties réelles (déclinées en L3, L2 et L1) ; `loadGame(noms, hook)` accepte du code d'espionnage
-(ex. `tests/unit/season-end.test.ts` photographie la partie juste avant chaque `seasonEnd`) ; chaque test
-lance l'ancienne et la nouvelle fonction avec la **même graine** et exige un résultat identique.
-Règle : tout portage garde le même ordre de tirages au hasard, et ses tests d'équivalence doivent
-échouer si l'on fausse volontairement une constante.
+Tests d'équivalence : avant son retrait, l'ancien code a été lancé sur chaque situation des tests (graine fixée) et
+l'empreinte de chaque résultat est gardée dans `tests/unit/__snapshots__/` (`gold(x)` de `tests/unit/gold.ts`, SHA-256 du JSON
+aux clés triées, sans `saved`). Les tests lancent le portage dans la même situation, avec la même graine, et exigent la même
+empreinte. Les situations viennent de parties réelles jouées par le bot (`tests/unit/game.ts` : `snapshots`, `run`, `jouer`) ;
+`tests/unit/espion.ts` photographie la partie juste avant un appel (ex. `seasonEnd`, via `vi.mock` : seuls les appels venant
+d'un autre module sont vus). Ne pas renommer un `describe`/`it` de ces tests ni changer l'ordre de leurs `gold` : l'empreinte
+est rangée sous ce nom et ce rang. Une empreinte manquante échoue en CI (`CI=1`) ; en local, Vitest l'écrirait : vérifier
+qu'aucune n'est écrite (« Snapshots … written ») sauf pour un test nouveau.
+Règle : tout changement voulu du jeu qui modifie ces résultats rend les empreintes caduques : les réécrire
+(`npx vitest run <fichier> --update`) seulement si le changement est voulu, et le dire. Les tests doivent échouer si l'on
+fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
 
 ## Postes, systèmes et styles
-- 12 postes (`ROLES` dans core.js) : GB, DC, DG, DD, MDC, MC, MOC, MG, MD, AG, AD, BU. Chaque joueur a un poste naturel `p.ro`, parfois un poste secondaire `p.r2` ; `p.pos` reste la ligne (G/D/M/A).
+- 12 postes (`ROLES`, data/football.json) : GB, DC, DG, DD, MDC, MC, MOC, MG, MD, AG, AD, BU. Chaque joueur a un poste naturel `p.ro`, parfois un poste secondaire `p.r2` ; `p.pos` reste la ligne (G/D/M/A).
 - `fit(p, poste)` donne l'adéquation (1 = naturel, 0,95 = secondaire, ~0,75-0,9 = poste voisin). Hors poste, la note baisse de (1 − fit) × 35.
 - 8 systèmes (`FS`), chacun défini case par case. `bestXI` affecte les joueurs aux cases.
 - 6 styles de jeu (`STYL`) portés par l'entraîneur : possession, pressing, contre-attaque, ailes, jeu direct, bloc bas. `styleFit` mesure l'adéquation de l'effectif ; `EMOD` (engine.js) traduit le style dans le moteur.

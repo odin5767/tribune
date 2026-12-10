@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { engine, oppSide, type SideInput } from '../../src/engine/match.ts';
+import { gold } from './gold.ts';
 import { bestXI } from '../../src/world/lineup.ts';
 import { genSquad } from '../../src/world/players.ts';
 import { STYLES } from '../../src/data/football.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState, StyleKey } from '../../src/types.ts';
-import { both, legacy, save } from './helpers.ts';
+import { save, seeded } from './helpers.ts';
 
 /** Notre équipe, préparée comme dans ourMatch (sim.js), avec un bonus fixe */
 function mySide(g: GameState, bx: typeof bestXI, sty: StyleKey, bonus: number): SideInput {
@@ -26,28 +27,22 @@ function scenario(s: number) {
   return { g, opp, oppS: 52 + (s % 12), home, sty: STYLES[s % 6], bonus: (s % 7) - 3, hb: neutral ? 0 : home ? 1.2 + (s % 5) * .5 : 2.5 };
 }
 
-describe('Moteur de match : identique à src/legacy/engine.js', () => {
+// Chaque match doit avoir l'empreinte qu'il avait avec l'ancien moteur (engine.js), même graine (gold.ts).
+describe('Moteur de match : identique à src/legacy/engine.js', { timeout: 60_000 }, () => {
   it('300 matchs : mêmes événements, buts, tirs, possession, minutes jouées', () => {
     let goals = 0;
     for (let s = 1; s <= 300; s++) {
-      const [a, b] = both(s,
-        () => { const c = scenario(s); legacy.setG(c.g);
-          const me = mySide(c.g, legacy.bestXI, c.sty, c.bonus), op = legacy.oppSide(c.opp, c.oppS);
-          return c.home ? legacy.engine(me, op, c.hb) : legacy.engine(op, me, c.hb); },
-        () => { const c = scenario(s);
+      const b = seeded(s, () => { const c = scenario(s);
           const me = mySide(c.g, bestXI, c.sty, c.bonus), op = oppSide(c.opp, c.oppS, c.g.clubs, c.g.club.name);
           return c.home ? engine(me, op, c.hb) : engine(op, me, c.hb); });
-      expect(b).toEqual(a);
+      gold(b);
       goals += b.A.g + b.B.g;
     }
     expect(goals).toBeGreaterThan(300); // les matchs ne sont pas vides
   }, 60_000);
   it('oppSide : même onze et même banc pour chaque club de la sauvegarde', () => {
     for (let s = 1; s <= 40; s++) {
-      const [a, b] = both(s,
-        () => { const c = scenario(s); legacy.setG(c.g); return legacy.oppSide(c.opp, c.oppS); },
-        () => { const c = scenario(s); return oppSide(c.opp, c.oppS, c.g.clubs, c.g.club.name); });
-      expect(b).toEqual(a);
+      gold(seeded(s, () => { const c = scenario(s); return oppSide(c.opp, c.oppS, c.g.clubs, c.g.club.name); }));
     }
   });
 });

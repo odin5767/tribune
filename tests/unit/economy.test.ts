@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { gameHarness } from './game.ts';
-import { plain } from '../legacy.ts';
+import { run, snapshots as shots } from './game.ts';
+import { gold } from './gold.ts';
+import { plain } from './helpers.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import { CH, ITEMS, SLOTS } from '../../src/data/economy.ts';
 import { DIV } from '../../src/data/football.ts';
@@ -9,12 +10,8 @@ import * as St from '../../src/economy/stadium.ts';
 import * as Sp from '../../src/economy/sponsors.ts';
 import * as F from '../../src/economy/finances.ts';
 
-// ---- Des parties réelles : l'ancien jeu complet, piloté par le bot du banc, photographié en cours de route ----
-const NAMES = ['lv', 'costOf', 'covN', 'licOK', 'rent', 'infUpkeep', 'infInit', 'capSum',
-  'spBase', 'spOffer', 'spB2B', 'spTotal', 'spOffers', 'spInit', 'spSeason', 'eqShare',
-  'playerWages', 'medSal', 'scoutSal', 'acadCost', 'wageBill', 'formB', 'money',
-  'attendance', 'gateOf', 'aboSales', 'weekFin', 'projProd', 'dncgReview'];
-const { L, snapshots: shots, same } = gameHarness(NAMES);
+// ---- Des parties réelles, jouées par le bot du banc et photographiées en cours de route ; résultats comparés aux
+// empreintes qu'avait l'original dans les mêmes situations (gold.ts) ----
 const snapshots = (seed: number, steps: number, every: number) =>
   shots(seed, steps, every, g => g.spons && g.sea && g.inf && g.last).map(light);
 /** Allège la photo (les effectifs des autres clubs ne servent pas à l'économie) : les copies sont 20 fois plus rapides */
@@ -53,16 +50,12 @@ describe('Économie : identique à l’original, sur des parties réelles', { ti
   it('stade, sponsors, salaires, abonnements, billetterie, produits prévus (calculs sans hasard)', () => {
     const keys = [...Object.keys(ITEMS)];
     for (const g of SNAPS) {
-      const [b, a] = same(g, 1,
-        () => [keys.map(k => [L.lv(k), ITEMS[k].c || k === 'loge' ? L.costOf(k) : 0]), L.covN(), [0, 1, 2].map(L.licOK), L.rent(), L.infUpkeep(), L.capSum(),
-          L.spBase(), L.spB2B(), L.spTotal(), L.eqShare(), L.playerWages(), L.medSal(), L.scoutSal(), L.acadCost(), L.wageBill(), L.formB(),
-          [.5, .7, .9].map(L.aboSales), L.projProd(), KINDS.map(k => [0, 800, 12000].map(n => L.gateOf(n, k))),
-          [-2.5e6, -8e4, 0, 340e3, 1.25e6].map(L.money)],
+      const b = run(g, 1,
         G => [keys.map(k => [St.lv(G, k), ITEMS[k].c || k === 'loge' ? St.costOf(G, k) : 0]), St.covN(G), [0, 1, 2].map(d => St.licOK(G, d)), St.rent(G), St.infUpkeep(G), St.capSum(G),
           Sp.spBase(G), Sp.spB2B(G), Sp.spTotal(G), Sp.eqShare(G), F.playerWages(G), F.medSal(G), F.scoutSal(G), F.acadCost(G), F.wageBill(G), F.formB(G),
           [.5, .7, .9].map(x => F.aboSales(G, x)), F.projProd(G), KINDS.map(k => [0, 800, 12000].map(n => F.gateOf(G, n, k))),
           [-2.5e6, -8e4, 0, 340e3, 1.25e6].map(F.money)], false);
-      expect(b).toEqual(a);
+      gold(b);
     }
   });
 
@@ -70,8 +63,8 @@ describe('Économie : identique à l’original, sur des parties réelles', { ti
     SNAPS.forEach((g, i) => {
       const opp = g.L[g.div].find(x => x !== 'ME')!;
       for (const o of [opp, g.rival ?? opp]) {
-        const [b, a] = same(g, 100 + i, () => KINDS.map(k => L.attendance(o, k)), G => KINDS.map(k => F.attendance(G, o, k)), false);
-        expect(b).toEqual(a);
+        const b = run(g, 100 + i, G => KINDS.map(k => F.attendance(G, o, k)), false);
+        gold(b);
       }
     });
   });
@@ -79,12 +72,12 @@ describe('Économie : identique à l’original, sur des parties réelles', { ti
   it('offres de sponsors pour chaque emplacement, premiers contrats, fin de saison', () => {
     SNAPS.forEach((g, i) => {
       const slots = Object.keys(SLOTS);
-      const [b, a] = same(g, 200 + i, () => slots.map(L.spOffer), G => slots.map(k => Sp.spOffer(G, k)));
-      expect(b).toEqual(a);
-      const [b2, a2] = same(g, 300 + i, () => L.spInit(), G => Sp.spInit(G));
-      expect(b2).toEqual(a2);
-      const [b3, a3] = same(g, 400 + i, () => L.spSeason(), G => { Sp.spSeason(G); });
-      expect(noLog(b3)).toEqual(noLog(a3));
+      const b = run(g, 200 + i, G => slots.map(k => Sp.spOffer(G, k)));
+      gold(b);
+      const b2 = run(g, 300 + i, G => Sp.spInit(G));
+      gold(b2);
+      const b3 = run(g, 400 + i, G => { Sp.spSeason(G); });
+      gold(noLog(b3));
     });
   });
 
@@ -94,15 +87,15 @@ describe('Économie : identique à l’original, sur des parties réelles', { ti
       for (const k of ['V', 'N', 'D'] as const) {
         const h = copy(g); h.last!.k = k;
         if (k === 'V' && Object.values(h.spons!.c).some(c => c?.bon?.t === 'win')) wins++;
-        const [b, a] = same(h, 1, () => L.weekFin(), G => F.weekFin(G));
-        expect(b).toEqual(a);
+        const b = run(h, 1, G => F.weekFin(G));
+        gold(b);
       }
     }
     expect(wins).toBeGreaterThan(0);
   });
 
   it('stade de départ', () => {
-    for (const g of SNAPS) { const [b, a] = same(g, 1, () => L.infInit(), G => St.infInit(G)); expect(b).toEqual(a); }
+    for (const g of SNAPS) { const b = run(g, 1, G => St.infInit(G)); gold(b); }
   });
 
   it('DNCG : budget validé, avertissement, encadrement, rétrogradation administrative', () => {
@@ -114,8 +107,8 @@ describe('Économie : identique à l’original, sur des parties réelles', { ti
           const h = copy(g); h.cash = cash;
           const k = (ratio * F.projProd(h) / CH - h.coach.sal) / F.playerWages(h);
           h.sq.forEach(p => { p.w *= k; });
-          const [b, a] = same(h, 1, () => L.dncgReview(), G => F.dncgReview(G));
-          expect(b).toEqual(a);
+          const b = run(h, 1, G => F.dncgReview(G));
+          gold(b);
           const r = (b as any)[0];
           seen.add('over' in r ? 'fin' : r.txt.match(/validé|avertissement|rétrogradation|encadrement/)![0]);
         }
@@ -125,7 +118,7 @@ describe('Économie : identique à l’original, sur des parties réelles', { ti
   });
 });
 
-// ---- Règles de bon sens (indépendantes de l'ancien code) ----
+// ---- Règles de bon sens ----
 describe('Économie : règles (sens)', () => {
   const g0 = SNAPS.filter(g => g.div === 0).at(-1)!;
   const meanAtt = (g: GameState, kind: 'L' | 'C' | 'E' = 'L') => {

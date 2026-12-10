@@ -908,7 +908,7 @@ try {
   const reset = () => page.evaluate(sav => { window.__set(() => JSON.parse(sav)); window.__legacy.sheet(null); window.__legacy.negV(null); window.__legacy.clubSheet(null); window.__legacy.tab('bureau'); window.__render(); }, S0);
   const open = code => page.evaluate(code => { const G = window.__G(); window.__legacy.clubSheet(new Function('G', code)(G)); window.__render(); }, code);
   const sits = [['Ligue 3', "return G.L[0].find(c=>c!=='ME'&&c!==G.rival)"], ['Ligue 2', "return G.L[1].find(c=>c!=='ME')"], ['Ligue 1', "return G.L[2].find(c=>c!=='ME')"],
-    ['rival', "return G.rival"], ['titré', "const c=G.L[2].find(x=>x!=='ME');const n=G.clubs[c].n,X={id:c,n};G.wh=[2027,2028,2029,2030,2031,2032].map((y,i)=>({y,ch:[{id:'q',n:'Q'},i%2?X:{id:'r',n:'R'},X],cdf:i<2?X:{id:'ME',n:G.club.name}}));return c"],
+    ['rival', "if(!G.rival||!G.clubs[G.rival])G.rival=G.L[G.div].find(c=>c!=='ME');return G.rival"], ['titré', "const c=G.L[2].find(x=>x!=='ME');const n=G.clubs[c].n,X={id:c,n};G.wh=[2027,2028,2029,2030,2031,2032].map((y,i)=>({y,ch:[{id:'q',n:'Q'},i%2?X:{id:'r',n:'R'},X],cdf:i<2?X:{id:'ME',n:G.club.name}}));return c"],
     ['prêt', "const c=G.L[G.div].find(x=>x!=='ME'&&x!==G.rival);G.clubs[c].sq[2].lo='ME';G.clubs[c].sq[4].lo=G.rival;return c"], ['disparu', "return 'zzz-club-absent'"]];
   let gone = false;   // club disparu : fiche fermée par l'affichage du jeu, avant toute comparaison (l'ancien clubHTML la fermerait aussi)
   for (const [k, code] of sits) { await reset(); await open(code); if (k === 'disparu') gone = await page.evaluate(() => !document.querySelector('#clubclose') && window.__legacy.clubSheetV() === null);

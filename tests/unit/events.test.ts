@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState } from '../../src/types.ts';
 import { act, choose, clampAll, E, genEvents, onNeg, renewTerms , NOUVEAUX_DOSSIERS } from '../../src/events/dossiers.ts';
@@ -10,21 +11,15 @@ import { fire, genCoach, hire, interim } from '../../src/world/coach.ts';
 import { demand } from '../../src/world/transfers.ts';
 import { kidRange, signKid, top, win, xiIds } from '../../src/world/ourclub.ts';
 import { nextOpp } from '../../src/season/matchday.ts';
-import { gameHarness } from './game.ts';
+import { jouer, run } from './game.ts';
+import { photographier } from './espion.ts';
 
-// Crochets : photo de la partie avant chaque tirage de dossiers ; ouverture des négociations enregistrée (pas jouée)
-const HOOK = 'var __ge=[];const __gE=genEvents;genEvents=function(){__ge.push(JSON.parse(JSON.stringify(G)));return __gE()};'
-  + 'function __takeGE(){const e=__ge;__ge=[];return e}'
-  + 'var __negRec=null;const __sn=startNeg;startNeg=function(a,b,c){if(__negRec){__negRec.push([a,b,c]);return}return __sn(a,b,c)};'
-  + 'function __negOn(){__negRec=[]}function __negOff(){const r=__negRec;__negRec=null;return r}';
-const NAMES = ['E', 'genEvents', 'choose', 'clampAll', 'act', 'npcInit', 'rel', 'nm', 'memTxt', 'relLbl', 'genCoach', 'interim', 'fire', 'hire',
-  'renewTerms', 'demand', 'signKid', 'kidRange', 'win', 'top', 'xiIds', '__takeGE', '__negOn', '__negOff'];
-const { game, L, same } = gameHarness(NAMES, HOOK);
+// Crochet : photo de la partie avant chaque tirage de dossiers. Résultats comparés aux empreintes de l'original (gold.ts) ;
+// les négociations ouvertes par un choix sont enregistrées (pas jouées)
+vi.mock('../../src/events/dossiers.ts', async orig => (await import('./espion.ts')).espionner(await orig(), ['genEvents']));
 
 function weeks(seed: number, steps: number): GameState[] {
-  game.setRandom(srng(seed)); game.setG(null);
-  for (let i = 0; i < steps; i++) if (game.L.botStep() === 'over') game.setG(null);
-  return game.L.__takeGE();
+  return photographier<GameState>(() => jouer(seed, steps));
 }
 const ALL = [...weeks(71, 700), ...weeks(72, 700)];
 const BASE = ALL.filter((_, i) => i % 5 === 0);
@@ -73,17 +68,6 @@ function variant(g: GameState, i: number): GameState {
 const SNAPS = BASE.map(variant);
 
 /** Le dossier k, forcé, puis le choix i : poids, expéditeur, texte, choix, dénouement, négociations ouvertes, état */
-function oldRun(k: string, i: number) {
-  return (G: any) => {
-    const D = L.E[k], w = D.w(G);
-    if (!w) return [w];
-    G.pending = [{ id: k, c: D.mk ? D.mk() : {} }];
-    const ev = G.pending[0], info = [w, D.from, D.x(ev.c), D.ch(ev.c).map((c: any) => [c.l, c.h])];
-    L.__negOn(); L.choose(Math.min(i, D.ch(ev.c).length - 1)); const negs = L.__negOff();
-    delete G.saved; // la sauvegarde (absente dans Node) note l'heure
-    return [info, ev.out, negs, plain(G)];
-  };
-}
 function newRun(k: string, i: number) {
   return (G: GameState) => {
     const D = E[k], w = D.w(G);
@@ -101,15 +85,15 @@ describe('Dossiers du président : identiques à l’original', { timeout: 400_0
 
   it('tirage des dossiers de la semaine, sur des parties réelles et les variantes', () => {
     [...BASE, ...SNAPS].forEach((g, i) => {
-      const [b, a] = same(g, 100 + i, () => L.genEvents(), G => genEvents(G));
-      expect(b).toEqual(a);
+      const b = run(g, 100 + i, G => genEvents(G));
+      gold(b);
     });
   });
 
   it('poids de chaque dossier, sur des parties réelles et les variantes', () => {
     [...BASE, ...SNAPS].forEach((g, i) => {
-      const [b, a] = same(g, 200 + i, () => Object.keys(L.E).map(k => L.E[k].w(game.getG())), G => ORIG.map(k => E[k].w(G)), false);
-      expect(b).toEqual(a);
+      const b = run(g, 200 + i, G => ORIG.map(k => E[k].w(G)), false);
+      gold(b);
     });
   });
 
@@ -121,8 +105,8 @@ describe('Dossiers du président : identiques à l’original', { timeout: 400_0
       if (!ok.length) missing.push(k);
       ok.forEach((g, si) => {
         for (let i = 0; i < 3; i++) {
-          const [b, a] = same(g, 1000 * ki + 10 * si + i, oldRun(k, i), newRun(k, i), false);
-          expect(b).toEqual(a);
+          const b = run(g, 1000 * ki + 10 * si + i, newRun(k, i), false);
+          gold(b);
         }
       });
     });
@@ -134,8 +118,8 @@ describe('Dossiers du président : identiques à l’original', { timeout: 400_0
     const g = SNAPS.find(x => E.derby.w(x) > 0)!, h: GameState = plain(g);
     h.inf!.lvl.sec = 1;
     for (let s = 0; s < 100; s++) {
-      const [b, a] = same(h, 7000 + s, oldRun('derby', 1), newRun('derby', 1), false);
-      expect(b).toEqual(a);
+      const b = run(h, 7000 + s, newRun('derby', 1), false);
+      gold(b);
     }
   });
 
@@ -149,8 +133,8 @@ describe('Dossiers du président : identiques à l’original', { timeout: 400_0
       E[k].ch(h, c).forEach((ch, i) => {
         if (!ch.h.startsWith('Pari') && k !== 'derby') return;
         for (let s = 0; s < 40; s++) {
-          const [b, a] = same(g, 5000 + ki * 100 + i * 40 + s, oldRun(k, i), newRun(k, i), false);
-          expect(b).toEqual(a);
+          const b = run(g, 5000 + ki * 100 + i * 40 + s, newRun(k, i), false);
+          gold(b);
         }
       });
     });
@@ -158,23 +142,7 @@ describe('Dossiers du président : identiques à l’original', { timeout: 400_0
 
   it('personnages, entraîneurs (création, limogeage, embauche), académie, prolongations, mercato ouvert', () => {
     SNAPS.forEach((g, i) => {
-      const [b, a] = same(g, 3000 + i,
-        G => {
-          const r: unknown[] = [];
-          if (i % 2) { delete G.npc; r.push(L.nm('maire'), L.memTxt('ultra')); } else L.npcInit();
-          for (let k = 0; k < 66; k++) L.rel(['maire', 'ultra', 'agent', 'journ', 'rival', 'actio'][k % 6], k % 13 - 6, k % 7 ? 'Souvenir ' + k : undefined);
-          r.push([0, 24, 25, 44, 45, 69, 70].map(L.relLbl), L.memTxt('agent'));
-          r.push(L.win(), L.top(5).map((p: any) => p.id), [...L.xiIds()]);
-          r.push(G.sq.map((p: any) => [L.demand(p, 'ME'), L.demand(p, 'FREE'), L.renewTerms(p)]));
-          const cid = Object.keys(G.clubs)[i % 40]; r.push(G.sq.slice(0, 4).map((p: any) => L.demand(p, cid)));
-          r.push(G.acad.map((k: any) => L.kidRange(k)));
-          if (G.acad[0]) L.signKid(G.acad[0]);
-          r.push(L.interim(), [0, 1, 2].map(d => L.genCoach(d)));
-          if (i % 3 === 0) G.coach.st = 'Intérimaire';
-          G.cands = [0, 1, 2].map(() => L.genCoach(G.div)); L.hire(i % 3); L.fire();
-          L.act(); delete G.saved;
-          return r;
-        },
+      const b = run(g, 3000 + i,
         G => {
           const r: unknown[] = [];
           if (i % 2) { delete G.npc; r.push(nm(G, 'maire'), memTxt(G, 'ultra')); } else npcInit(G);
@@ -191,7 +159,7 @@ describe('Dossiers du président : identiques à l’original', { timeout: 400_0
           act(G);
           return r;
         });
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 });

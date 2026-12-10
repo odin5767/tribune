@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { gold } from './gold.ts';
+import { plain } from './helpers.ts';
 import { srng } from '../../src/util/random.ts';
 import { ITEMS } from '../../src/data/economy.ts';
-import { loadBuilt, loadGame } from '../../scripts/legacy-vm.ts';
+import { loadBuilt } from '../../scripts/legacy-vm.ts';
 
-// Les boutons de l'interface : les gestionnaires d'origine (copie figée tests/ref/ui-handlers.js) sur l'ancien code,
-// contre les gestionnaires actuels de ui.js (qui passent par les actions nommées de src/actions.ts) sur le jeu assemblé.
-// Mêmes clics simulés, même graine, sur des parties réelles → même partie, même négociation, même fiche ouverte.
+// Les boutons de l'interface : les gestes de ui.js (qui passent par les actions nommées de src/actions.ts) sur le jeu assemblé.
+// Clics simulés, graine fixée, sur des parties réelles : la partie, la négociation et la fiche ouverte doivent être celles
+// qu'obtenaient les gestionnaires d'origine sur l'ancien code (empreintes, gold.ts).
 const handlers = (file: string, src: string) => {
   // jusqu'à l'objet donné aux composants Svelte (const UI) ou, dans la copie figée, jusqu'au démarrage
   // (ui.js n'écoute plus les clics : ses gestes, const UIA)
@@ -19,23 +20,21 @@ const FAKE = 'var __on={};var document={addEventListener:(t,f)=>{__on[t]=f},quer
 const TAIL = '\nglobalThis.__ui=(t,tg)=>{tg.classList={contains:()=>false};tg.dataset=tg.dataset||{};tg.closest=()=>tg;(__on[t]||(()=>{}))({target:tg})};'
   + 'globalThis.__ui_state=()=>JSON.parse(JSON.stringify({neg,sheet}));globalThis.__ui_reset=()=>{neg=null;sheet=null};globalThis.__prep=s=>eval(s);'
   + 'globalThis.__setup=s=>{if(s)setup=s;return JSON.parse(JSON.stringify(setup))};';
-const REF = handlers('tests/ref/ui-handlers.js', readFileSync(new URL('../ref/ui-handlers.js', import.meta.url), 'utf8'));
 const CUR = handlers('src/legacy/ui.js', readFileSync(new URL('../../src/legacy/ui.js', import.meta.url), 'utf8'));
 const SPY = ['__ui', '__ui_state', '__ui_reset', '__prep', '__setup'];
-const OLD = loadGame(SPY, FAKE + REF + TAIL), NEW = loadBuilt(SPY, FAKE + CUR + TAIL);
-type Game = typeof OLD;
+const NEW = loadBuilt(SPY, FAKE + CUR + TAIL);
+type Game = typeof NEW;
 /** Un événement de l'interface ; 'prep' prépare la partie (code exécuté avec G) pour atteindre une situation rare */
 type Ev = [type: 'click' | 'change' | 'input', target: Record<string, unknown> | string] | [type: 'prep', code: string];
 
-const firstDiff = (x: any, y: any, p = ''): string => { if (x && y && typeof x === 'object' && typeof y === 'object') { for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { const d = firstDiff(x[k], y[k], p + '.' + k); if (d) return d; } return ''; } return Object.is(x, y) ? '' : p + ' : ' + JSON.stringify(x)?.slice(0, 150) + ' <> ' + JSON.stringify(y)?.slice(0, 150); };
 const strip = (g: any) => { const h = plain(g); if (h) delete h.saved; return h; };
 
 function photos(seed: number, n: number, every: number): any[] {
-  OLD.setRandom(srng(seed)); OLD.setG(null);
+  NEW.setRandom(srng(seed)); NEW.setG(null);
   const out: any[] = [];
   for (let i = 0; i < n; i++) {
-    if (OLD.L.botStep() === 'over') OLD.setG(null);
-    if (i % every === every - 1 && OLD.getG() && OLD.getG().sq.length >= 12) out.push(strip(OLD.getG()));
+    if (NEW.L.botStep() === 'over') NEW.setG(null);
+    if (i % every === every - 1 && NEW.getG() && NEW.getG().sq.length >= 12) out.push(strip(NEW.getG()));
   }
   return out;
 }
@@ -158,9 +157,8 @@ describe('Boutons de l’interface (actions nommées) : identiques à l’origin
     let n = 0;
     PHOTOS.forEach((g, i) => scenarios(g).forEach((evs, k) => {
       if ((i + k) % 2) return;
-      const a = play(OLD, g, 700 + i * 31 + k, evs), b = play(NEW, g, 700 + i * 31 + k, evs);
-      if (process.env.DBG && JSON.stringify(a) !== JSON.stringify(b)) { a.forEach((v, j) => { { const d = firstDiff(v, b[j]); if (d) console.log('DIFF', j, d); } }); }
-      expect(b, `${i} : ${JSON.stringify(evs.map(e => typeof e[1] === "string" ? e[1].slice(0, 40) : [e[1].id, e[1].dataset]))}`).toEqual(a);
+      const b = play(NEW, g, 700 + i * 31 + k, evs);
+      gold(b, `${i} : ${JSON.stringify(evs.map(e => typeof e[1] === "string" ? e[1].slice(0, 40) : [e[1].id, e[1].dataset]))}`);
       n += evs.length;
     }));
     expect(n).toBeGreaterThan(1000);
@@ -190,11 +188,11 @@ describe('Écran de création de partie (actions nommées) : identique à l’or
     EVS.forEach((evs, k) => {
       const run = (x: Game) => { x.setG(null); x.setRandom(srng(900 + k)); x.L.__setup(plain(SETUP));
         const out: unknown[] = [];
-        for (const [t, tg] of evs) { if (x === OLD) x.L.__ui(t, plain(tg)); else x.L.__prep(CREATION(t, tg)); out.push(x.L.__setup(), strip(x.getG())); }
+        for (const [t, tg] of evs) { x.L.__prep(CREATION(t, tg)); out.push(x.L.__setup(), strip(x.getG())); }
         return out; };
-      const a = run(OLD), b = run(NEW);
-      expect(b, `scénario ${k}`).toEqual(a);
-      expect((a.at(-1) as any)?.club?.name, 'la partie est créée').toBeTruthy();
+      const b = run(NEW);
+      gold(b, `scénario ${k}`);
+      expect((b.at(-1) as any)?.club?.name, 'la partie est créée').toBeTruthy();
     });
   });
 });

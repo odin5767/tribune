@@ -1,0 +1,37 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > AK 1`] = `"c6726877f0489f39"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > AP 1`] = `"ece3c5877b052bb8"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > AW 1`] = `"6cab5fa4748eb5ee"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > COACH_STY 1`] = `"4f014b6c4fa35df1"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > DIV 1`] = `"fd84c5b20d10e523"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > FN 1`] = `"47949f1baa042fea"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > FORM 1`] = `"1886853ce0e76f78"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > FS 1`] = `"1ea43f594a1f1775"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > LN 1`] = `"f963dadefdc73921"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > LVL 1`] = `"a8aca942ea1ab625"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > NATP 1`] = `"92a6acd34bfaadec"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > NEAR 1`] = `"05402487b2cb6c3d"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > RO_MIX 1`] = `"ba745c2b91be5fe6"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > RO_OFF 1`] = `"96b649be576db96e"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > ROLES 1`] = `"ad530530edeb8f71"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > STC 1`] = `"4a77abfd8c0e1f39"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > STY 1`] = `"6df403874ea647f0"`;
+
+exports[`Référentiel TypeScript : identique à celui de l’ancien code > STYL 1`] = `"c490325e87982fcc"`;

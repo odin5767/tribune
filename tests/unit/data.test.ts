@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import * as D from '../../src/data/football.ts';
 import { DATA_FILES, dataPrelude, readData } from '../../scripts/data.mjs';
-import { legacy, plain } from './helpers.ts';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 
+// Chaque table doit avoir l'empreinte qu'avait celle de l'ancien code (gold.ts)
 describe('Référentiel TypeScript : identique à celui de l’ancien code', () => {
   const names = ['DIV', 'LVL', 'FN', 'LN', 'NATP', 'ROLES', 'RO_OFF', 'RO_MIX', 'NEAR', 'FS', 'FORM', 'STYL', 'STC', 'AK', 'AW', 'AP', 'COACH_STY', 'STY'] as const;
-  for (const n of names) it(n, () => expect(plain((D as any)[n])).toEqual(plain(legacy[n])));
+  for (const n of names) it(n, () => gold(plain((D as any)[n])));
 });
 
 describe('Cohérence de data/*.json (protège les modifications à la main)', () => {

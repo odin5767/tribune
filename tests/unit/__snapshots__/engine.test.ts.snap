@@ -1,0 +1,681 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 1`] = `"5ed75fc481a9d44b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 2`] = `"b360afc66601599e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 3`] = `"a4b49f15affe9011"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 4`] = `"2b127ee6f7947887"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 5`] = `"ad9d23b0969f368a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 6`] = `"7f71f21339377219"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 7`] = `"9f7c5a077ddbcdac"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 8`] = `"763646a2e217e1c2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 9`] = `"c2dfe8d3c275da6d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 10`] = `"38470b84fcd389dd"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 11`] = `"f9174bbc740fe471"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 12`] = `"537fdb39621e0c8a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 13`] = `"9443ff35c6e8f521"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 14`] = `"f62bb59188d62385"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 15`] = `"01fcc6400af4d5d1"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 16`] = `"956cf7bb9da41bf1"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 17`] = `"7a4c2e81c0893035"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 18`] = `"0693d1a47083d7c6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 19`] = `"ad9522caf629cb82"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 20`] = `"0ffd5516cac375d6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 21`] = `"43293769f3d22423"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 22`] = `"8a21ee8a79958e83"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 23`] = `"c79d540f184d72bf"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 24`] = `"e16cb9648237bad4"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 25`] = `"9ecf821ac14554ab"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 26`] = `"da870cf63f3c1784"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 27`] = `"f0c99257f1d32846"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 28`] = `"c4cc877294942e97"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 29`] = `"e6076f92a031c760"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 30`] = `"074f1bc3df8d5303"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 31`] = `"b0a411692e0e4608"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 32`] = `"fdf7121036b0fa7a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 33`] = `"a56cdc7dc2409327"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 34`] = `"6f25f64b79ab6e03"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 35`] = `"0fa7673218349d37"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 36`] = `"08c3aa2f70948c33"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 37`] = `"cc129487ae99ddab"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 38`] = `"ed510ce87522cbb1"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 39`] = `"089fdad4ac952854"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 40`] = `"407cf915f73f1543"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 41`] = `"dbd6ea4f9b8f5ad3"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 42`] = `"dd1360d8d305b6c7"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 43`] = `"04cdabb91bf42a62"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 44`] = `"da1f0ca99942f809"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 45`] = `"80723db5586e54cb"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 46`] = `"0d819d0882feb31f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 47`] = `"237a4b6c191667aa"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 48`] = `"e7304c50e3ce2912"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 49`] = `"b43d2be482a6881a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 50`] = `"bfaf84f162308ea2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 51`] = `"65d5f8549afad2dd"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 52`] = `"c2c36bb5ce11ed3d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 53`] = `"2a54c0704b09748e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 54`] = `"54596f25214f9fef"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 55`] = `"76e67725e5ba107a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 56`] = `"cb89781c800bd81e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 57`] = `"e74c42b43c88458a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 58`] = `"8a8fb38f7c4461e2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 59`] = `"6273c25acf468272"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 60`] = `"293f1f7c147e33cb"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 61`] = `"266f4fd3e6e46d95"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 62`] = `"81ee433d7ca1ec43"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 63`] = `"26310a5fa5227904"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 64`] = `"82ae6044378f609b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 65`] = `"37142c06d428fde3"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 66`] = `"192f31a56a6a0db6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 67`] = `"9f1a7a0f509f0af7"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 68`] = `"183dddb62718b648"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 69`] = `"5cdea0df7a542559"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 70`] = `"dc54f38753f8d5ef"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 71`] = `"a25c55b2a28c3b4e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 72`] = `"c5763818988e1414"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 73`] = `"1e640fd308b3d81d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 74`] = `"70d8e5763984a147"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 75`] = `"52bd1c0ff79cea8d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 76`] = `"34291826f4c46081"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 77`] = `"a8291cb6b726812f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 78`] = `"97a46b2e2bed0f73"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 79`] = `"3ba8ce404595db59"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 80`] = `"7e55d25556723db2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 81`] = `"f3405aa07e56cd22"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 82`] = `"b84cccf545f69f65"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 83`] = `"3608ea8ddd271c03"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 84`] = `"5302444a28557307"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 85`] = `"e3390649acd5c101"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 86`] = `"e743a367e4aadb5c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 87`] = `"f8fdae535abd256b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 88`] = `"d72a3023fd1b9b5f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 89`] = `"596ed58ee0be3925"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 90`] = `"78635741af18a2a0"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 91`] = `"1ebd6da62b599c19"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 92`] = `"f4aaf2db919d052e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 93`] = `"bd50ef2429b189b3"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 94`] = `"9492f5ee1f8c815a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 95`] = `"4f00b27c9d924408"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 96`] = `"4ae060b1c2bc9beb"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 97`] = `"3be778610f102045"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 98`] = `"cc4eff4f51212670"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 99`] = `"4676d58ad0624f97"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 100`] = `"e50a00edbbb2ee66"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 101`] = `"db4022ec1358bc1d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 102`] = `"e92ed324a5821fd8"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 103`] = `"730801b0f3b05109"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 104`] = `"d6878e755b69835e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 105`] = `"1b10825d88bbff2f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 106`] = `"c86e36574ededac9"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 107`] = `"62ef462e8a4025c7"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 108`] = `"fe9da7e175a06d74"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 109`] = `"2668611882aaf494"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 110`] = `"49aceb8efe85bf9e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 111`] = `"d438e9201b0bf399"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 112`] = `"1569946ef65ce526"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 113`] = `"300dfcf8f5483635"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 114`] = `"293c90f50df4121d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 115`] = `"13d57e7951f305ad"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 116`] = `"aafa83c8206ca76c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 117`] = `"6219604436e3a376"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 118`] = `"8a84767530a13198"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 119`] = `"9a04f055328fe4de"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 120`] = `"1e63ab7b03b10e4d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 121`] = `"46f51a0310af7b27"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 122`] = `"2062df2524fada7f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 123`] = `"989604de5133295e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 124`] = `"f59b22acf6e276ce"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 125`] = `"98921f57a5d3c642"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 126`] = `"e783f8525b1fe3b6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 127`] = `"befed0760cba26b5"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 128`] = `"ddbc3a12549e8f6e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 129`] = `"b66758128dfd9a94"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 130`] = `"06ea98da6916062b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 131`] = `"3cf70889e8e74f4c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 132`] = `"e028619870379982"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 133`] = `"ad556accbba4080b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 134`] = `"baec5c452dd0fe81"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 135`] = `"120540110e5aadee"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 136`] = `"c70c145ebfd90191"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 137`] = `"7413fef60d101fcf"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 138`] = `"ebcac1aa1cb047b6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 139`] = `"29aa246358c6239c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 140`] = `"2f6c4f5e34904aa1"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 141`] = `"5fbce3bb8cce7a18"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 142`] = `"ae02235d88295bbf"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 143`] = `"07fc16e07e96c0b3"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 144`] = `"93d8f824ba3f70a2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 145`] = `"246cbc7222497611"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 146`] = `"13794bcc65766d45"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 147`] = `"aaf78086e26a07f3"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 148`] = `"460044fa3a9a3d15"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 149`] = `"cccd57eb5a950498"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 150`] = `"79e74bb3bef3140c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 151`] = `"8c2e4efe00078d14"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 152`] = `"8024d009a22d102d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 153`] = `"b3128e0af3103f13"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 154`] = `"e07d7c42f6fe4d3f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 155`] = `"8eec5d06e27a1111"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 156`] = `"b9dd5307dd2cd1d2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 157`] = `"bd1bf6640a14f0aa"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 158`] = `"7072cc66adcc6525"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 159`] = `"cd6e0daaa5d77961"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 160`] = `"214ca61bbaf45a15"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 161`] = `"4242c503d884d172"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 162`] = `"ed2d24fadcbb9001"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 163`] = `"6225d84730ce4c2b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 164`] = `"8db2de37f5c98b8f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 165`] = `"f9b2acdb7b70c8ab"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 166`] = `"1e08f6f3ceacb5a5"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 167`] = `"e3a7dd4bc1c3a6e9"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 168`] = `"154967d4b84b312d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 169`] = `"33a8f93c0808e92e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 170`] = `"6567403ba525e5ed"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 171`] = `"75eb6cb2161dadc1"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 172`] = `"071312b60b4ab575"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 173`] = `"82bc9febf0f934cb"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 174`] = `"fe373cc68ec708d2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 175`] = `"39c0c7fc6c013bd6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 176`] = `"c3323c446c5c38a2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 177`] = `"316cdf83fb7df542"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 178`] = `"ef35de016a04fbaa"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 179`] = `"e0b04bd457164d9d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 180`] = `"5c548b63179f04a4"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 181`] = `"577dff733579c08f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 182`] = `"cd70a0e3674c639b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 183`] = `"9d6515d9da07bcad"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 184`] = `"c292af3c6a9eb64a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 185`] = `"2cfe56780f9e1e12"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 186`] = `"ba2b6d36d65f1f57"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 187`] = `"44cce88c196d7e02"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 188`] = `"e86fb5aba2149624"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 189`] = `"402c908c7eee4807"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 190`] = `"dfe2db8aa2183e18"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 191`] = `"c6758fcb4bd6dc32"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 192`] = `"7b3fca669b4f00fc"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 193`] = `"a11911081e3a6045"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 194`] = `"df4f6ef41e121879"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 195`] = `"4993901fa84ebfa9"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 196`] = `"fe48d553417e7ad8"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 197`] = `"df9342c1e8a7772e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 198`] = `"6a9b183f686af2d6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 199`] = `"cba009358d496e1d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 200`] = `"e3e2df59993ba28c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 201`] = `"712213a43768499b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 202`] = `"86660b246332b194"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 203`] = `"12f903935ebe5fec"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 204`] = `"3fc39e4dbd959b9c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 205`] = `"06dd4a2cd0567cec"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 206`] = `"85d352f5dd16211c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 207`] = `"4dd4de2e6ed043fb"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 208`] = `"090ebbc806285647"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 209`] = `"422263e33f75ac0d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 210`] = `"4d361e00996bccd0"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 211`] = `"67d4063f0244d0ba"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 212`] = `"ea4743906269bcab"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 213`] = `"3abd09784a5ad692"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 214`] = `"db66d3d63d19b52a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 215`] = `"b0a776624a923547"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 216`] = `"e867f07771afb349"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 217`] = `"ea73d5fbb06bbb40"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 218`] = `"499ee42a004c51a8"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 219`] = `"588f51a47df98c8e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 220`] = `"97eb18bb4425b338"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 221`] = `"671080e551bb890c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 222`] = `"d4fb2c8711f244dd"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 223`] = `"a1cbf9c22e79c88f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 224`] = `"67213511c830de59"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 225`] = `"50bb6914646c551a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 226`] = `"4381c749fae30fff"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 227`] = `"94bee8c78cfa3f3c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 228`] = `"54d2180c99ac8bf9"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 229`] = `"60cdcc94c0d3b9bd"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 230`] = `"1a0b193a89032ca1"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 231`] = `"d68e24d27de7b097"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 232`] = `"ef6a48a4232f6098"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 233`] = `"b2865b53b8b829bd"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 234`] = `"0681ac36b8690530"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 235`] = `"c50e9717dfa69bdf"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 236`] = `"4e7be7f55324a4bb"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 237`] = `"8d5ecf84431169c7"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 238`] = `"7ff0f3d6bbeefd4e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 239`] = `"e8ca5739ba52be27"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 240`] = `"64e25aeef2748ba0"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 241`] = `"ce2e190ce56e45e5"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 242`] = `"b7a73829a931c833"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 243`] = `"5aceef734a96c6da"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 244`] = `"19d40f501a0a836f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 245`] = `"7d8336cf7d53cadf"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 246`] = `"55419ae99b5ea263"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 247`] = `"4a311f65583ab21f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 248`] = `"322102d4f6e44d25"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 249`] = `"3777f939303f9651"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 250`] = `"6dd7c01646133bf1"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 251`] = `"31b7038505ff10af"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 252`] = `"ab8685bba290a096"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 253`] = `"ef1c83a39660ebd6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 254`] = `"2368cad815ded8ab"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 255`] = `"5472e5052526cf22"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 256`] = `"2456bf388832a36a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 257`] = `"f0a3948cd6c720cb"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 258`] = `"2a99305c994570aa"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 259`] = `"f9f010f03b36a8f8"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 260`] = `"7bed27e204b975b9"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 261`] = `"9e6560b54c25f107"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 262`] = `"8869ff1b49718e6e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 263`] = `"df108e08e72ddc9e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 264`] = `"10239a4e000c9765"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 265`] = `"336c7249b825d392"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 266`] = `"50d9170c19db4b67"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 267`] = `"5c5c1afe59630ddb"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 268`] = `"70f2ab283a14a057"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 269`] = `"78487ac5cc43118d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 270`] = `"490d55c1259f5544"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 271`] = `"905b9bd1534d54a5"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 272`] = `"b1163c8bd6b5bc1f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 273`] = `"243e40bb0d3e9cdd"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 274`] = `"580cc9bf65540f40"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 275`] = `"856ed4e8cce2b6a0"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 276`] = `"d7a2002848f6b63a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 277`] = `"3f83632bd069c06b"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 278`] = `"0fd70adce875a7db"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 279`] = `"9eef228ace6204a0"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 280`] = `"3a749ba158a0d467"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 281`] = `"77f79858d9534260"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 282`] = `"6c44e105dc7eb01a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 283`] = `"0439535d56fc44b8"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 284`] = `"3bc614db8473166e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 285`] = `"a51214496cbfaf61"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 286`] = `"8e74fea6333dd07d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 287`] = `"49389a27f0a40624"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 288`] = `"126595028bb76c34"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 289`] = `"1ef9da51fd930cc6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 290`] = `"434e7303ec435739"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 291`] = `"32d2a99c9e2b7aed"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 292`] = `"1a69abbde02c93c0"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 293`] = `"9056dbdcdf75b1cf"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 294`] = `"f0db993a705aa1f0"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 295`] = `"818040272c336f6e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 296`] = `"373279c1773ca44f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 297`] = `"a69b63fe9fd6a471"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 298`] = `"8d6910b225dc71cf"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 299`] = `"b2fe078190f99cf4"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > 300 matchs : mêmes événements, buts, tirs, possession, minutes jouées 300`] = `"098ed224187de767"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 1`] = `"2a466cea333aea5f"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 2`] = `"b39d141c75dc6824"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 3`] = `"fd21f35756ca1506"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 4`] = `"d2de6234dacefde1"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 5`] = `"6e359c34e9a9467c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 6`] = `"644d81db8cd5d46e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 7`] = `"670a9a178f472b84"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 8`] = `"93be56f866548435"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 9`] = `"868fe71bf45b874e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 10`] = `"ebd103be908ee73a"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 11`] = `"3c9eacd49b00a041"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 12`] = `"2992d5272eadc381"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 13`] = `"25191dfc94260040"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 14`] = `"c762061ed5eb1dc7"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 15`] = `"acd68d177129e900"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 16`] = `"1023ef92e1876b14"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 17`] = `"7b6ed97d7300d4a8"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 18`] = `"167ab086349a0fc2"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 19`] = `"4ccdc2dbbfb6696e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 20`] = `"cef69676a62b99c6"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 21`] = `"982f77a7f09d2988"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 22`] = `"92c7d3ba50abfc21"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 23`] = `"c017401179b37963"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 24`] = `"9b120ad0acad9ee8"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 25`] = `"59b6945f43b19c17"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 26`] = `"05f6aad9159f5f90"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 27`] = `"e098a705490b6db7"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 28`] = `"78510fd4f3b8029d"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 29`] = `"7ce486d7b77b7077"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 30`] = `"8db6e57be29e3146"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 31`] = `"386a84273e3d470c"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 32`] = `"f39e20a2c73f921e"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 33`] = `"e175cc7c8b8f6d35"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 34`] = `"b93c46cd0ec11765"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 35`] = `"05fbe782e1292239"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 36`] = `"6d022882fd1274e9"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 37`] = `"96282b0c28370498"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 38`] = `"8bfdea8023402ea7"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 39`] = `"5994e003c3365a60"`;
+
+exports[`Moteur de match : identique à src/legacy/engine.js > oppSide : même onze et même banc pour chaque club de la sauvegarde 40`] = `"d191d3bb64771749"`;

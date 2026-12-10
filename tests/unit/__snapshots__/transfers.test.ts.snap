@@ -1,0 +1,425 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Mercato IA : identique à l’original > acheteur pour des centaines de joueurs (toutes valeurs, toutes divisions minimales) 1`] = `"4106c1cf41e2e866"`;
+
+exports[`Mercato IA : identique à l’original > acheteur pour des centaines de joueurs (toutes valeurs, toutes divisions minimales) 2`] = `"6ec9577a71b55eb8"`;
+
+exports[`Mercato IA : identique à l’original > acheteur pour des centaines de joueurs (toutes valeurs, toutes divisions minimales) 3`] = `"6b9b0dad7ebcec8c"`;
+
+exports[`Mercato IA : identique à l’original > acheteur pour des centaines de joueurs (toutes valeurs, toutes divisions minimales) 4`] = `"86ac43787edfe839"`;
+
+exports[`Mercato IA : identique à l’original > acheteur pour des centaines de joueurs (toutes valeurs, toutes divisions minimales) 5`] = `"d9ebc4d8eb46c26a"`;
+
+exports[`Mercato IA : identique à l’original > acheteur pour des centaines de joueurs (toutes valeurs, toutes divisions minimales) 6`] = `"8dadce198c66dbd5"`;
+
+exports[`Mercato IA : identique à l’original > acheteur pour des centaines de joueurs (toutes valeurs, toutes divisions minimales) 7`] = `"be2658fda70cd8dc"`;
+
+exports[`Mercato IA : identique à l’original > acheteur pour des centaines de joueurs (toutes valeurs, toutes divisions minimales) 8`] = `"15e320bcf5f625ce"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 1`] = `"56a210cd58aa1af5"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 2`] = `"d90e59b8b4fbb3b2"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 3`] = `"03f58031ecce1fcb"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 4`] = `"0f95d4aeb27b666a"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 5`] = `"3d53ebdb00359c75"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 6`] = `"56038eb450d4b55f"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 7`] = `"a3f697c25a4b9fdf"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 8`] = `"511ae16d88a42256"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 9`] = `"5b451e1b1b123ebe"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 10`] = `"1ae9ce3cfedbe2cc"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 11`] = `"5d55ad1471bf3ce4"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 12`] = `"18d4da00902ad5ad"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 13`] = `"232b40c5c20315fd"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 14`] = `"173a55925870b4c2"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 15`] = `"189b5cbf69498e03"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 16`] = `"2e8f1ee4736688f2"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 17`] = `"d119deca38fa6afb"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 18`] = `"f44b264a46462af8"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 19`] = `"d4832911863c3fab"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 20`] = `"6840fccf04b3ab3a"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 21`] = `"138fef2eb09b4827"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 22`] = `"b7c0af883e8e53bf"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 23`] = `"a028047131cfc959"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 24`] = `"8bdfd1488b8c47da"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 25`] = `"f4c9f336604a1566"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 26`] = `"7a9b395449e3370c"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 27`] = `"c4dafa7d74eb0e79"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 28`] = `"a3855729bb0dcc2b"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 29`] = `"f5fe1854c6cd8d2c"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 30`] = `"3d967442d2b02c38"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 31`] = `"2f3a89e1154f158e"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 32`] = `"0bed5a57355d7999"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 33`] = `"973e4111c872ead3"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 34`] = `"c1a825c3824a2157"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 35`] = `"c25cca9c72bfa87c"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 36`] = `"c5982ec1b67ea6b5"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 37`] = `"c4f28c2b422aed34"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 38`] = `"656bb52904b15b1f"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 39`] = `"c109a50ff0403228"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 40`] = `"234ace71e8f1dd7c"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 41`] = `"84f2991661e5b2d5"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 42`] = `"7ffc7c946893fc0b"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 43`] = `"9081214cf8555f8f"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 44`] = `"5c8a8e7992692469"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 45`] = `"04b9d66862ccc6c6"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 46`] = `"48036ce8777758d8"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 47`] = `"37d49a48661ce173"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 48`] = `"1c6b1cda97534410"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 49`] = `"3a1df24a91b42db1"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 50`] = `"fdc4e772b5db3ca5"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 51`] = `"a095067514adfb6d"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 52`] = `"af01f3380e783133"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 53`] = `"fdf18309e4923c4e"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 54`] = `"24cbcfdc7b5e0e9a"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 55`] = `"4b8d7328b3f1d576"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 56`] = `"9877b353ab20ea78"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 57`] = `"20d4535ae9a513e7"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 58`] = `"e0c572a51c7df32a"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 59`] = `"c7028803a43d8d11"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 60`] = `"52d430630903a0ba"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 61`] = `"1f2bed54facbef2c"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 62`] = `"1ef5e0e111bf43a0"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 63`] = `"d58aa3e182b0ca8f"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 64`] = `"0a8c469dfca14ee5"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 65`] = `"953bcb940c95029d"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 66`] = `"8c3eea16e01aeca3"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 67`] = `"44a88552599ac1e5"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 68`] = `"3d600096aa3af37b"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 69`] = `"bbbd470579ea0551"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 70`] = `"674f99a9ce3e2ec6"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 71`] = `"bda3805342636e0b"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 72`] = `"0649def27911f59b"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 73`] = `"1afd80f8041c7659"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 74`] = `"a9034231de18642d"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 75`] = `"f6a0c6d0048c6d6d"`;
+
+exports[`Mercato IA : identique à l’original > fenêtre de transferts des clubs IA 76`] = `"ec60e5a1a5a238f5"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 1`] = `"3a50938993668943"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 2`] = `"5463088248cfce5a"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 3`] = `"5876dc4a3eb4b58f"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 4`] = `"721f5295c52c4a35"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 5`] = `"ef4dd70250820b1b"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 6`] = `"8973ac01fd567cbc"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 7`] = `"2b5aed20fa844d06"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 8`] = `"271fbb95c887e9e9"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 9`] = `"f72b398844f1bcf6"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 10`] = `"6faa900d67a7b81f"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 11`] = `"bcc1582472a94fae"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 12`] = `"b81a16d2e698aec7"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 13`] = `"3a497278428054b9"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 14`] = `"7af50f29bda86988"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 15`] = `"7796fa2dd433745d"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 16`] = `"2819043c545d0809"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 17`] = `"8fb0eb7e546b0d5a"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 18`] = `"5ba625928b1ca7af"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 19`] = `"718ca1c8290aed31"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 20`] = `"7275d54ade116163"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 21`] = `"20398923e39c5b9d"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 22`] = `"298fcbcc9b5f9cc9"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 23`] = `"10a116f8a45f8032"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 24`] = `"953746b7ce5d2cc0"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 25`] = `"7bc5f95f2e77e260"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 26`] = `"e82cb494e59747fa"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 27`] = `"fd7c4a91e2660959"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 28`] = `"4a25ad5ccace21e3"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 29`] = `"53b2464e1a37e947"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 30`] = `"646629a1d398e841"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 31`] = `"c2a54f9842d56731"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 32`] = `"5ea84fc0f2b83c60"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 33`] = `"6cd3f28568c81d34"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 34`] = `"40dbf19aaaa3e548"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 35`] = `"b9d14bf4c19b8d65"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 36`] = `"1a2a0672b4bdc3f8"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 37`] = `"20645a8880bff2fd"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 38`] = `"32116e9aafbf969a"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 39`] = `"fc23d425fe766951"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 40`] = `"a55aa379478c341b"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 41`] = `"444aec7d52e2bd9d"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 42`] = `"107a7c971367ac12"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 43`] = `"7c2d6163d4da332c"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 44`] = `"158799888c07a720"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 45`] = `"abe4a7eeda669e21"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 46`] = `"af77790cd521b862"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 47`] = `"dfa4977374b472d9"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 48`] = `"53a1077fac98b6b8"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 49`] = `"ba5a65240dc50e30"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 50`] = `"eb661533ec43f2e8"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 51`] = `"907056b148b280c9"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 52`] = `"3f4fb274ff5b9c35"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 53`] = `"39be5cf1af735ea8"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 54`] = `"3453a544993965ec"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 55`] = `"eab9694fd1b60630"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 56`] = `"f0633aff85b6db7b"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 57`] = `"99530ab3e6848abc"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 58`] = `"2e06326560a66869"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 59`] = `"d1bfcdcabd6cdc8c"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 60`] = `"1e00a2c8be4915f0"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 61`] = `"1066efe8d2f642d6"`;
+
+exports[`Mercato IA : identique à l’original > trouver, retirer un joueur ; trouver un acheteur 62`] = `"51a1484604d7b711"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 1`] = `"4118b6af44c8e843"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 2`] = `"78d7ac4571409053"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 3`] = `"18a4223cba0b0304"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 4`] = `"66cab19c8c74ac16"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 5`] = `"26980c6c259d7ad9"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 6`] = `"de4768be06054a29"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 7`] = `"ca5bc1b516187ddd"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 8`] = `"4db8537f22e262e6"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 9`] = `"37aa73f7288684a8"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 10`] = `"33a4fd6e4b921ff5"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 11`] = `"930e786933bc02c6"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 12`] = `"4662b1413b7b091e"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 13`] = `"c5be5a646a260ea7"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 14`] = `"45c69d097bfbcac5"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 15`] = `"cbca181c5737eb1c"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 16`] = `"f2cad5ee120645b7"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 17`] = `"0913d798a7de1e04"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 18`] = `"97888ac2fdb26220"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 19`] = `"48fa1c80fa8c8296"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 20`] = `"eed29dd207831f74"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 21`] = `"a6f76b6caba37f96"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 22`] = `"55eb0de0c9ffc50d"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 23`] = `"ffa349a897590f36"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 24`] = `"a642cd63cdddbfb9"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 25`] = `"92a56a6b7047ce07"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 26`] = `"6a4a6e18436e491d"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 27`] = `"3fbbbab74d30e1e3"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 28`] = `"64b2d232a05f7082"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 29`] = `"b4f83cb33ec8c8d1"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 30`] = `"cee71b4c3d835e2c"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 31`] = `"c087cda3d7af7109"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 32`] = `"8e2fd87bde19be8b"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 33`] = `"a3595a07de4b677f"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 34`] = `"13870cd55b3de0fa"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 35`] = `"151b00d6a277e011"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 36`] = `"f10251c4393b7911"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 37`] = `"1c44b1b319e74720"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 38`] = `"945eeb49063caae7"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 39`] = `"c6fdcf7213407cf9"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 40`] = `"a367605242cbebe3"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 41`] = `"a5183a02513da6dc"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 42`] = `"9e7af6dfef6134e5"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 43`] = `"1be8effe1ba0f606"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 44`] = `"07cf6d468b73f2f6"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 45`] = `"1bad1f6960415fed"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 46`] = `"a5a273a8dfee3429"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 47`] = `"e5e7d3016d68aab4"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 48`] = `"1f1df18d467d0584"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 49`] = `"3448a57d962208cb"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 50`] = `"0d677ce2ecc1acbe"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 51`] = `"10e6f7fff2a4d776"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 52`] = `"662e498d3fd22c95"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 53`] = `"61da098ea4f27516"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 54`] = `"9908bfd29a733540"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 55`] = `"0202ad8353b7c91c"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 56`] = `"e37694176727b55b"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 57`] = `"442e4c676c58f9d6"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 58`] = `"27cb187728485681"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 59`] = `"1c0abe2e6744c47c"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 60`] = `"c16f825669471ee9"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 61`] = `"385d29c79d6fcbff"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 62`] = `"a7f1cebfe328eda4"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 63`] = `"98b3a27a5a1ac8c8"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 64`] = `"9e9edfce66ab5c40"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 65`] = `"37a023ed4ea6d992"`;
+
+exports[`Mercato IA : identique à l’original > vente d’un de nos joueurs (club IA ou étranger, jeune ou non, joueur imposé) 66`] = `"a681186056c342a5"`;

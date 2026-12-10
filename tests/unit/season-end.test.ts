@@ -1,21 +1,18 @@
-import { describe, expect, it } from 'vitest';
-import { plain } from '../legacy.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { plain } from './helpers.ts';
+import { gold } from './gold.ts';
 import { setRandom, srng } from '../../src/util/random.ts';
 import type { GameState, Player } from '../../src/types.ts';
 import { ourRoll, seasonEnd } from '../../src/season/seasonEnd.ts';
 import * as C from '../../src/world/ourclub.ts';
-import { gameHarness } from './game.ts';
+import { jouer, run } from './game.ts';
+import { photographier } from './espion.ts';
 
-// Crochet : chaque appel de seasonEnd dans l'ancien jeu est précédé d'une photo de la partie
-const HOOK = 'const __se=seasonEnd;var __ends=[];seasonEnd=function(){__ends.push(JSON.parse(JSON.stringify(G)));return __se()};'
-  + 'function __takeEnds(){const e=__ends;__ends=[];return e}';
-const { game, L, same } = gameHarness(['seasonEnd', 'ourRoll', 'esc', 'log', 'clubName', 'own', 'genKid', 'acadCap',
-  'celebrate', 'leaveClub', 'setRec', '__takeEnds'], HOOK);
+// Crochet : chaque appel de seasonEnd est précédé d'une photo de la partie. Résultats comparés aux empreintes de l'original (gold.ts)
+vi.mock('../../src/season/seasonEnd.ts', async orig => (await import('./espion.ts')).espionner(await orig(), ['seasonEnd']));
 
 function ends(seed: number, steps: number): GameState[] {
-  game.setRandom(srng(seed)); game.setG(null);
-  for (let i = 0; i < steps; i++) if (game.L.botStep() === 'over') game.setG(null);
-  return game.L.__takeEnds();
+  return photographier<GameState>(() => jouer(seed, steps));
 }
 const BASE = [...ends(31, 800), ...ends(32, 800)];
 
@@ -61,8 +58,8 @@ describe('Fin de saison : identique à l’original', { timeout: 120_000 }, () =
   it('seasonEnd : bilan, objectif, trophées, montée, descente, National 2, DNCG, renvoi', () => {
     const seen = new Set<string>();
     SNAPS.forEach((g, i) => {
-      const [b, a] = same(g, 500 + i, () => L.seasonEnd(), G => seasonEnd(G));
-      expect(b).toEqual(a);
+      const b = run(g, 500 + i, G => seasonEnd(G));
+      gold(b);
       const h = (b as [unknown, GameState])[1], txt = h.modal!.lines!.join(' ');
       seen.add(h.modal!.k);
       for (const w of ['CHAMPION DE FRANCE', 'MONTÉE', 'Repêché', 'Relégation en National 2', 'Relégation en Ligue', 'Qualifié pour', 'rétrogradation administrative', 'encadrement', 'Objectif atteint', 'Objectif manqué', 'Droits TV'])
@@ -77,8 +74,8 @@ describe('Fin de saison : identique à l’original', { timeout: 120_000 }, () =
     const seeds: number[] = [];
     for (let s = 1; seeds.length < 6; s++) { const v = srng(s)(); if (v > .29 && v < .31) seeds.push(s); }
     for (const s of seeds) {
-      const [b, a] = same(g, s, () => L.seasonEnd(), G => seasonEnd(G));
-      expect(b).toEqual(a);
+      const b = run(g, s, G => seasonEnd(G));
+      gold(b);
     }
   });
 
@@ -89,24 +86,20 @@ describe('Fin de saison : identique à l’original', { timeout: 120_000 }, () =
       h.sq[0].age = 34; h.sq[1].ct = 1; h.sq[1].aca = 1; h.sq[1].age = 20;
       const c = Object.values(h.clubs)[i % 5]; if (c.sq[0]) c.sq[0].lo = 'ME';
       h.debt = 1e6 * i;
-      const [b, a] = same(h, 600 + i, () => { const l: string[] = []; L.ourRoll(l, 'Ligue 3'); return l; },
+      const b = run(h, 600 + i,
         G => { const l: string[] = []; ourRoll(G, l, 'Ligue 3'); return l; });
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 
   it('vie du club : journal, nouveaux joueurs, enfants, départs, records, trophées', () => {
     BASE.forEach((g, i) => {
-      const [b, a] = same(g, 700 + i,
-        G => { const p = G.sq[i % G.sq.length]; p.tm = [0, 10, 80][i % 3]; p.tg = [0, 30, 5][i % 3]; // chaque seuil du panthéon seul
-          L.log('Essai <b>'); L.own({ ...p, h: undefined, fit: undefined }); L.celebrate('Coupe', 'cup', 'Bravo');
-          L.leaveClub(p, 'transfert'); L.setRec('best', i, 'x'); L.setRec('best', i - 1, 'y');
-          return [L.genKid(10), L.genKid(14), L.acadCap(), L.clubName('ME'), L.clubName(G.L[0][1]), L.clubName('inconnu'), L.esc(`<a href="x">'&'</a>`)]; },
+      const b = run(g, 700 + i,
         G => { const p = G.sq[i % G.sq.length]; p.tm = [0, 10, 80][i % 3]; p.tg = [0, 30, 5][i % 3]; // chaque seuil du panthéon seul
           C.log(G, 'Essai <b>'); C.own(G, { ...p, h: undefined, fit: undefined }); C.celebrate(G, 'Coupe', 'cup', 'Bravo');
           C.leaveClub(G, p, 'transfert'); C.setRec(G, 'best', i, 'x'); C.setRec(G, 'best', i - 1, 'y');
           return [C.genKid(G, 10), C.genKid(G, 14), C.acadCap(G), C.clubName(G, 'ME'), C.clubName(G, G.L[0][1]), C.clubName(G, 'inconnu'), C.esc(`<a href="x">'&'</a>`)]; });
-      expect(b).toEqual(a);
+      gold(b);
     });
   });
 });
