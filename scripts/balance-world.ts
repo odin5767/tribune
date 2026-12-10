@@ -6,7 +6,8 @@ import { srng } from '../src/util/random.ts';
 
 export interface WorldResult { seed: number; res: any[]; errors: string[]; seconds: number }
 
-/** offres : offres des clubs IA pour nos joueurs (réglage du jeu, actif par défaut comme dans le jeu ; --sans-offres pour l'ôter) */
+/** offres : réglages du jeu ajoutés depuis l'original (offres des clubs IA pour nos joueurs, conférences de presse), actifs
+ * comme dans le jeu ; --sans-offres pour les ôter (banc de l'original) */
 export function runWorld(seed: number, SEASONS: number, offres = true): WorldResult {
   const game = loadBuilt();
   game.setRandom(srng(seed));
@@ -18,7 +19,7 @@ export function runWorld(seed: number, SEASONS: number, offres = true): WorldRes
     while (seasons < SEASONS && steps < SEASONS * 20000) {
       steps++;
       const G = game.getG();
-      if (G && offres && G.opt && G.opt.offres == null) G.opt.offres = true;
+      if (G && offres && G.opt && G.opt.offres == null) Object.assign(G.opt, { offres: true, presse: true });
       // Renvoi du président : on note et on recommence une partie (comme le bot du navigateur)
       if (G && G.over) { res.push({ over: G.over }); game.setG(null); continue; }
       // Photo du monde à chaque fin de saison, y compris en National 2 (le banc navigateur ratait ces saisons-là)

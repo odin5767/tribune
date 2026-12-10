@@ -205,6 +205,8 @@ export function completer(g: GameState): GameState {
   if (o.offres == null) o.offres = true;
   // palmarès du football français (g.wh), tenu de la même façon
   if (o.hist == null) o.hist = true;
+  // conférences de presse avant les gros matchs et après trois défaites (étape 6), même principe
+  if (o.presse == null) o.presse = true;
   return g;
 }
 

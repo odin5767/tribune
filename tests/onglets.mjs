@@ -122,7 +122,7 @@ const compare = tab => page.evaluate(tab => {
       txt.includes('Buteur') && 'buteur', txt.includes('Meilleure moyenne') && 'moyenne'].filter(Boolean).map(x => 'effectif:' + x) }; }
   if (tab === 'finances') return { diff, seen: [G.fin.length ? 'historique' : '', (G.sea?.cash || []).length > 1 ? 'courbe' : 'sans-courbe', G.abo ? 'abonnés' : '',
     G.debt > 0 ? 'dette' : 'sans-dette', main.querySelector('#repay:not([disabled])') ? 'remboursable' : '', G.capRaise ? 'capital-levé' : '', G.dncg ? 'dncg' : '', G.inf && !G.inf.own ? 'loyer' : 'propriétaire'].filter(Boolean).map(x => 'finances:' + x) };
-  return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
+  return { diff, seen: [G.pending[0] ? (G.pending[0].out == null ? 'dossier-choix' : 'dossier-réponse') : '', G.pending[0]?.id === 'conf' ? 'dossier-conférence' : '', main.querySelector('.vs') ? 'adversaire' : '', main.querySelector('.board') ? 'dernier-match' : 'infos',
     main.querySelector('.alerts') ? 'alertes' : 'rien', G.cal[G.ci]?.t || 'fin', G.opt.live ? 'direct' : 'sans-direct'].filter(Boolean) };
 }, tab);
 const TABS = ['bureau', 'finances', 'club', 'mercato', 'stade', 'sponsors', 'tactique', 'identite', 'recherche', 'scout', 'acad', 'med', 'classement', 'clubs', 'monde', 'perso', 'histoire', 'saves'];
@@ -1142,7 +1142,7 @@ try {
 await browser.close();
 const need = ['forcé-fiche-club-titré', 'forcé-primes de match versées', 'forcé-fiche-nôtre avec clauses', 'forcé-négo-club avec intéressement', 'forcé-négo-club, joueur clé, intéressement', 'forcé-négo-joueur, toutes les clauses',
   'forcé-négo-prolongation, part variable', 'forcé-négo-joueur, clauses en Ligue 1', 'clic-négo-intéressement', 'clic-négo-clauses', 'forcé-consigne-derby', 'forcé-consigne-derby consigne', 'forcé-consigne-derby consigne contraire', 'forcé-consigne-derby consigne périmée', 'forcé-consigne-coupe quarts', 'forcé-consigne-match ordinaire', 'clic-consigne-prud', 'clic-consigne-pres', 'clic-consigne-rot', 'clic-consigne-aucune',
-  'dossier-choix', 'dossier-réponse', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
+  'dossier-choix', 'dossier-réponse', 'dossier-conférence', 'adversaire', 'dernier-match', 'alertes', 'direct', 'sans-direct', 'L', 'I', 'forcé-P', 'forcé-C', 'forcé-END', 'forcé-après',
   'finances:historique', 'finances:courbe', 'finances:sans-courbe', 'finances:abonnés', 'finances:dette', 'finances:sans-dette', 'finances:remboursable', 'finances:capital-levé', 'finances:dncg', 'finances:loyer', 'finances:propriétaire', 'ratio-79', 'ratio-81', 'ratio-84', 'ratio-86', 'forcé-recruteurs salariés',
   'clic-#loan', 'clic-#repay', 'clic-#capr', 'clic-prix',
   ...['trous', 'courbe', 'prolonger', 'blessé', 'suspendu', 'en-vente', 'imposé', 'fin-contrat', 'international', 'joueur-prêté', 'effectif-court', 'candidats', 'prêter', 'mercato-prêt-23', 'intérim', 'buteur', 'moyenne'].map(x => 'effectif:' + x),

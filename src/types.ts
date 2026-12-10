@@ -56,6 +56,9 @@ export interface Player {
 }
 
 /** Une saison du palmarès : champions de L3, L2, L1 (identifiant et nom à l'époque), vainqueur de la Coupe de France */
+/** Promesse faite en conférence de presse : gagner le match de l'étape ci ('win'), garder l'entraîneur n jusqu'à l'étape ci
+ * ('coach'), recruter avant la fin du mercato ('renf' : ids = effectif au moment de la promesse) ; s : saison */
+export interface Promesse { k: 'win' | 'coach' | 'renf'; ci: number; s: number; o?: string; n?: string; ids?: string[] }
 export interface PalmSaison { y: number; ch: { id: string; n: string }[]; cdf?: { id: string; n: string } }
 
 /** Clauses d'un contrat (négociation avec le joueur ; intéressement : avec son ancien club) */
@@ -229,6 +232,11 @@ export interface GameState {
   cons?: { ci: number; k: 'prud' | 'pres' | 'rot' };
   /** Offres des clubs IA (réglage g.opt.offres) : joueur visé → étape du calendrier de la dernière offre (facultatif) */
   bids?: Record<string, number>;
+  /** Conférences de presse (réglage g.opt.presse) : étape du calendrier de la dernière conférence d'avant-match, semaine de la
+   * dernière conférence de crise, promesses faites devant la presse (facultatifs) */
+  pci?: number;
+  pcw?: number;
+  prom?: Promesse[];
   /** La partie utilise la base de vrais joueurs importée (CSV) */
   useDb?: boolean;
   /** Personnages : maire, leader des ultras, agent, journaliste, président rival, actionnaire */

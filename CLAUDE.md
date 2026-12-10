@@ -225,6 +225,12 @@ fausse volontairement une constante (vérifié : `CH` à 1,43 → 14 échecs).
 - `src/season/palmares.ts` : `G.wh` (champions des trois divisions et Coupe de France, saison par saison ; réglage `G.opt.hist`
   posé par `completer()`), `titres`, `titresTxt` (fiche d'un club), `histoireVue` (onglet Histoire).
 
+## Présidence vivante (étape 6)
+- `src/events/presse.ts` : conférences de presse (réglage `G.opt.presse`, posé par `completer()` ; actif dans le banc comme les
+  offres) avant un gros match (`grosMatch`, une par étape : `G.pci`) et après trois défaites (`G.pcw`, au plus une toutes les
+  8 étapes) : deux questions, chacune un dossier `conf` (`QUESTIONS` : obj, derby, crise, coach, merc, prix, vest). Promesses
+  (`G.prom` : victoire, garder l'entraîneur, recruter) vérifiées par `promesses()` dans `advance`.
+
 ## Formats de compétition (à respecter)
 - Ligue 3 (18 clubs) : 2 montées directes, 3e à 6e en playoffs, le vainqueur affronte le 16e de L2, 3 descentes en National 2
 - Ligue 2 (18 clubs) : 2 montées directes, playoffs 3e-5e, le vainqueur affronte le 16e de L1

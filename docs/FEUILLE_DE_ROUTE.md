@@ -172,3 +172,11 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
     parcours), palmarès saison par saison, clubs les plus titrés ; fiche d'un club : son palmarès.
   - réglage `G.opt.hist` posé par `completer()` comme les offres : empreintes, banc et tests d'équivalence inchangés. Les
     anciennes sauvegardes commencent leur palmarès à la saison en cours.
+
+## Étape 6 — Présidence vivante
+- [x] Conférences de presse (`src/events/presse.ts`, réglage `G.opt.presse`) : avant chaque gros match et après trois
+  défaites de suite, deux questions (objectif, derby, crise, entraîneur menacé, mercato, prix des places, vestiaire), trois
+  tons de réponse, conférence que l'on peut écourter. Promesses (victoire, garder l'entraîneur, recruter) tenues ou trahies.
+  Empreintes inchangées ; banc dans le bruit (budget moyen L1 130,4 → 132,8 M€, graine 100)
+- [ ] Assemblée générale des actionnaires en fin de saison (vote, dividende, recapitalisation)
+- [ ] Groupes de supporters (ultras, familles, associations) : humeur, revendications, ambiance

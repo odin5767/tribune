@@ -15,6 +15,7 @@ import { clubName, esc, kidRange, log, S, setForm, signKid, top, win, worstStart
 import { genCoach, fire } from '../world/coach.ts';
 import { injure, nextOpp } from '../season/matchday.ts';
 import { memTxt, nm, rel } from './npc.ts';
+import { confDossier } from './presse.ts';
 
 /** Un choix : libellé, effets annoncés, conséquence (renvoie le texte du dénouement) */
 export interface Choice { l: string; h: string; f: (c?: Ctx) => string | void }
@@ -41,7 +42,7 @@ export function onNeg(f: StartNeg): void { startNeg = f; }
 
 /** Dossier devenu sans objet (le joueur est parti…) */
 /** Dossiers ajoutés après le portage (absents de l'original) : les tests d'équivalence (events, bridge) les mettent de côté */
-export const NOUVEAUX_DOSSIERS = ['offreIA'];
+export const NOUVEAUX_DOSSIERS = ['offreIA', 'conf'];
 export const gone: Choice[] = [{ l: 'Classer le dossier', h: '', f: () => 'Dossier sans objet.' }];
 
 const fixed = (s: string) => () => s;
@@ -442,6 +443,8 @@ export const E: Record<string, Dossier> = {
       { l: 'Signer', h: 'Sponsoring ▲ · Supporters ▼', f: () => { rel(g, 'ultra', -10, 'Tu as vendu le nom du stade'); g.spons!.c.naming = { id: uid(), b: c.b, a: c.a, y: 3 } as never; g.spons!.off.naming = []; g.sponsor = spTotal(g); g.supp -= 7; return 'Le stade porte désormais un nom de contrat d’assurance.'; } },
       { l: 'Refuser', h: 'Supporters ▲', f: () => { g.supp += 2; return 'Le stade garde son âme. Et son nom.'; } }],
   },
+  // une question de conférence de presse (src/events/presse.ts) : jamais tirée au hasard
+  conf: confDossier,
 };
 
 /**

@@ -10,6 +10,7 @@ import { interim } from '../world/coach.ts';
 import { aiBids, leverClauses, aiWindow } from '../world/transfers.ts';
 import { refreshMarket, type Db } from '../world/market.ts';
 import { genEvents } from '../events/dossiers.ts';
+import { conferences, promesses } from '../events/presse.ts';
 import { cupMine, euMine, intlBreak, playCup, playEu, playLeague } from './matchday.ts';
 import { playoffs, playPO, poInvolved } from './playoffs.ts';
 import { seasonEnd } from './seasonEnd.ts';
@@ -37,7 +38,7 @@ export function advance(g: GameState, db: Db | null = null): void {
   }
   g.sq.forEach(p => { p.fit = cl(p.fit! + 6 + g.med.kine + g.train * .7 + 2 * lv(g, 'mus'), 0, 100); });
   if (!g.inf) infInit(g);
-  const wasWin = win(g);
+  const wasWin = win(g), ci0 = g.ci!;
   if (e.t === 'L') playLeague(g, e as { r: number }, db);
   else if (e.t === 'I') intlBreak(g);
   else if (e.t === 'C') playCup(g, e as { k: number });
@@ -45,6 +46,7 @@ export function advance(g: GameState, db: Db | null = null): void {
   else if (e.t === 'PO') { playoffs(g); g.ci!++; seasonEnd(g); return; }
   else if (e.t === 'P') playPO(g, e.k as number);
   else if (e.t === 'END') { g.ci!++; seasonEnd(g); return; }
+  if (g.prom) promesses(g, ci0);
   g.ci!++;
   for (;;) {
     const n = g.cal![g.ci!];
@@ -66,4 +68,7 @@ export function advance(g: GameState, db: Db | null = null): void {
   // offres des clubs IA pour nos joueurs pendant le mercato (réglage : rien sans lui, aucun tirage au hasard)
   if (!g.over && g.cal![g.ci!] && win(g) && g.sq.some(p => p.k?.cl)) leverClauses(g);
   if (g.opt?.offres && !g.over && g.cal![g.ci!] && win(g)) aiBids(g);
+  // conférences de presse (réglage : rien sans lui) ; promesses dont l'échéance est passée (mercato fermé…)
+  if (g.prom) promesses(g, null);
+  conferences(g);
 }
