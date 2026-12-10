@@ -203,3 +203,5 @@ Chaque étape se termine par : `npm test` vert, `npm run balance` vert, un commi
   tribunes, toits, éclairage, écran géant, loges, boutique, tribune debout, pelouse chauffée)
 - [x] Bureau : affiche du prochain match (`src/season/affiche.ts`) aux couleurs du club, places et points des deux clubs, enjeu
   (derby, choc, maintien, coupe, leader), prochains rendez-vous (fin ou ouverture du mercato, derby, coupe, Europe, dernières journées)
+- [x] Match en direct : terrain entouré de tribunes aux couleurs des deux clubs (`colsOf`), ballon qui roule, « BUT ! » rayé
+  et tribunes qui sautent ; correction : le panneau du but, caché, voilait la pelouse

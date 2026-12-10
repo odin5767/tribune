@@ -13,6 +13,8 @@ function crestSVG(o,sz){
 const initials=n=>String(n).replace(/^(FC|AS|US|SC|RC|AC|SA|ES|JA|Stade|Olympique|Racing|Entente|Union)\s+/i,'').split(/[\s-]+/).filter(w=>w&&w.length>2||/^[A-Z]/.test(w)).map(w=>w[0]).join('').slice(0,3).toUpperCase()||String(n).slice(0,2).toUpperCase();
 function crestByName(n,sz){const r=srng(hsh(n)),pal=PAL[Math.floor(r()*PAL.length)];return crestSVG({sh:Math.floor(r()*4),pat:Math.floor(r()*6),sym:Math.floor(r()*9),c1:pal[0],c2:pal[1],ini:initials(n)},sz)}
 function myCrest(sz){const c=G.club,o=c.cr||{};return crestSVG({sh:o.sh||0,pat:o.pat??1,sym:o.sym||0,c1:c.c1,c2:c.c2,ini:initials(c.name)},sz)}
+// couleurs d'un club (les nôtres, ou celles de son blason)
+const colsOf=id=>{if(id==='ME')return[G.club.c1,G.club.c2];const r=srng(hsh(clubName(id)));return PAL[Math.floor(r()*PAL.length)]};
 const crestOf=(id,sz)=>id==='ME'?myCrest(sz):crestByName(clubName(id),sz);
 function jerseySVG(c1,c2,jp,spon,sz){const id='js'+hsh(c1+c2+jp+spon+sz).toString(36);
  const P=[``,[24,40,56,72].map(x=>`<rect x="${x}" y="0" width="8" height="100" fill="${c2}"/>`).join(''),[22,40,58,76].map(y=>`<rect x="0" y="${y}" width="100" height="9" fill="${c2}"/>`).join(''),`<polygon points="20,8 34,8 84,100 70,100" fill="${c2}"/>`,`<rect x="50" width="50" height="100" fill="${c2}"/>`][jp||0];
